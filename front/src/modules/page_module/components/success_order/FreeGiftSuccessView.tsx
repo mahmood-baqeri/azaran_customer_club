@@ -1,7 +1,7 @@
 // src/modules/gift_module/components/success/FreeGiftSuccessView.tsx
 
 import { useNavigate } from "react-router-dom";
-import type { GiftOrder } from "../../interface/gift.types";
+import type { GiftOrder } from "../../../gift_module/interface/gift.types";
 import SuccessReceipt from "./SuccessReceipt";
 
 interface Props {

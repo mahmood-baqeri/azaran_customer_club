@@ -82,6 +82,7 @@ INSTALLED_APPS = [
     'applications.review.apps.config',
     'applications.learn.apps.config',
     'applications.notification.apps.config',
+    'applications.challenge.apps.config',
 ]
 
 ####################################

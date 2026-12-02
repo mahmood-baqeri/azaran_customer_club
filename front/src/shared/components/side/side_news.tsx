@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { PersianDatePicker } from '../../shared/utils/persianDatePicker';
-import { formatDateToYMD } from '../../utils/functions';
+import { PersianDatePicker } from '../../utils/persianDatePicker';
+import { formatDateToYMD } from '../../utils/date';
 
 
 interface TheProps {

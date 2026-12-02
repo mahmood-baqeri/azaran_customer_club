@@ -1,0 +1,55 @@
+/* Shared content surfaces and responsive widths. */
+.page-content-wrapper {
+     --club-card-shadow: 0 8px 22px rgba(20, 48, 107, 0.12), 0 2px 6px rgba(20, 48, 107, 0.08);
+}
+
+.page-content-wrapper .bg-white.shadow-sm {
+     box-shadow: var(--club-card-shadow) !important;
+}
+
+.page-content-wrapper :is(.action-card, .gift-card, .order-card, .order-list-card,
+     .gallery-card, .promotion-card, .learn-card, .faq-card, .notification-card,
+     .proj-summary-card, .proj-history-card, .project-file-card, .support-ticket-card,
+     .visit-list-card, .review-card, .score-balance-card, .inv-card) {
+     box-shadow: var(--club-card-shadow);
+}
+
+@media (min-width: 768px) {
+     .header-area .header-inner.container,
+     .page-content-wrapper.container {
+          max-width: min(94vw, 1120px);
+     }
+
+     .page-content-wrapper.container:not(.review-active-wrapper) {
+          padding-inline: 24px;
+          padding-bottom: 24px;
+     }
+
+     .header-area .header-inner.container {
+          padding-inline: 24px;
+     }
+
+     .header-inner.header-inner-grid {
+          grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
+     }
+
+     .header-inner .header-title {
+          font-size: 15px;
+     }
+
+     .page-content-wrapper :is(.gifts-grid, .gallery-grid, .promotion-grid, .learn-grid) {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 18px;
+     }
+
+     .page-content-wrapper :is(.proj-body, .proj-sticky-bottom) {
+          max-width: 760px;
+          margin-inline: auto;
+     }
+}
+
+@media (min-width: 1100px) {
+     .page-content-wrapper :is(.gifts-grid, .gallery-grid, .promotion-grid, .learn-grid) {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+     }
+}

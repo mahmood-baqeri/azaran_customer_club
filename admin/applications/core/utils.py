@@ -235,15 +235,6 @@ async def send_verification_email_async(email: str, code: str, test_mode: bool =
     msg["Subject"] = subject
     msg.set_content(body)
 
-    # ارسال از طریق SMTP
-    await aiosmtplib.send(
-        msg,
-        hostname=settings.EMAIL_HOST,
-        port=settings.EMAIL_PORT,
-        start_tls=settings.EMAIL_USE_TLS,
-        username=settings.EMAIL_HOST_USER,
-        password=settings.EMAIL_HOST_PASSWORD,
-    )
 
 #
 #
@@ -265,15 +256,6 @@ async def send_mail_async(subject: str, message: str, recipients: list[str], tes
     email_msg["To"] = ", ".join(recipients)
     email_msg["Subject"] = subject
     email_msg.set_content(message)
-
-    await aiosmtplib.send(
-        email_msg,
-        hostname=settings.EMAIL_HOST,
-        port=settings.EMAIL_PORT,
-        start_tls=settings.EMAIL_USE_TLS,
-        username=settings.EMAIL_HOST_USER,
-        password=settings.EMAIL_HOST_PASSWORD,
-    )
 
 
 #

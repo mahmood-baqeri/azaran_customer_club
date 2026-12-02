@@ -1,0 +1,28 @@
+{% extends "pages/challenge/base.html" %}
+{% block challenge_actions %}
+<div class="d-flex flex-wrap gap-2">
+  {% if perms.challenge.add_challenge %}<a class="btn btn-primary" href="{% url 'app_challenge:create' %}">افزودن چالش</a>{% endif %}
+  {% if perms.challenge.change_weeklyreward %}<a class="btn btn-outline-primary" href="{% url 'app_challenge:reward' %}">ویرایش پاداش هفته</a>{% endif %}
+  {% if perms.challenge.view_attempt %}<a class="btn btn-outline-primary" href="{% url 'app_challenge:attempts' %}">سوابق شرکت</a>{% endif %}
+</div>
+{% endblock %}
+{% block challenge_content %}
+<div class="card custom-card">
+  <div class="card-body">
+    <p>پاداش هفت روز متوالی: {{ reward.points|default_if_none:"۰" }} امتیاز</p>
+    <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead><tr><th>روز</th><th>عنوان</th><th>بازی</th><th>امتیاز</th><th>انتشار</th><th>عملیات</th></tr></thead>
+        <tbody>
+        {% for challenge in challenges %}
+          <tr><td>{{ challenge.get_weekday_display }}</td><td>{{ challenge.title }}</td>
+            <td>{{ challenge.get_game_display }}</td><td>{{ challenge.reward }}</td>
+            <td>{% if challenge.enabled %}<span class="badge bg-success">منتشر شده</span>{% else %}<span class="badge bg-secondary">پیش‌نویس</span>{% endif %}</td>
+            <td>{% if perms.challenge.change_challenge %}<a class="btn btn-sm btn-outline-primary" href="{% url 'app_challenge:edit' challenge.pk %}">ویرایش</a>{% endif %}</td></tr>
+        {% empty %}<tr><td colspan="6">چالشی ثبت نشده است.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -96,10 +96,11 @@ pandas==2.3.3
 paramiko==3.4.0
 parsel==1.8.1
 persiantools==3.0.1
-Pillow==9.5.0
+Pillow>=11.0.0
 prompt_toolkit==3.0.52
 propcache==0.4.1
-psycopg2==2.9.9
+# به جای psycopg2==2.9.9 این را بنویسید:
+psycopg2-binary==2.9.9
 py-vapid==1.9.2
 pyasn1==0.4.8
 pycparser==2.21

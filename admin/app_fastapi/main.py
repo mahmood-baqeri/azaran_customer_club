@@ -53,6 +53,7 @@ from app_fastapi.views.review.review import router as review_router
 from app_fastapi.views.learn.learn import router as learn_router
 from app_fastapi.views.score.score import router as score_router
 from app_fastapi.views.notification.notification import router as notification_router
+from app_fastapi.views.challenge.weekly import router as challenge_router
 
 
 # ============================================================
@@ -293,6 +294,7 @@ app.include_router(review_router,prefix="/v1/review")
 app.include_router(learn_router,prefix="/v1/learn")
 app.include_router(score_router,prefix="/v1/score")
 app.include_router(notification_router,prefix="/v1/notifications")
+app.include_router(challenge_router,prefix="/v1/challenges")
 
 # ============================================================
 # Static Files

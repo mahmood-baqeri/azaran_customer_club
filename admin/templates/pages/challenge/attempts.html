@@ -1,0 +1,20 @@
+{% extends "pages/challenge/base.html" %}
+{% block challenge_heading %}سوابق شرکت در چالش‌ها{% endblock %}
+{% block challenge_content %}
+<div class="card custom-card"><div class="card-body">
+  <form method="get" class="d-flex flex-wrap align-items-start gap-2 mb-3">
+    {{ form.day }} {{ form.game }} <button class="btn btn-primary" type="submit">فیلتر</button>
+    {{ form.errors }}
+  </form>
+  <div class="table-responsive"><table class="table table-striped">
+    <thead><tr><th>کاربر</th><th>تاریخ</th><th>بازی</th><th>نتیجه</th><th>پاداش هفته</th></tr></thead>
+    <tbody>{% for attempt in page_obj %}
+      <tr><td>{{ attempt.user }}</td><td>{{ attempt.day|date:"Y-m-d" }}</td><td>{{ attempt.get_game_display }}</td>
+        <td>{% if attempt.result is not None %}{{ attempt.result.points }} امتیاز{% else %}ناتمام{% endif %}</td>
+        <td>{{ attempt.result.weekly_bonus|default:"۰" }}</td></tr>
+    {% empty %}<tr><td colspan="5">سابقه‌ای پیدا نشد.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% if page_obj.has_previous %}<a class="btn btn-outline-primary" href="?{{ query }}&amp;page={{ page_obj.previous_page_number }}">قبلی</a>{% endif %}
+  {% if page_obj.has_next %}<a class="btn btn-outline-primary" href="?{{ query }}&amp;page={{ page_obj.next_page_number }}">بعدی</a>{% endif %}
+</div></div>
+{% endblock %}

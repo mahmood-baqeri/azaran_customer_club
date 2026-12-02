@@ -1,6 +1,6 @@
 // src/app/layouts/header.tsx
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSettings } from "../../modules/settings_module/hooks/use-settings";
 import { useAuth } from "../../modules/auth_module/hooks/use-auth";
@@ -45,6 +45,7 @@ export default function Header({
      const { user } = useUser();
      const { logout } = useAuth();
 
+     const menuButton = useRef<HTMLButtonElement>(null);
      const [isMenuOpen, setIsMenuOpen] = useState(false);
 
      const closeMenu = () => setIsMenuOpen(false);
@@ -117,7 +118,8 @@ export default function Header({
                                         <button
                                              type="button"
                                              className="menu-toggle"
-                                             onClick={() => setIsMenuOpen(true)}
+                                             ref={menuButton}
+                                             onClick={() => setIsMenuOpen(open => !open)}
                                              aria-label="باز کردن منو"
                                              aria-expanded={isMenuOpen}
                                         >
@@ -166,6 +168,7 @@ export default function Header({
                </div>
 
                <SidebarMenu
+                    anchorRef={menuButton}
                     isOpen={isMenuOpen}
                     onClose={closeMenu}
                     displayName={displayName}

@@ -23,6 +23,7 @@ export default function CreateProjectScreen() {
      const [loading, setLoading] = useState(true);
      const [submitting, setSubmitting] = useState(false);
 
+     const [showSaveReminder, setShowSaveReminder] = useState(false);
      const [savedProjectId, setSavedProjectId] = useState<number | null>(null);
      const [showColleagues, setShowColleagues] = useState(false);
 
@@ -83,7 +84,7 @@ export default function CreateProjectScreen() {
                     if (project) {
                          setSavedProjectId(project.id);
                          setCookie(COOKIE_NAME, String(project.id), 5); // ✅ ست کردن کوکی ۵ دقیقه‌ای
-                         MyNotification("", "فاکتور ثبت شد. اکنون می‌توانید همکار اضافه کنید یا تصاویر را بارگذاری نمایید.", "success");
+                         MyNotification("", "پروژه ثبت شد. اکنون می‌توانید همکار اضافه کنید یا تصاویر را بارگذاری نمایید.", "success");
                     }
                }
           } catch (err: unknown) {
@@ -113,18 +114,28 @@ export default function CreateProjectScreen() {
 
                <ProjectForm initialData={initialData} onChange={handleFormChange} />
 
-               <label htmlFor="" className="fs-12">همکاران این پروژه (اختیاری)</label>
                <div className="proj-body mb-5">
+                    <p className="fs-12 mb-2">همکاران این پروژه (اختیاری)</p>
                     <button
-                         disabled={savedProjectId ? false : true}
+                         type="button"
+                         aria-disabled={!savedProjectId}
                          className="proj-add-colleague-btn mb-3"
-                         onClick={() => setShowColleagues(true)}
+                         onClick={() => {
+                              if (!savedProjectId) {
+                                   setShowSaveReminder(true);
+                                   return;
+                              }
+                              setShowColleagues(true);
+                         }}
                          style={{ border: "1.5px dashed #14306b", color: "#14306b" }}
                     >
                          <MyImage src={ICONS.user_add} className="w__20 " />
 
                          <span className="mt-1"> افزودن همکاران</span>
                     </button>
+                    <div className="proj-save-reminder" role="status">
+                         {!savedProjectId && showSaveReminder && "برای افزودن همکار، ابتدا پروژه را ثبت کنید."}
+                    </div>
                </div>
 
                <div className="proj-sticky-bottom mb-4" style={{ display: "flex", flexDirection: "column", gap: 8 }}>

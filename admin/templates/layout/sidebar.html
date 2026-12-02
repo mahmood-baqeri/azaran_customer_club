@@ -233,6 +233,19 @@
         </li>
       {% endif %}
 
+      <!-- چالش های رزوانه -->
+      {% comment %} {% if 'SupportRead' in adminAccess %}
+        {% endcomment %}
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'app_challenge:index' %}">
+            <span class="shape1"></span><span class="shape2"></span>
+            <i class="ti-help-alt sidemenu-icon"></i>
+            <span class="sidemenu-label">چالش های رزوانه</span>
+          </a>
+        </li>
+        {% comment %}
+      {% endif %} {% endcomment %}
+
       <!-- بازدید -->
       {% if 'VisitRead' in adminAccess %}
         <li class="nav-item">

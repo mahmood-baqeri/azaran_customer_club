@@ -28,6 +28,7 @@ urlpatterns = [
     path('gallery/', include('applications.gallery.url')),
     path('review/', include('applications.review.url')),
     path('faq/', include('applications.faq.url')),
+    path('challenge/', include('applications.challenge.urls')),
 
 
     # User areas

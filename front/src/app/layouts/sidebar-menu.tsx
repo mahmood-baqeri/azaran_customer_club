@@ -1,6 +1,6 @@
 // src/app/layouts/sidebar-menu.tsx
 
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import "../../shared/styles/sidebar-menu.css";
 import MyImage from "../../shared/components/image-show";
 import ImageCropModal from "../../shared/components/image-crop-modal";
@@ -13,6 +13,7 @@ import { USER_ROUTES } from "../../modules/user_module/routes";
 import { Link } from "react-router-dom";
 
 interface SidebarMenuProps {
+     anchorRef: RefObject<HTMLButtonElement | null>;
      isOpen: boolean;
      onClose: () => void;
      displayName: string;
@@ -22,6 +23,7 @@ interface SidebarMenuProps {
 }
 
 export default function SidebarMenu({
+     anchorRef,
      isOpen,
      onClose,
      displayName,
@@ -30,6 +32,28 @@ export default function SidebarMenu({
      onLogout,
 }: SidebarMenuProps) {
      const { user } = useUser();
+     const sidebarRef = useRef<HTMLElement>(null);
+
+     useLayoutEffect(() => {
+          const anchor = anchorRef.current;
+          const sidebar = sidebarRef.current;
+          if (!isOpen || !anchor || !sidebar) return;
+
+          const placeSidebar = () => {
+               const bounds = anchor.getBoundingClientRect();
+               sidebar.style.setProperty("--sidebar-top", `${bounds.bottom + 8}px`);
+               sidebar.style.setProperty("--sidebar-right", `${Math.max(12, document.documentElement.clientWidth - bounds.right)}px`);
+          };
+          const observer = new ResizeObserver(placeSidebar);
+          observer.observe(document.documentElement);
+          observer.observe(anchor);
+          placeSidebar();
+          window.addEventListener("resize", placeSidebar);
+          return () => {
+               observer.disconnect();
+               window.removeEventListener("resize", placeSidebar);
+          };
+     }, [anchorRef, isOpen]);
 
      const {
           fileInputRef,
@@ -87,6 +111,8 @@ export default function SidebarMenu({
                />
 
                <aside
+                    ref={sidebarRef}
+                    inert={!isOpen}
                     className={`app-sidebar ${isOpen ? "is-open" : ""}`}
                     role="dialog"
                     aria-modal="true"

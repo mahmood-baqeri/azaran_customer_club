@@ -1,0 +1,13 @@
+{% extends "layout/app.html" %}
+{% block title %}{% block challenge_title %}چالش‌های هفته{% endblock %}{% endblock %}
+{% block content %}
+<div class="main-content side-content pt-0">
+  <div class="container-fluid py-3" dir="rtl">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <h4 class="mb-0">{% block challenge_heading %}چالش‌های هفته{% endblock %}</h4>
+      {% block challenge_actions %}<a class="btn btn-outline-primary" href="{% url 'app_challenge:index' %}">بازگشت به چالش‌ها</a>{% endblock %}
+    </div>
+    {% block challenge_content %}{% endblock %}
+  </div>
+</div>
+{% endblock %}

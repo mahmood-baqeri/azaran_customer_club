@@ -1,0 +1,32 @@
+{% extends "pages/challenge/base.html" %}
+{% block challenge_heading %}{% if challenge %}ویرایش چالش{% else %}افزودن چالش{% endif %}{% endblock %}
+{% block challenge_content %}
+<div class="card custom-card"><div class="card-body">
+  <form method="post" enctype="multipart/form-data" id="challenge-form">
+    {% csrf_token %}
+    {% if form.errors %}<div class="alert alert-danger" role="alert">ذخیره انجام نشد. خطاهای زیر را بررسی کنید.</div>{% endif %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      {% if field.name|slice:":7" == "points_" %}<div class="row g-2">{% endif %}
+      <div class="mb-3{% if field.name|slice:":7" == "points_" or field.name|slice:":7" == "weight_" %} col-6{% endif %}">
+        {{ field.label_tag }} {{ field }} {{ field.errors }}
+      </div>
+      {% if field.name|slice:":7" == "weight_" %}</div>{% endif %}
+    {% endfor %}
+    <button class="btn btn-primary" type="submit">ذخیره</button>
+  </form>
+</div></div>
+<script>
+  const challengeForm = document.getElementById("challenge-form");
+  const game = challengeForm.elements.namedItem("game");
+  function updateChallengeFields() {
+    for (const field of challengeForm.querySelectorAll("[data-challenge-games]")) {
+      const visible = field.dataset.challengeGames.split(" ").includes(game.value);
+      field.closest(".mb-3").hidden = !visible;
+      field.disabled = !visible;
+    }
+  }
+  game.addEventListener("change", updateChallengeFields);
+  updateChallengeFields();
+</script>
+{% endblock %}

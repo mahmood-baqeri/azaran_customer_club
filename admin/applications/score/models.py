@@ -68,6 +68,7 @@ class UserScoreLog(BaseModel):
         QA_ANSWER               = "QA_ANSWER",               "پاسخ دادن"
         GALLERY_TOP             = "GALLERY_TOP",             "عکس برتر هفته در گالری"
         ORDER_REFUND            = "ORDER_REFUND",            "برگشت امتیاز با لغو سفارش"
+        WEEKLY_CHALLENGE        = "WEEKLY_CHALLENGE",       "چالش‌های هفته"
         # ── SPEND ──
         GIFT_REDEEM             = "GIFT_REDEEM",             "خرید هدیه از ویترین"
         GIFT_REFUND             = "gift_refund",             "استرداد امتیاز هدیه" 

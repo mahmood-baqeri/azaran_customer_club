@@ -82,6 +82,8 @@ const InvitationsListScreen = lazy(() => import("../modules/invitation_module/sc
 
 const ScoreHistoryScreen = lazy(() => import("../modules/score_module/screen/score_history.screen.tsx"));
 
+const WeeklyChallenges = lazy(() => import("../modules/challenge_module/screens/weekly-challenges.screen.tsx"));
+
 export default function AppRouter() {
      const navigate = useNavigate();
 
@@ -107,6 +109,7 @@ export default function AppRouter() {
                                    {/* توجه: key={location.key} عمداً حذف شد تا HomePage
                                        در هر ناوبری remount نشود و درخواست تکراری نزند. */}
                                    <Route path="/" element={<HomePage />} />
+                                   <Route path="/weekly-challenges" element={<WeeklyChallenges />} />
 
                                    <Route path={NOTIFICATIONS_ROUTES.all} element={<NotificationScreen />} />
 
