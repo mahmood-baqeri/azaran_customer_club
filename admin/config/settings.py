@@ -11,40 +11,60 @@ from corsheaders.defaults import default_headers
 load_dotenv()
 
 ####################################
+##          Helpers               ##
+####################################
+def env_str(key, default=None):
+    return os.environ.get(key, default)
+
+def env_bool(key, default=False):
+    return os.environ.get(key, str(default)).strip().lower() in ('1', 'true', 'yes', 'on')
+
+def env_int(key, default=0):
+    try:
+        return int(os.environ.get(key, default))
+    except (TypeError, ValueError):
+        return default
+
+def env_list(key, default=None, sep=','):
+    raw = os.environ.get(key)
+    if not raw:
+        return default or []
+    return [item.strip() for item in raw.split(sep) if item.strip()]
+
+####################################
 ##            Setting            ##
 ####################################
 BASE_DIR = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = BASE_DIR / 'frontend_files'
 
-# خواندن SECRET_KEY از متغیر محیطی
-SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
+SECRET_KEY = env_str('DJANGO_SECRET_KEY')
+DEBUG = env_bool('DJANGO_DEBUG', False)
 
-# خواندن DEBUG از متغیر محیطی (پیش‌فرض: False)
-DEBUG = os.environ.get('DJANGO_DEBUG', 'False') == 'True'
-
-ALLOWED_HOSTS = ['www.hrclub.azaran.group', 'hrclub.azaran.group', 'localhost', '127.0.0.1']
+ALLOWED_HOSTS = env_list(
+    'ALLOWED_HOSTS',
+    ['www.hrclub.azaran.group', 'hrclub.azaran.group', 'localhost', '127.0.0.1'],
+)
 
 AUTH_USER_MODEL = "app_user.User"
 ROOT_URLCONF = 'config.urls'
-
 WSGI_APPLICATION = 'config.wsgi.application'
 
-LANGUAGE_CODE = 'fa-ir'
-TIME_ZONE = 'Asia/Tehran'
+LANGUAGE_CODE = env_str('LANGUAGE_CODE', 'fa-ir')
+TIME_ZONE = env_str('TIME_ZONE', 'Asia/Tehran')
 USE_I18N = True
 USE_TZ = True
 USE_THOUSAND_SEPARATOR = True
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-VAPID_PUBLIC_KEY = "BPuKbxalvYwmtIqaT9bcso9gl-szwU_6a0D3NwzBbCoSVrYlSscSYbQZ0-txmQ31h8jELnOb-2PurnE6IKO3kRg"
-VAPID_PRIVATE_KEY = "KjyKzXUy8Rfr5ZCDcOSV_h5WNEByfkfLPggQk2lvGEc"
+VAPID_PUBLIC_KEY = env_str('VAPID_PUBLIC_KEY')
+VAPID_PRIVATE_KEY = env_str('VAPID_PRIVATE_KEY')
 VAPID_CLAIMS = {
-    "sub": "mailto:azaraninfo@azaran-group.com"
+    "sub": env_str('VAPID_SUB_EMAIL', 'mailto:azaraninfo@azaran-group.com'),
 }
 
 ####################################
-##            Application           ##
+##            Application        ##
 ####################################
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -62,7 +82,7 @@ INSTALLED_APPS = [
     'rest_framework_simplejwt',
     'rest_framework_simplejwt.token_blacklist',
     'axes',
-    'django_filters', 
+    'django_filters',
 
     'applications.log.apps.config',
     'applications.category.apps.config',
@@ -86,7 +106,7 @@ INSTALLED_APPS = [
 ]
 
 ####################################
-##            MIDDLEWARE           ##
+##            MIDDLEWARE         ##
 ####################################
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
@@ -103,38 +123,28 @@ MIDDLEWARE = [
 ]
 
 ####################################
-##            Database            ##
+##            Database           ##
 ####################################
-DEVELOPMENT = os.environ.get('DEVELOPMENT', 'local')
+DEVELOPMENT = env_str('DEVELOPMENT', 'local')
+
 if DEVELOPMENT == 'server':
     SECURE_SSL_REDIRECT = True
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     USE_X_FORWARDED_HOST = True
 
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.postgresql',
-            'HOST': os.environ.get('DB_HOST', 'localhost'),
-            'PORT': os.environ.get('DB_PORT', '5432'), # پورت پیش‌فرض پستگرس
-            'NAME': os.environ.get('DB_NAME', ''),
-            'USER': os.environ.get('DB_USER', ''),
-            'PASSWORD': os.environ.get('DB_PASSWORD', ''),
-        }
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'HOST': env_str('DB_HOST', 'localhost'),
+        'PORT': env_str('DB_PORT', '5432'),
+        'NAME': env_str('DB_NAME', 'club_customer'),
+        'USER': env_str('DB_USER', 'postgres'),
+        'PASSWORD': env_str('DB_PASSWORD', 'Mb@1401'),
     }
-else:
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.postgresql',
-            'HOST': 'localhost',
-            'PORT': '5432',
-            'NAME': 'club_customer',       # نام دیتابیسی که در pgAdmin ساختید
-            'USER': 'postgres',            # نام کاربری پیش‌فرض پستگرس
-            'PASSWORD': 'Mb@1401',    # رمزی که هنگام نصب پستگرس گذاشتید
-        }
-    }
+}
 
 ####################################
-##      Password validation       ##
+##      Password validation      ##
 ####################################
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
@@ -144,14 +154,14 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 ####################################
-##      CELERY      ##
+##            CELERY             ##
 ####################################
-CELERY_BROKER_URL = 'redis://:Jasper81402T9vR3kL8qP2xZ7sM2025@localhost:6379/0'
-CELERY_RESULT_BACKEND = 'redis://:Jasper81402T9vR3kL8qP2xZ7sM2025@localhost:6379/0'
+CELERY_BROKER_URL = env_str('CELERY_BROKER_URL', 'redis://localhost:6379/0')
+CELERY_RESULT_BACKEND = env_str('CELERY_RESULT_BACKEND', 'redis://localhost:6379/0')
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
-CELERY_TIMEZONE = 'Asia/Tehran'
+CELERY_TIMEZONE = env_str('CELERY_TIMEZONE', 'Asia/Tehran')
 
 CELERY_BEAT_SCHEDULE = {
     # 'task_1': {
@@ -194,15 +204,12 @@ STORAGES = {
 }
 
 ####################################
-##            TEMPLATES           ##
+##            TEMPLATES          ##
 ####################################
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [
-            BASE_DIR / 'templates/',
-            FRONTEND_DIR,
-        ],
+        'DIRS': [BASE_DIR / 'templates/', FRONTEND_DIR],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -223,12 +230,10 @@ TEMPLATES = [
 ]
 
 ####################################
-##             STATIC             ##
+##             STATIC            ##
 ####################################
 STATIC_URL = '/static/'
-STATICFILES_DIRS = [
-    BASE_DIR / "static_files",
-]
+STATICFILES_DIRS = [BASE_DIR / "static_files"]
 STATIC_ROOT = BASE_DIR / "static_root"
 
 REACT_ASSETS_URL = '/assets/'
@@ -238,7 +243,7 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / "static_media"
 
 ####################################
-##             LOGGING            ##
+##             LOGGING           ##
 ####################################
 LOGGING = {
     'version': 1,
@@ -269,7 +274,7 @@ LOGGING = {
 }
 
 ####################################
-##         REST FRAMEWORK         ##
+##         REST FRAMEWORK        ##
 ####################################
 REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': [
@@ -282,9 +287,7 @@ REST_FRAMEWORK = {
         'rest_framework.authentication.TokenAuthentication',
     ],
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
-    'PAGE_SIZE': 10,
-    
-    # 👇 اضافه کن:
+    'PAGE_SIZE': env_int('REST_PAGE_SIZE', 10),
     'DEFAULT_FILTER_BACKENDS': [
         'django_filters.rest_framework.DjangoFilterBackend',
         'rest_framework.filters.SearchFilter',
@@ -293,42 +296,41 @@ REST_FRAMEWORK = {
 }
 
 SIMPLE_JWT = {
-    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=1000),
-    'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
-    'ROTATE_REFRESH_TOKENS': False,
-    'BLACKLIST_AFTER_ROTATION': True,
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=env_int('JWT_ACCESS_TOKEN_LIFETIME_MINUTES', 1000)),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=env_int('JWT_REFRESH_TOKEN_LIFETIME_DAYS', 1)),
+    'ROTATE_REFRESH_TOKENS': env_bool('JWT_ROTATE_REFRESH_TOKENS', False),
+    'BLACKLIST_AFTER_ROTATION': env_bool('JWT_BLACKLIST_AFTER_ROTATION', True),
 }
 
 ####################################
-##  CORS ##
+##             CORS              ##
 ####################################
-CORS_ALLOW_CREDENTIALS = True
-CORS_ALLOW_ALL_ORIGINS = False
+CORS_ALLOW_CREDENTIALS = env_bool('CORS_ALLOW_CREDENTIALS', True)
+CORS_ALLOW_ALL_ORIGINS = env_bool('CORS_ALLOW_ALL_ORIGINS', False)
 
 CSRF_COOKIE_SECURE = not DEBUG
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SAMESITE = 'Lax'
 SESSION_COOKIE_SAMESITE = 'Lax'
 
-CORS_ALLOWED_ORIGINS = [
+CORS_ALLOWED_ORIGINS = env_list('CORS_ALLOWED_ORIGINS', [
     "https://hrclub.azaran-group.com",
     "https://www.hrclub.azaran-group.com",
     "http://localhost:5173",
     "http://localhost:8000",
     "http://127.0.0.1:8000",
-]
+])
 
-CSRF_TRUSTED_ORIGINS = [
+CSRF_TRUSTED_ORIGINS = env_list('CSRF_TRUSTED_ORIGINS', [
     "https://hrclub.azaran-group.com",
     "https://www.hrclub.azaran-group.com",
     "http://localhost:5173",
     "http://localhost:8000",
     "http://127.0.0.1:8000",
-]
+])
 
 CORS_ALLOW_METHODS = ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"]
 
-# 👇 کامل شد
 CORS_ALLOW_HEADERS = list(default_headers) + [
     "x-action",
     "x-requested-with",
@@ -336,25 +338,20 @@ CORS_ALLOW_HEADERS = list(default_headers) + [
 ]
 
 ####################################
-##       امنیت پیشرفته (سشن، رمز، هدرها)      ##
+##   امنیت پیشرفته (سشن، رمز، هدرها)  ##
 ####################################
+SESSION_COOKIE_AGE = env_int('SESSION_COOKIE_AGE', 86400)
+SESSION_EXPIRE_AT_BROWSER_CLOSE = env_bool('SESSION_EXPIRE_AT_BROWSER_CLOSE', True)
+SESSION_SAVE_EVERY_REQUEST = env_bool('SESSION_SAVE_EVERY_REQUEST', False)
 
-# --- امنیت سشن: 1 روز ---
-SESSION_COOKIE_AGE = 86400
-SESSION_EXPIRE_AT_BROWSER_CLOSE = True
-SESSION_SAVE_EVERY_REQUEST = False        # 👈 سبک‌تر
-
-
-# --- هدرهای امنیتی HTTP ---
 SECURE_BROWSER_XSS_FILTER = True
 X_FRAME_OPTIONS = 'DENY'
 SECURE_CONTENT_TYPE_NOSNIFF = True
 
-# --- محدودیت تلاش‌های ورود (django-axes) ---
 AUTHENTICATION_BACKENDS = [
     'axes.backends.AxesStandaloneBackend',
     'django.contrib.auth.backends.ModelBackend',
 ]
-AXES_FAILURE_LIMIT = 5
-AXES_COOLOFF_TIME = 1
-AXES_RESET_ON_SUCCESS = True
+AXES_FAILURE_LIMIT = env_int('AXES_FAILURE_LIMIT', 5)
+AXES_COOLOFF_TIME = env_int('AXES_COOLOFF_TIME', 1)
+AXES_RESET_ON_SUCCESS = env_bool('AXES_RESET_ON_SUCCESS', True)

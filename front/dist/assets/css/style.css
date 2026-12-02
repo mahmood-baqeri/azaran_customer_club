@@ -651,7 +651,8 @@ fieldset:disabled {
   margin-top: 58px;
 }
 
-.page-content-wrapper.review-active-wrapper {
+.page-content-wrapper.review-active-wrapper,
+.page-content-wrapper.without-header {
   margin-top: 0 !important;
   padding: 0 !important;
 }

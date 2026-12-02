@@ -1,4 +1,3 @@
-# Path: app_fastapi/main.py
 
 # django/app_fastapi/main.py
 
@@ -26,6 +25,41 @@ from app_fastapi.conf.response import validation_error_response
 # ========== اضافه کردن middleware های امنیتی ==========
 from app_fastapi.middlewares.rate_limiter import DOSProtectionMiddleware
 from app_fastapi.middlewares.security_headers import SecurityHeadersMiddleware
+
+
+# ============================================================
+# Helpers (خواندن تنظیمات از env)
+# ============================================================
+def _env(key, default=None):
+    return os.environ.get(key, default)
+
+
+def _env_bool(key, default=False):
+    return os.environ.get(key, str(default)).strip().lower() in ("1", "true", "yes", "on")
+
+
+def _env_int(key, default=0):
+    try:
+        return int(os.environ.get(key, default))
+    except (TypeError, ValueError):
+        return default
+
+
+def _env_list(key, default=None, sep=","):
+    raw = os.environ.get(key)
+    if not raw:
+        return default or []
+    return [item.strip() for item in raw.split(sep) if item.strip()]
+
+
+def _env_star_or_list(key, default=None):
+    """اگر مقدار * بود همان ["*"] برگردان، وگرنه لیست جدا شده با کاما."""
+    raw = os.environ.get(key)
+    if not raw:
+        return default or ["*"]
+    if raw.strip() == "*":
+        return ["*"]
+    return [item.strip() for item in raw.split(",") if item.strip()]
 
 
 # ============================================================
@@ -79,66 +113,46 @@ async def lifespan(app: FastAPI):
     # ========================================================
     # STARTUP
     # ========================================================
-
     print("🚀 Starting up FastAPI application...")
 
     # --------------------------------------------------------
     # Redis
     # --------------------------------------------------------
-
     try:
         redis = await RedisClient.get_client()
         await redis.ping()
-
         print("✅ Redis connection established")
-
     except Exception as e:
-
         print(f"⚠️ Redis connection failed: {e}")
 
     # --------------------------------------------------------
     # SSE Manager
     # --------------------------------------------------------
-
     try:
-
         from app_fastapi.sse_manager import sse_manager
-
         # اطمینان از بسته شدن Connection های قبلی
         await sse_manager.cleanup_all()
-
         print("✅ SSE Manager initialized")
-
     except Exception as e:
-
         print(f"⚠️ SSE Manager init failed: {e}")
 
     # --------------------------------------------------------
     # Cache
     # --------------------------------------------------------
-
     try:
-
         cache.clear()
-
         print("✅ Cache cleared")
-
     except Exception:
-
         pass
 
     # --------------------------------------------------------
     # Workflow Registry
     # --------------------------------------------------------
-
     try:
-
         # دوباره اجرا نمی‌کنیم؛
         # load_workflows() قبل از ساخت App اجرا شده است.
         print("✅ Workflow registry initialized")
-
     except Exception as e:
-
         print(f"⚠️ Workflow registry initialization failed: {e}")
 
     # --------------------------------------------------------
@@ -150,25 +164,13 @@ async def lifespan(app: FastAPI):
     print("=" * 60)
 
     for route in app.routes:
-
         if hasattr(route, "path"):
-
-            methods = getattr(
-                route,
-                "methods",
-                {"MOUNT"},
-            )
-
+            methods = getattr(route, "methods", {"MOUNT"})
             if methods == {"MOUNT"}:
                 methods_str = "MOUNT"
             else:
-                methods_str = ", ".join(
-                    sorted(methods)
-                )
-
-            print(
-                f"{methods_str:15} {route.path}"
-            )
+                methods_str = ", ".join(sorted(methods))
+            print(f"{methods_str:15} {route.path}")
 
     print("=" * 60 + "\n")
 
@@ -183,42 +185,26 @@ async def lifespan(app: FastAPI):
     # ========================================================
     # SHUTDOWN
     # ========================================================
-
     print("🛑 Shutting down FastAPI application...")
 
     # --------------------------------------------------------
     # SSE Manager
     # --------------------------------------------------------
-
     try:
-
         from app_fastapi.sse_manager import sse_manager
-
         await sse_manager.cleanup_all()
-
         print("✅ SSE Manager cleaned up")
-
     except Exception as e:
-
-        print(
-            f"⚠️ SSE Manager cleanup error: {e}"
-        )
+        print(f"⚠️ SSE Manager cleanup error: {e}")
 
     # --------------------------------------------------------
     # Redis
     # --------------------------------------------------------
-
     try:
-
         await RedisClient.close()
-
         print("✅ Redis connection closed")
-
     except Exception as e:
-
-        print(
-            f"⚠️ Redis close error: {e}"
-        )
+        print(f"⚠️ Redis close error: {e}")
 
     print("✅ Shutdown complete")
 
@@ -228,8 +214,8 @@ async def lifespan(app: FastAPI):
 # ============================================================
 
 app = FastAPI(
-    title="CLUB API",
-    version="1.0.0",
+    title=_env("FASTAPI_TITLE", "CLUB API"),
+    version=_env("FASTAPI_VERSION", "1.0.0"),
     lifespan=lifespan,
 )
 
@@ -244,28 +230,26 @@ app.add_middleware(SecurityHeadersMiddleware)
 # 2. DOS / Rate Limiting
 app.add_middleware(DOSProtectionMiddleware)
 
+# 3. Request Logging
 app.add_middleware(FastAPIRequestLogMiddleware)
 
 # 4. Internationalization
 app.add_middleware(DjangoLocaleMiddleware)
 
 # 5. GZip
-app.add_middleware(GZipMiddleware, minimum_size=1000)
+app.add_middleware(
+    GZipMiddleware,
+    minimum_size=_env_int("FASTAPI_GZIP_MIN_SIZE", 1000),
+)
 
 # 6. CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",
-        "http://localhost:5173",
-        "http://127.0.0.1:8000",
-        "http://10.0.2.2:8000",
-        "https://yourdomain.com",
-    ],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-    expose_headers=["*"],
+    allow_origins=_env_list("FASTAPI_CORS_ALLOW_ORIGINS"),
+    allow_credentials=_env_bool("FASTAPI_CORS_ALLOW_CREDENTIALS", True),
+    allow_methods=_env_star_or_list("FASTAPI_CORS_ALLOW_METHODS", ["*"]),
+    allow_headers=_env_star_or_list("FASTAPI_CORS_ALLOW_HEADERS", ["*"]),
+    expose_headers=_env_star_or_list("FASTAPI_CORS_EXPOSE_HEADERS", ["*"]),
 )
 
 
@@ -278,40 +262,36 @@ app.include_router(user_favorite_router, prefix="/v1/user")
 app.include_router(user_job_certificate_router, prefix="/v1/user")
 app.include_router(invitation_router, prefix="/v1/user/invitation")
 
-app.include_router(slider_router,prefix="/v1/slider")
-app.include_router(setting_router,prefix="/v1/setting")
-app.include_router(contactus_router,prefix="/v1/contact")
-app.include_router(gift_router,prefix="/v1/gifts")
-app.include_router(gift_order_router,prefix="/v1/gift-orders")
-app.include_router(promotion_router,prefix="/v1/promotions")
-app.include_router(faq_router,prefix="/v1/faq")
-app.include_router(project_router,prefix="/v1/projects")
-app.include_router(factor_router,prefix="/v1/factors")
-app.include_router(support_router,prefix="/v1/support")
-app.include_router(gallery_router,prefix="/v1/gallery")
-app.include_router(visit_router,prefix="/v1/visit")
-app.include_router(review_router,prefix="/v1/review")
-app.include_router(learn_router,prefix="/v1/learn")
-app.include_router(score_router,prefix="/v1/score")
-app.include_router(notification_router,prefix="/v1/notifications")
-app.include_router(challenge_router,prefix="/v1/challenges")
+app.include_router(slider_router, prefix="/v1/slider")
+app.include_router(setting_router, prefix="/v1/setting")
+app.include_router(contactus_router, prefix="/v1/contact")
+app.include_router(gift_router, prefix="/v1/gifts")
+app.include_router(gift_order_router, prefix="/v1/gift-orders")
+app.include_router(promotion_router, prefix="/v1/promotions")
+app.include_router(faq_router, prefix="/v1/faq")
+app.include_router(project_router, prefix="/v1/projects")
+app.include_router(factor_router, prefix="/v1/factors")
+app.include_router(support_router, prefix="/v1/support")
+app.include_router(gallery_router, prefix="/v1/gallery")
+app.include_router(visit_router, prefix="/v1/visit")
+app.include_router(review_router, prefix="/v1/review")
+app.include_router(learn_router, prefix="/v1/learn")
+app.include_router(score_router, prefix="/v1/score")
+app.include_router(notification_router, prefix="/v1/notifications")
+app.include_router(challenge_router, prefix="/v1/challenges")
+
 
 # ============================================================
 # Static Files
 # ============================================================
 
-static_path = os.path.join(
-    os.getcwd(),
-    "static",
-)
+static_path = _env("FASTAPI_STATIC_DIR") or os.path.join(os.getcwd(), "static")
 
 if os.path.exists(static_path):
 
     app.mount(
         "/static",
-        StaticFiles(
-            directory=static_path
-        ),
+        StaticFiles(directory=static_path),
         name="static",
     )
 
@@ -320,17 +300,13 @@ if os.path.exists(static_path):
 # Secure Media Endpoint
 # ============================================================
 
-@app.get(
-    "/secure-media/{file_path:path}"
-)
+@app.get("/secure-media/{file_path:path}")
 async def secure_media(
     file_path: str,
     expires: int,
     sig: str,
     request: Request,
-    user: Optional[User] = Depends(
-        get_current_user_optional
-    ),
+    user: Optional[User] = Depends(get_current_user_optional),
 ):
     """
     Endpoint امن برای دسترسی به فایل‌های مدیا
@@ -355,9 +331,7 @@ async def secure_media(
 # Health Check
 # ============================================================
 
-@app.get(
-    "/health"
-)
+@app.get("/health")
 async def health_check():
     """
     Endpoint برای بررسی سلامت سرویس
@@ -365,9 +339,7 @@ async def health_check():
 
     return {
         "status": "healthy",
-        "timestamp": __import__(
-            "datetime"
-        ).datetime.now().isoformat(),
+        "timestamp": __import__("datetime").datetime.now().isoformat(),
     }
 
 
@@ -375,9 +347,7 @@ async def health_check():
 # Root Endpoint
 # ============================================================
 
-@app.get(
-    "/"
-)
+@app.get("/")
 async def root():
 
     return {
@@ -392,9 +362,7 @@ async def root():
 # Exception Handlers
 # ============================================================
 
-@app.exception_handler(
-    RequestValidationError
-)
+@app.exception_handler(RequestValidationError)
 async def validation_exception_handler(
     request: Request,
     exc: RequestValidationError,
@@ -405,10 +373,7 @@ async def validation_exception_handler(
     for error in exc.errors():
 
         field = (
-            ".".join(
-                str(loc)
-                for loc in error["loc"][1:]
-            )
+            ".".join(str(loc) for loc in error["loc"][1:])
             if len(error["loc"]) > 1
             else str(error["loc"][0])
         )
@@ -422,18 +387,14 @@ async def validation_exception_handler(
             }
         )
 
-    return validation_error_response(
-        errors
-    )
+    return validation_error_response(errors)
 
 
 # ============================================================
 # HTTP Exception Handler
 # ============================================================
 
-@app.exception_handler(
-    HTTPException
-)
+@app.exception_handler(HTTPException)
 async def http_exception_handler(
     request: Request,
     exc: HTTPException,
@@ -443,14 +404,9 @@ async def http_exception_handler(
 
     if isinstance(detail, dict):
 
-        message = detail.get(
-            "message",
-            "Unknown Error",
-        )
+        message = detail.get("message", "Unknown Error")
 
-        error_code = detail.get(
-            "error_code"
-        )
+        error_code = detail.get("error_code")
 
     else:
 
@@ -460,7 +416,6 @@ async def http_exception_handler(
 
     return JSONResponse(
         status_code=exc.status_code,
-
         content={
             "status": "Error",
             "message": message,
@@ -474,36 +429,26 @@ async def http_exception_handler(
 # Global Exception Handler
 # ============================================================
 
-@app.exception_handler(
-    Exception
-)
+@app.exception_handler(Exception)
 async def global_exception_handler(
     request: Request,
     exc: Exception,
 ):
-
     """
     گرفتن خطاهای پیش‌بینی نشده
     """
 
     import traceback
 
-    print(
-        f"Unhandled exception: {exc}"
-    )
+    print(f"Unhandled exception: {exc}")
 
     traceback.print_exc()
 
     return JSONResponse(
         status_code=500,
-
         content={
             "status": "Error",
             "message": "Internal server error",
-            "detail": (
-                str(exc)
-                if settings.DEBUG
-                else None
-            ),
+            "detail": (str(exc) if settings.DEBUG else None),
         },
     )

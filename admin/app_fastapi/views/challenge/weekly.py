@@ -14,7 +14,8 @@ from applications.challenge import services
 router = APIRouter()
 
 
-TEST_CHALLENGE_DAY: date | None = date(2026, 12, 4) 
+# TEST_CHALLENGE_DAY: date | None = date(2026, 12, 4) 
+TEST_CHALLENGE_DAY: date | None = None
 
 
 class Action(BaseModel):
