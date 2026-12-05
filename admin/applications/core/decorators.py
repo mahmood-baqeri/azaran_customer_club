@@ -15,7 +15,7 @@ def is_admin_required(view_func, redirect_url="app_user:admin_login_with_pass"):
         if not user.is_authenticated:
             return redirect(redirect_url)
 
-        if user.is_superuser != 1 or user.is_active != 1 or user.is_staff != 1:
+        if user.nature != "manager" or user.is_active != 1 or user.is_staff != 1:
             logout(request)
             return redirect(redirect_url)
 

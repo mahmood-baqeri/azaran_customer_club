@@ -36,7 +36,7 @@ def loginPass(request):
             
             if user is not None:
                 # چک کردن دسترسی مدیر
-                if user.is_superuser == 1 and user.is_active == 1:
+                if user.nature == "manager" and user.is_active == 1:
                     login(request, user)
                     
                     # ✅ بررسی انقضای 7 روزه رمز عبور
@@ -62,7 +62,7 @@ def loginMobile(request):
         mobile = request.POST.get('mobile')
 
         if loginWithMobileValidation(request):
-            user = User.objects.filter(mobile=mobile, is_superuser=1, is_active=1).first()
+            user = User.objects.filter(mobile=mobile, nature="manager", is_active=1).first()
             if user:
                 # ✅ استفاده از متد create_code مدل (کد قبلی رو پاک میکنه، کد جدید میسازه و هش میکنه)
                 verification, code = VerificationCode.create_code(
@@ -104,7 +104,7 @@ def verifyAdmin(request):
             ).order_by('-created_at').first()
             
             if verify and verify.is_valid and verify.verify(code):
-                user = User.objects.filter(mobile=verify.identifier, is_superuser=1, is_active=1).first()
+                user = User.objects.filter(mobile=verify.identifier, nature = "manager", is_active=1).first()
                 if user is not None:
                     # ✅ مشخص کردن بک‌اند به صورت دستی هنگام لاگین با OTP
                     login(request, user, backend='django.contrib.auth.backends.ModelBackend')
