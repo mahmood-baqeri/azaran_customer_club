@@ -1,20 +1,5 @@
-/* Shared content surfaces and responsive widths. */
-.page-content-wrapper {
-     --club-card-shadow: 0 8px 22px rgba(20, 48, 107, 0.12), 0 2px 6px rgba(20, 48, 107, 0.08);
-}
-
-.page-content-wrapper .bg-white.shadow-sm {
-     box-shadow: var(--club-card-shadow) !important;
-}
-
-.page-content-wrapper :is(.action-card, .gift-card, .order-card, .order-list-card,
-     .gallery-card, .promotion-card, .learn-card, .faq-card, .notification-card,
-     .proj-summary-card, .proj-history-card, .project-file-card, .support-ticket-card,
-     .visit-list-card, .review-card, .score-balance-card, .inv-card) {
-     box-shadow: var(--club-card-shadow);
-}
-
 @media (min-width: 768px) {
+
      .header-area .header-inner.container,
      .page-content-wrapper.container {
           max-width: min(94vw, 1120px);

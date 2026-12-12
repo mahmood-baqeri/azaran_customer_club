@@ -54,7 +54,7 @@ export default function OrderDetailScreen() {
 
      return (
           <>
-               <Header title="وضعیت سفارش" showBack showLogo={false} menuBg="f7f8fb" buttonBg="e8eefc" />
+               <Header title="وضعیت سفارش" showBack showLogo={false} />
 
                <div className="p-4">
                     <div className="timeline-wrapper">

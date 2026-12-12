@@ -62,7 +62,7 @@ export default function ColleaguesScreen() {
 
      return (
           <>
-               <Header title="همکاران من پروژه" showBack showLogo={false} menuBg="f7f8fb" buttonBg="e8eefc" />
+               <Header title="همکاران من پروژه" showBack showLogo={false} />
 
                <div className="proj-body" style={{ paddingBottom: 100 }}>
 

@@ -17,7 +17,7 @@ export default function LearnsListScreen() {
 
      return (
           <>
-               <Header title="آموزش باشگاه" showBack showLogo={false} menuBg="f7f8fb" buttonBg="e8eefc"
+               <Header title="آموزش باشگاه" showBack showLogo={false}
                     action={
                          <span className="text-muted me-auto">۲ از ۷ دیده شده</span>
                     }

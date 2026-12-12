@@ -20,7 +20,7 @@ export default function FaqDetailScreen() {
      if (loading && !faq) {
           return (
                <>
-                    <Header title="پاسخ به پرسش" showBack showLogo={false} menuBg="f7f8fb" buttonBg="e8eefc" />
+                    <Header title="پاسخ به پرسش" showBack showLogo={false} />
                     <p className="text-center text-muted mt-5">در حال بارگذاری…</p>
                </>
           );
@@ -30,7 +30,7 @@ export default function FaqDetailScreen() {
 
      return (
           <>
-               <Header title="پاسخ به پرسش" showBack showLogo={false} menuBg="f7f8fb" buttonBg="e8eefc" />
+               <Header title="پاسخ به پرسش" showBack showLogo={false} />
 
                <div className="faq-body pb-5">
 

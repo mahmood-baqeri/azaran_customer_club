@@ -20,7 +20,7 @@ export default function ScoreHistoryScreen() {
 
      return (
           <>
-               <Header title="سوابق امتیازات" showBack showLogo={false} menuBg="f7f8fb" buttonBg="e8eefc" />
+               <Header title="سوابق امتیازات" showBack showLogo={false} />
 
                <div className="score-body">
 

@@ -41,7 +41,7 @@ export default function FaqListScreen() {
 
      return (
           <>
-               <Header title="پرسش از اهل فن" showBack showLogo={false} menuBg="f7f8fb" buttonBg="e8eefc" />
+               <Header title="پرسش از اهل فن" showBack showLogo={false} />
 
                <div className="faq-body" style={{ paddingBottom: 100 }}>
                     <CategoryPills categories={categories} selectedId={selectedCat} onSelect={setSelectedCat} />

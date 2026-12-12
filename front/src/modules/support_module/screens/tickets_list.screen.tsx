@@ -17,7 +17,7 @@ export default function TicketsListScreen() {
                     title="تیکت‌های من"
                     showBack
                     showLogo={false}
-                    menuBg="f7f8fb"
+
                     action={
                          <a href={SUPPORT_ROUTES.create} className="header-action-btn">
                               <span className="color-primary fw-400 me-1">تیکت جدید</span>

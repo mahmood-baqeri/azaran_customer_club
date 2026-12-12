@@ -19,7 +19,7 @@ export default function GiftsScreen() {
 
      return (
           <>
-               <Header title={title} showBack showLogo={false} menuBg="f7f8fb" buttonBg="white" />
+               <Header title={title} showBack showLogo={false} />
 
                <div className="auth-body mb-3              pt-0" style={{ paddingTop: 16 }}>
                     {loading && gifts.length === 0 && (

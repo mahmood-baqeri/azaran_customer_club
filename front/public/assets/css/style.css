@@ -132,7 +132,7 @@ textarea:invalid {
 }
 
 
-@media only screen and (min-width:1200px) {
+/* @media only screen and (min-width:1200px) {
   .container {
     max-width: 650px;
   }
@@ -160,7 +160,7 @@ textarea:invalid {
   .container {
     max-width: 400px;
   }
-}
+} */
 
 
 .box___main {
@@ -648,7 +648,8 @@ fieldset:disabled {
 
 
 .page-content-wrapper {
-  margin-top: 58px;
+  margin-top: 90px;
+  padding: 15px;
 }
 
 .page-content-wrapper.review-active-wrapper,

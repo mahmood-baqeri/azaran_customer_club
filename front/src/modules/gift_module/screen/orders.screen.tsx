@@ -35,7 +35,7 @@ export default function OrdersScreen() {
 
      return (
           <>
-               <Header title="سفارش‌های من" showBack showLogo={false} menuBg="f7f8fb" buttonBg="e8eefc" />
+               <Header title="سفارش‌های من" showBack showLogo={false} />
 
                <div className="p-4">
                     {orders.length === 0 ? (

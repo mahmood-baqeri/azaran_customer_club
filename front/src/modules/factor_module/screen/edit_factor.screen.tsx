@@ -62,7 +62,7 @@ export default function EditFactorScreen() {
 
      return (
           <>
-               <Header title="ویرایش فاکتور" showBack showLogo={false} menuBg="f7f8fb" buttonBg="e8eefc" />
+               <Header title="ویرایش فاکتور" showBack showLogo={false} />
 
                <FactorForm initialData={factor} onChange={handleFormChange} />
 

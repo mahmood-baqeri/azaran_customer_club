@@ -113,7 +113,7 @@ export default function FavoriteScreen() {
                     title="علایق و سلایق"
                     showBack={true}
                     showLogo={false}
-                    menuBg="f7f8fb"
+
                     buttonBg="white"
                     action={
                          <span className="me-auto small fw-medium color-primary">

@@ -102,7 +102,7 @@ export default function CreateProjectScreen() {
 
      return (
           <>
-               <Header title={savedProjectId ? "ویرایش پروژه" : "ثبت پروژه"} showBack showLogo={false} menuBg="f7f8fb" buttonBg="e8eefc" />
+               <Header title={savedProjectId ? "ویرایش پروژه" : "ثبت پروژه"} showBack showLogo={false} />
 
                {savedProjectId && (
                     <div className="proj-body" style={{ paddingBottom: 0 }}>

@@ -18,6 +18,7 @@ python manage.py shell -c "from django.core.cache import cache; cache.clear()"
 ####################################
 pip freeze > requirements.txt
 pip install -r requirements.txt
+pip install -r admin/requirements.txt
 
 
 ####################################
@@ -27,3 +28,12 @@ python -m venv .venv  # ایجاد مجدد محیط مجازی
 #source venv\Scripts\activate.bat  # فعال کردن محیط مجازی
 .venv\Scripts\Activate
 source venv/bin/activate
+
+
+
+
+
+
+python admin/run.py all       # Django + FastAPI + React
+python admin/run.py backend   # Django + FastAPI
+python admin/run.py react     # فقط React

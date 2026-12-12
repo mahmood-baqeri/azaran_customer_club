@@ -116,7 +116,7 @@ export default function NotificationScreen() {
      if (loading) {
           return (
                <>
-                    <Header title="اعلان‌ها" showLogo={false} showBack={true} menuBg="f7f8fb" buttonBg="white" />
+                    <Header title="اعلان‌ها" showLogo={false} showBack={true} />
                     <div className="d-flex justify-content-center py-5">
                          <div className="spinner-border" style={{ color: "#0d3b66" }} role="status">
                               <span className="visually-hidden">در حال بارگذاری...</span>
@@ -132,8 +132,6 @@ export default function NotificationScreen() {
                     title="اعلان‌ها"
                     showLogo={false}
                     showBack={true}
-                    menuBg="f7f8fb"
-                    buttonBg="white"
                // action={
                //      hasUnread ? (
                //           <button

@@ -172,7 +172,7 @@ export default function UploadAttachmentsScreen() {
      /* ------------------------------- Render ------------------------------- */
      return (
           <>
-               <Header title="تصاویر پروژه" showBack showLogo={false} menuBg="f7f8fb" buttonBg="e8eefc" />
+               <Header title="تصاویر پروژه" showBack showLogo={false} />
 
                <div className="display-grid">
                     <div className="proj-body">

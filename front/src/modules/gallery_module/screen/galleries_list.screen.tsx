@@ -26,7 +26,7 @@ export default function GalleriesListScreen() {
 
      return (
           <>
-               <Header title="گالری مجریان" showBack showLogo={false} menuBg="f7f8fb" buttonBg="e8eefc" />
+               <Header title="گالری مجریان" showBack showLogo={false} />
 
                <div className="gallery-body">
                     <button className="btn___main mb-3" onClick={() => navigate(GALLERY_ROUTES.create)} >

@@ -11,8 +11,7 @@ import SidebarMenu from "./sidebar-menu";
 import "../../shared/styles/header.css";
 import { ICONS } from "../../shared/constants/icons";
 
-type MenuBg = "white" | "f7f8fb" | "e8eefc" | "transparent";
-type ButtonBg = "f7f8fb" | "white" | "e8eefc";
+type MenuBg = "white" | "transparent";
 
 interface HeaderProps {
      /** عنوان وسط هدر (اختیاری) */
@@ -25,8 +24,6 @@ interface HeaderProps {
      backTo?: string;
      /** رنگ پس‌زمینه دکمه منو (آواتار) — سفید یا شفاف */
      menuBg?: MenuBg;
-     /** رنگ پس‌زمینه دکمه بازگشت — f7f8fb یا سفید */
-     buttonBg?: ButtonBg;
 
      action?: React.ReactNode;
 }
@@ -37,7 +34,6 @@ export default function Header({
      backTo,
      showLogo = true,
      menuBg = "white",
-     buttonBg = "f7f8fb",
      action,
 }: HeaderProps) {
      const navigate = useNavigate();
@@ -107,7 +103,7 @@ export default function Header({
                               {showBack ? (
                                    <button
                                         type="button"
-                                        className={`back-button back-button--${buttonBg}`}
+                                        className='back-button'
                                         onClick={handleBack}
                                         aria-label="بازگشت"
                                    >

@@ -46,7 +46,7 @@ export default function ReviewScreen() {
      if (loading) {
           return (
                <>
-                    <Header title="نظرسنجی" showBack showLogo={false} menuBg="f7f8fb" buttonBg="e8eefc" />
+                    <Header title="نظرسنجی" showBack showLogo={false} />
                     <p className="text-center mt-5 text-muted">در حال دریافت سوالات...</p>
                </>
           );
@@ -55,7 +55,7 @@ export default function ReviewScreen() {
      if (questions.length === 0) {
           return (
                <>
-                    <Header title="نظرسنجی" showBack showLogo={false} menuBg="f7f8fb" buttonBg="e8eefc" />
+                    <Header title="نظرسنجی" showBack showLogo={false} />
                     <div className="review-empty-state">
                          <div className="res-icon">✨</div>
                          <h2>با تشکر از شما</h2>
@@ -118,7 +118,7 @@ export default function ReviewScreen() {
 
      return (
           <>
-               <Header showBack showLogo={false} menuBg="transparent" buttonBg="white" />
+               <Header showBack showLogo={false} menuBg="transparent" />
 
 
                <MyImage src={ICONS.satisfaction_header} className="w-100" />

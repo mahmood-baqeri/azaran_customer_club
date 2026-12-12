@@ -18,7 +18,7 @@ export default function GalleryDetailScreen() {
      if (loading) {
           return (
                <>
-                    <Header title="عکس نصب" showBack showLogo={false} menuBg="f7f8fb" buttonBg="e8eefc" />
+                    <Header title="عکس نصب" showBack showLogo={false} />
                     <p className="text-center mt-5 text-muted">در حال دریافت اطلاعات...</p>
                </>
           );
@@ -27,7 +27,7 @@ export default function GalleryDetailScreen() {
      if (!gallery) {
           return (
                <>
-                    <Header title="عکس نصب" showBack showLogo={false} menuBg="f7f8fb" buttonBg="e8eefc" />
+                    <Header title="عکس نصب" showBack showLogo={false} />
                     <p className="text-center mt-5">اطلاعات تصویر یافت نشد.</p>
                </>
           );
@@ -47,7 +47,7 @@ export default function GalleryDetailScreen() {
 
      return (
           <>
-               <Header title="عکس نصب" showBack showLogo={false} menuBg="f7f8fb" buttonBg="e8eefc" />
+               <Header title="عکس نصب" showBack showLogo={false} />
 
                <div style={{ paddingTop: 10 }}>
                     <div className="gallery-detail-image">

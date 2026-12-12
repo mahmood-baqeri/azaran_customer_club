@@ -75,7 +75,7 @@ export default function EditProjectScreen() {
 
      return (
           <>
-               <Header title="ویرایش پروژه" showBack showLogo={false} menuBg="f7f8fb" buttonBg="e8eefc" />
+               <Header title="ویرایش پروژه" showBack showLogo={false} />
 
                <ProjectForm initialData={initialData} onChange={handleFormChange} />
 

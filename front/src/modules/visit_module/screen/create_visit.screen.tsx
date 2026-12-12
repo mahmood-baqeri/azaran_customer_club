@@ -61,7 +61,7 @@ export default function CreateVisitScreen() {
 
      return (
           <>
-               <Header title="درخواست بازدید از کارخانه" showBack showLogo={false} menuBg="f7f8fb" buttonBg="e8eefc" />
+               <Header title="درخواست بازدید از کارخانه" showBack showLogo={false} />
 
                <div className="display-grid">
                     <div className="visit-body">

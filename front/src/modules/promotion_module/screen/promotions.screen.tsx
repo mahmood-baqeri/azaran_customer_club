@@ -67,7 +67,7 @@ export default function PromotionsScreen() {
 
      return (
           <>
-               <Header title="اقلام تبلیغاتی" showBack showLogo={false} menuBg="f7f8fb" buttonBg="e8eefc" />
+               <Header title="اقلام تبلیغاتی" showBack showLogo={false} />
 
                <div className="" style={{ paddingLeft: 15, paddingRight: 15, paddingTop: 5, paddingBottom: 100 }}>
                     {/* ✅ متن داینامیک: اگر انتخاب کرده بود، اسم پک را می‌نویسد */}

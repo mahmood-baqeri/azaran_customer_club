@@ -22,6 +22,7 @@ export default function HomeScreen() {
      return (
           <>
                <Header />
+
                <div className="py-2">
 
                     <SliderSection />
@@ -50,10 +51,12 @@ const TopActionCards = () => {
                          <Link to="/weekly-challenges" className="action-card bg-warning text-dark h-90 p-3 rounded-4 d-flex flex-column justify-content-between">
                               <div className="d-flex justify-content-between align-items-start mb-2">
                                    <MyImage src={ICONS.calendar} def="/assets/none.png" alt="photo" width={30} />
-
-
+                                   <div className="chalaneg-date">
+                                        <MyImage src={ICONS.fire} def="/assets/none.png" alt="photo" width={10} />
+                                        <span className="fs-10 me-2">5 روز پیاپی</span>
+                                   </div>
                               </div>
-                              <h6 className="fw-bold mb-2 fs-12">چالش‌های هفته</h6>
+                              <h6 className="fw-bold mb-2 fs-12">چالش‌ روز</h6>
                               <p className="small mb-0 opacity-75 fs-11">هر روز امتیاز بگیر</p>
                          </Link>
                     </div>

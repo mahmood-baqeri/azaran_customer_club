@@ -31,7 +31,7 @@ export default function ProjectDetailScreen() {
 
      return (
           <>
-               <Header title="جزئیات پروژه" showBack showLogo={false} menuBg="f7f8fb" buttonBg="e8eefc" />
+               <Header title="جزئیات پروژه" showBack showLogo={false} />
 
                <div className="proj-body" style={{ paddingBottom: 100 }}>
                     <div className="proj-summary-card">

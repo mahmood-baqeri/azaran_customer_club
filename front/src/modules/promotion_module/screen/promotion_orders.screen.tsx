@@ -1,5 +1,6 @@
 // src/modules/promotion_module/screen/promotion_orders.screen.tsx
 
+import { Domain_Manager } from "../../../shared/constants/env";
 import { useNavigate } from "react-router-dom";
 import Header from "../../../app/layouts/header";
 import { usePromotionOrders } from "../hooks/use-promotion-orders";
@@ -33,7 +34,7 @@ export default function PromotionOrdersScreen() {
 
      return (
           <>
-               <Header title="سفارش‌های اقلام تبلیغاتی" showBack showLogo={false} menuBg="f7f8fb" />
+               <Header title="سفارش‌های اقلام تبلیغاتی" showBack showLogo={false} />
 
                <div className="p-4">
                     {orders.length === 0 ? (
@@ -49,7 +50,7 @@ export default function PromotionOrdersScreen() {
                                         {/* اگر پک تک‌عکسی بود، عکس اول را نشان می‌دهیم */}
                                         <div className="order-card-img">
                                              {order.promotion.items[0]?.photo && (
-                                                  <img src={`${import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/manager'}${order.promotion.items[0].photo}`} alt={order.promotion.title} />
+                                                  <img src={`${import.meta.env.VITE_API_URL || Domain_Manager}${order.promotion.items[0].photo}`} alt={order.promotion.title} />
                                              )}
                                         </div>
 

@@ -50,7 +50,7 @@ export default function CreateGalleryScreen() {
 
      return (
           <>
-               <Header title="بارگذاری عکس نصب" showBack showLogo={false} menuBg="f7f8fb" buttonBg="e8eefc" />
+               <Header title="بارگذاری عکس نصب" showBack showLogo={false} />
 
                <div className="gallery-body display-grid">
                     <div>

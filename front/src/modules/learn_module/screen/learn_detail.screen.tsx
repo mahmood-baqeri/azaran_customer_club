@@ -18,7 +18,7 @@ export default function LearnDetailScreen() {
 
   return (
     <>
-      <Header title={learn.title} showBack showLogo={false} menuBg="f7f8fb" buttonBg="e8eefc" />
+      <Header title={learn.title} showBack showLogo={false} />
 
       <div className="learn-detail-body">
         {learn.photo && (

@@ -113,7 +113,7 @@ export default function CompletionScreen() {
                     title="پروفایل من"
                     showBack={true}
                     showLogo={false}
-                    menuBg="f7f8fb"
+
                     buttonBg="white"
                     action={
                          <a href={USER_ROUTES.profile} className="header-action-btn">

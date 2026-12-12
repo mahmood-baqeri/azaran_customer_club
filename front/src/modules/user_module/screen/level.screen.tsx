@@ -14,7 +14,7 @@ export default function LevelProfileScreen() {
      if (loading) {
           return (
                <>
-                    <Header title="سطح من" showBack showLogo={false} menuBg="f7f8fb" buttonBg="e8eefc" />
+                    <Header title="سطح من" showBack showLogo={false} />
                     <p className="text-center mt-5 text-muted">در حال دریافت اطلاعات...</p>
                </>
           );
@@ -23,7 +23,7 @@ export default function LevelProfileScreen() {
      if (!profile) {
           return (
                <>
-                    <Header title="سطح من" showBack showLogo={false} menuBg="f7f8fb" buttonBg="e8eefc" />
+                    <Header title="سطح من" showBack showLogo={false} />
                     <p className="text-center mt-5 text-muted">اطلاعات سطح در دسترس نیست. لطفاً دوباره تلاش کنید.</p>
                </>
           );
@@ -34,7 +34,7 @@ export default function LevelProfileScreen() {
 
      return (
           <>
-               <Header title="" showBack showLogo={false} menuBg="transparent" buttonBg="white" />
+               <Header title="" showBack showLogo={false} menuBg="transparent" />
                <div className="level-body">
                     <div className="level-header">
                          <div className="lh-avatar">

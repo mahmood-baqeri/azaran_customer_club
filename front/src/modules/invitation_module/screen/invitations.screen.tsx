@@ -39,7 +39,7 @@ export default function InvitationsScreen() {
 
      return (
           <>
-               <Header showBack showLogo={false} menuBg="transparent" buttonBg="white" />
+               <Header showBack showLogo={false} menuBg="transparent" />
 
                <div className="inv-body p-0">
 

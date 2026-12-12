@@ -44,7 +44,7 @@ export default function VisitDetailScreen() {
      if (loading) {
           return (
                <>
-                    <Header title="جزئیات درخواست" showBack showLogo={false} menuBg="f7f8fb" buttonBg="e8eefc" />
+                    <Header title="جزئیات درخواست" showBack showLogo={false} />
                     <p className="text-center mt-5 text-muted fs-12">در حال دریافت اطلاعات...</p>
                </>
           );
@@ -53,7 +53,7 @@ export default function VisitDetailScreen() {
      if (!visit) {
           return (
                <>
-                    <Header title="جزئیات درخواست" showBack showLogo={false} menuBg="f7f8fb" buttonBg="e8eefc" />
+                    <Header title="جزئیات درخواست" showBack showLogo={false} />
                     <p className="text-center mt-5 fs-12">درخواست یافت نشد.</p>
                </>
           );
@@ -61,7 +61,7 @@ export default function VisitDetailScreen() {
 
      return (
           <>
-               <Header title="جزئیات درخواست بازدید" showBack showLogo={false} menuBg="f7f8fb" buttonBg="e8eefc" />
+               <Header title="جزئیات درخواست بازدید" showBack showLogo={false} />
 
                <div className="display-grid">
                     <div>

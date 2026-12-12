@@ -42,7 +42,7 @@ export default function SuccessfulOrderScreen({ type = "gift" }: Props) {
      if (loading || !order) {
           return (
                <>
-                    <Header showBack showLogo={false} menuBg="f7f8fb" />
+                    <Header showBack showLogo={false} />
                     <div style={{ display: "flex", justifyContent: "center", alignItems: "center", marginTop: 50 }}>
                          <p className="text-muted">در حال دریافت اطلاعات سفارش...</p>
                     </div>
@@ -54,7 +54,7 @@ export default function SuccessfulOrderScreen({ type = "gift" }: Props) {
 
      return (
           <>
-               <Header showBack showLogo={false} menuBg="f7f8fb" buttonBg="e8eefc" />
+               <Header showBack showLogo={false} />
 
                <div className="success-screen-body p-4">
                     {/* --- بخش آیکون و تیتر (مشترک) --- */}
