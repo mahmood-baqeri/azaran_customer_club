@@ -77,12 +77,14 @@ export default function EditProjectScreen() {
           <>
                <Header title="ویرایش پروژه" showBack showLogo={false} />
 
-               <ProjectForm initialData={initialData} onChange={handleFormChange} />
+               <div className="body-section pt-0">
+                    <ProjectForm initialData={initialData} onChange={handleFormChange} />
 
-               <div className="proj-sticky-bottom mb-4">
-                    <button className="auth-btn" onClick={handleSave} disabled={submitting || !isValid}>
-                         {submitting ? "در حال ذخیره..." : "ذخیره تغییرات"}
-                    </button>
+                    <div className="proj-sticky-bottom mt-5 mb-4">
+                         <button className="auth-btn" onClick={handleSave} disabled={submitting || !isValid}>
+                              {submitting ? "در حال ذخیره..." : "ذخیره تغییرات"}
+                         </button>
+                    </div>
                </div>
           </>
      );

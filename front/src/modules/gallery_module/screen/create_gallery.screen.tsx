@@ -50,11 +50,11 @@ export default function CreateGalleryScreen() {
 
      return (
           <>
-               <Header title="بارگذاری عکس نصب" showBack showLogo={false} />
+               <Header title="بارگذاری عکس نصب" showBack showLogo={false} btnBg="lightBlue" />
 
-               <div className="gallery-body display-grid">
-                    <div>
-                         <h2 className="fs-13 fw-600">
+               <div className="body-section gallery-body display-grid">
+                    <div className="bg-4 py-4 px-3 rounded-15">
+                         <h2 className="fs-15 fw-600">
                               عکس نصب خود را ثبت کنید
                          </h2>
 
@@ -63,10 +63,11 @@ export default function CreateGalleryScreen() {
                               onChange={(file) => {
                                    setPhoto(file);
                               }}
-                              label="عکس عمودی بگیرید"
+                              label="پیشنهاد : عکس عمودی بگیرید"
+                              emptyBackground="#fff"
                          />
 
-                         <label className="proj-label mt-4 fs-12 color-primary fw-600">کپشن</label>
+                         <label className="proj-label mt-4 fs-14 color-primary fw-600">کپشن</label>
                          <TextInput
                               value={caption}
                               onChange={setCaption}
@@ -77,7 +78,7 @@ export default function CreateGalleryScreen() {
 
                          />
 
-                         <label className="proj-label mt-3 fs-12 color-primary fw-600">لوکیشن</label>
+                         <label className="proj-label mt-3 fs-14 color-primary fw-600">لوکیشن</label>
                          <TextInput
                               value={location}
                               onChange={setLocation}

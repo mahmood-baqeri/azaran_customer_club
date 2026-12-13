@@ -6,15 +6,15 @@
 }
 
 .proj-section-title {
-     font-size: 14px;
-     font-weight: 700;
-     color: #14306b;
+     font-size: 15px;
+     font-weight: 600;
+     color: var(--primary-color);
      margin: 24px 0 12px;
 }
 
 .proj-label {
      display: block;
-     font-size: 12px;
+     font-size: 13px;
      color: #414040;
      margin-bottom: 8px;
      ;
@@ -27,7 +27,7 @@
      width: 100%;
      padding: 0 16px !important;
      font-size: 13px !important;
-     color: #14306b !important;
+     color: var(--primary-color) !important;
      transition: box-shadow 0.2s ease;
 }
 
@@ -47,9 +47,9 @@
 
 .rmdp-input,
 .proj-input {
-     border-radius: 8px !important;
-     height: 36px !important;
-     background: #f4f5f9 !important;
+     border-radius: 10px !important;
+     height: 40px !important;
+     background: var(--color-4) !important;
      border: 1.5px solid rgb(231, 231, 231) !important;
 }
 
@@ -70,11 +70,10 @@
 
 .proj-segment {
      display: flex;
-     background: #f4f5f9;
+     background: var(--color-4);
      border-radius: 12px;
-     padding: 8px;
+     padding: 10px;
      margin-bottom: 20px;
-     border: 1px solid #dddddd;
      gap: 15px
 }
 
@@ -92,8 +91,8 @@
 }
 
 .proj-seg-btn.active {
-     background: #f7f7f7;
-     color: #14306b;
+     background: #fff;
+     color: var(--primary-color);
      box-shadow: 0 2px 8px rgba(20, 48, 107, 0.08);
 }
 
@@ -109,7 +108,7 @@
      width: 100%;
      border-radius: 12px;
      padding: 10px;
-     color: #14306b;
+     color: var(--primary-color);
      font-size: 13px;
      font-weight: 700;
      display: flex;
@@ -123,14 +122,10 @@
 }
 
 .proj-sticky-bottom {
-     /* position: fixed;
+     /* position: absolute;
      bottom: 0;
-     left: 0;
-     right: 0;
-     background: #fff;
-     padding: 16px 20px 24px;
-     box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.05);
-     z-index: 100; */
+     left: 15px;
+     right: 15px; */
 }
 
 .proj-success-banner {
@@ -151,8 +146,8 @@
    ========================================================= */
 .proj-error-title {
      color: #d32f2f;
-     font-size: 13px;
-     font-weight: 700;
+     font-size: 15px;
+     font-weight: 600;
      margin-bottom: 16px;
 }
 
@@ -222,9 +217,9 @@
 }
 
 .proj-summary-card h3 {
-     font-size: 13px;
-     font-weight: 800;
-     color: #14306b;
+     font-size: 14px;
+     font-weight: 600;
+     color: var(--primary-color);
      margin: 0 0 12px;
 }
 
@@ -246,7 +241,7 @@
      height: 40px;
      border-radius: 50%;
      background: #e8eefc;
-     color: #14306b;
+     color: var(--primary-color);
      display: flex;
      align-items: center;
      justify-content: center;
@@ -285,18 +280,15 @@
 }
 
 .stat-box.green {
-     background: #e8f5e9;
-     color: #2e7d32;
+     color: var(--primary-color);
 }
 
 .stat-box.yellow {
-     background: #fff3e0;
-     color: #e65100;
+     color: var(--primary-color);
 }
 
 .stat-box.red {
-     background: #ffebee;
-     color: #c62828;
+     color: var(--primary-color);
 }
 
 .proj-history-list {
@@ -323,7 +315,7 @@
 .ph-title {
      font-size: 13px;
      font-weight: 800;
-     color: #14306b;
+     color: var(--primary-color);
 }
 
 .ph-status {
@@ -417,12 +409,12 @@
 .project-btn {
      position: relative;
      width: 100%;
-     height: 45px;
+     height: 52px;
      border: none;
      border-radius: 12px;
-     background: linear-gradient(135deg, #14306b 0%, #1c3f87 100%);
+     background: linear-gradient(135deg, var(--primary-color) 0%, #1c3f87 100%);
      color: #fff;
-     font-size: 15px;
+     font-size: 17px;
      font-weight: 700;
      cursor: pointer;
      display: flex;
@@ -472,7 +464,7 @@
 .proj-modal-header h2 {
      font-size: 16px;
      font-weight: 800;
-     color: #14306b;
+     color: var(--primary-color);
      margin: 0;
 }
 
@@ -517,7 +509,7 @@
 }
 
 .colleague-add-btn {
-     background: #14306b;
+     background: var(--primary-color);
      color: #fff;
      border: none;
      border-radius: 10px;
@@ -560,7 +552,7 @@
 .colleague-mobile {
      font-size: 13px;
      font-weight: 700;
-     color: #14306b;
+     color: var(--primary-color);
 }
 
 .colleague-delete-btn {
@@ -589,7 +581,7 @@
 
 .progress-fill {
      height: 100%;
-     background: #14306b;
+     background: var(--primary-color);
      transition: width 0.3s;
 }
 
@@ -696,12 +688,13 @@
      gap: 6px;
      height: 70px;
 }
+
 .proj-add-colleague-btn[aria-disabled="true"] {
      opacity: 0.7;
      cursor: not-allowed;
 }
 
 .proj-save-reminder {
-     color: #14306b;
+     color: var(--primary-color);
      font-size: 0.875rem;
 }

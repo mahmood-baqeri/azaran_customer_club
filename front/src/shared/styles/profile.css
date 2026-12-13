@@ -1,7 +1,6 @@
 .completionCard {
      padding: 1rem !important;
      border-radius: var(--bs-border-radius-xl) !important;
-     background-color: #ffffff !important;
      align-items: center !important;
      justify-content: space-between !important;
      display: flex !important;

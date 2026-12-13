@@ -34,20 +34,21 @@ export default function LevelProfileScreen() {
 
      return (
           <>
-               <Header title="" showBack showLogo={false} menuBg="transparent" />
+               <Header title="" showBack showLogo={false} menuBg="transparent" btnBg="white" />
+
                <div className="level-body">
                     <div className="level-header">
                          <div className="lh-avatar">
                               {isOstadkar
-                                   ? <MyImage src={ICONS.ostadkar_2} className="w__100" />
-                                   : <MyImage src={ICONS.ostadkar_1} className="w__100" />}
+                                   ? <MyImage src={ICONS.ostadkar_2} className="w-100" />
+                                   : <MyImage src={ICONS.ostadkar_1} className="w-100" />}
                          </div>
                          <div className="lh-info">
                               <span className="lh-name">سطح شما: {levelInfo.current_level_display}</span>
 
                               <div className="lh-progress-track">
                                    <div className="lh-progress-fill" style={{ width: `${levelInfo.progress_percentage}%` }} />
-                                   {isOstadkar && <MyImage src={ICONS.star_2} className="w__15 lh-progress-img" />}
+                                   {isOstadkar && <MyImage src={ICONS.star_2} className="lh-progress-img" width={27} />}
                               </div>
 
                               <span className="lh-next-level">
@@ -63,7 +64,7 @@ export default function LevelProfileScreen() {
                          <div className="perks-list">
                               {profile.activePerks.map((perk) => (
                                    <a key={perk.id} className="perk-item active" href={perk.href}>
-                                        <MyImage src={perk.icon} className="w__20 perk-icon" />
+                                        <MyImage src={perk.icon} className="perk-icon" width={30} />
                                         <span className="perk-title fw-600">{perk.title}</span>
                                         {perk.help !== "" && <span className="perk-help">{perk.help}</span>}
                                         <span className="perk-arrow">
@@ -80,7 +81,7 @@ export default function LevelProfileScreen() {
                               <div className="perks-list">
                                    {profile.lockedPerks.map((perk) => (
                                         <div key={perk.id} className="perk-item locked">
-                                             <MyImage src={perk.icon} className="w__20 perk-icon" />
+                                             <MyImage src={perk.icon} className="perk-icon" width={30} />
                                              <span className="perk-title fw-600">{perk.title}</span>
                                              {perk.help !== "" && <span className="perk-help">{perk.help}</span>}
                                         </div>

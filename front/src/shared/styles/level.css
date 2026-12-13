@@ -18,8 +18,8 @@
 }
 
 .lh-avatar {
-     width: 90px;
-     height: 90px;
+     width: 130px;
+     height: 130px;
      border-radius: 50%;
      background: #fff;
      padding: 4px;
@@ -45,9 +45,9 @@
 }
 
 .lh-name {
-     font-size: 14px;
-     font-weight: 800;
-     color: #14306b;
+     font-size: 17px;
+     font-weight: 600;
+     color: var(--primary-color);
 }
 
 .lh-progress-track {
@@ -65,7 +65,7 @@
      right: 0;
      /* RTL */
      height: 100%;
-     background: #14306b;
+     background: var(--primary-color);
      border-radius: 3px;
      transition: width 0.5s ease;
 }
@@ -73,20 +73,21 @@
 .lh-progress-img {
      position: absolute;
      left: -3px;
-     top: -4px;
+     top: -11px;
 }
 
 .lh-next-level {
-     font-size: 11px;
+     font-size: 14px;
      color: #6b7794;
 }
 
 .perk-help {
-     font-size: 8px;
+     font-size: 10px;
      background: #e1ecfb;
-     color: #14306b;
+     color: var(--primary-color);
      border-radius: 20px;
      padding: 0px 10px;
+     opacity: 0.5;
 }
 
 /* =========================================================
@@ -97,9 +98,9 @@
 }
 
 .level-section-title {
-     font-size: 14px;
-     font-weight: 800;
-     color: #14306b;
+     font-size: 17px;
+     font-weight: 600;
+     color: var(--primary-color);
      margin-bottom: 16px;
      text-align: right;
 }
@@ -142,9 +143,9 @@
 .perk-title {
      flex: 1;
      margin-right: 12px;
-     font-size: 13px;
+     font-size: 16px;
      font-weight: 700;
-     color: #14306b;
+     color: var(--primary-color);
 }
 
 .perk-item.locked .perk-title {
@@ -153,7 +154,9 @@
 
 .perk-arrow {
      color: #a0aec0;
-     font-size: 14px;
+     font-size: 17px;
+     position: relative;
+     top: 3px;
 }
 
 .perk-lock {
@@ -163,7 +166,7 @@
 
 /* متن راهنما برای مزایای قفل‌شده */
 .level-locked-hint {
-     font-size: 13px;
+     font-size: 16px;
      color: #979797;
      text-align: right;
      margin: 0px 0 10px;

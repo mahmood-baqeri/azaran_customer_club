@@ -137,6 +137,17 @@
      background: #e1ecfb;
 }
 
+.header-back-btn--white {
+     background-color: #ffffff;
+}
+
+.header-back-btn--gray {
+     background-color: var(--color-4);
+}
+
+.header-back-btn--lightBlue {
+     background-color: var(--color-6);
+}
 
 .back-button:active {
      transform: scale(0.94);

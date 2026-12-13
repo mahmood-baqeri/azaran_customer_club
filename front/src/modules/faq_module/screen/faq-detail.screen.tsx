@@ -32,12 +32,12 @@ export default function FaqDetailScreen() {
           <>
                <Header title="پاسخ به پرسش" showBack showLogo={false} />
 
-               <div className="faq-body pb-5">
+               <div className="body-section">
 
 
                     <FaqCard key={faq.id} faq={faq} />
 
-                    <MyImage src={ICONS.replay} className="w__30 faq-replay-icon" />
+                    <MyImage src={ICONS.replay} className="faq-replay-icon" width={30} />
 
 
                     <div className="answers-section">

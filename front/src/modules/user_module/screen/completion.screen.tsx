@@ -58,6 +58,19 @@ export default function CompletionScreen() {
      const isFavoriteQuestionsComplete = user.has_answered_all_favorites;
      const isFullComplete = isPersonalComplete && isBirthDayComplete && isDocsComplete && isAddressComplete && isFavoriteQuestionsComplete;
 
+     // بررسی وضعیت تکمیل
+     const checks = {
+          personal: !!(user.profile?.national_code && user.profile?.birth_date && user.firstname),
+          birthDate: !!user.profile?.birth_date,
+          docs: user.job_certificates?.length === 3,
+          address: !!(user.profile?.address && user.profile?.province && user.profile?.city),
+          favorites: !!user.has_answered_all_favorites,
+     };
+
+     const completionStatus = Object.values(checks);
+     const fullCompleteCount = completionStatus.filter(Boolean).length;
+     const fullCompleteText = `${5 - fullCompleteCount} مورد مانده تا دریافت هدیه `;
+
      const copyReferral = async () => {
           if (!user?.referral_code) return;
           try {
@@ -111,12 +124,11 @@ export default function CompletionScreen() {
      };
 
      return (
-          <div dir="rtl">
+          <>
                <Header
                     title="پروفایل من"
                     showBack={true}
                     showLogo={false}
-                    menuBg="gray"
                     menuHi="small"
                     action={
                          <a href={USER_ROUTES.profile} className="header-action-btn">
@@ -125,7 +137,7 @@ export default function CompletionScreen() {
                          </a>
                     }
                />
-               <div className="px-3 py-3">
+               <div className="body-section">
                     <div className="rounded-4 p-3 mb-4 text-white bg-primary">
                          <div className="d-flex justify-content-between align-items-start">
                               <div>
@@ -165,11 +177,15 @@ export default function CompletionScreen() {
                          <CompletionCard title="علایق و سلایق" status={isFavoriteQuestionsComplete ? "ویرایش" : "تکمیل نشده"} isComplete={isFavoriteQuestionsComplete} onClick={() => navigate(USER_ROUTES.favorite)} />
                     </div>
 
-                    <div className={`rounded-4 p-3 d-grid mb-4 ${isFullComplete ? "bg-warning" : "bg-3"}`}>
+                    <div className={`rounded-4 p-3 d-grid mb-4 ${isFullComplete ? "bg-warning" : "bg-7"}`}>
                          <div className="d-flex mb-3">
                               <div>
                                    <h6 className="fw-bold color-primary fs-17 mb-1">هدیه خوش‌آمدگویی</h6>
-                                   <p className="text-muted fs-14 mb-0 lh-base">هدیه ات آماده سفارش شده است</p>
+
+                                   <p className="text-muted fs-14 mb-0 lh-base">
+                                        {fullCompleteCount == completionStatus.length ? " هدیه ات آماده سفارش شده است" : fullCompleteText}
+                                   </p>
+
                               </div>
                               <div className="d-flex justify-content-center align-items-center rounded-3 me-auto">
                                    <MyImage src={ICONS.gift} def="/assets/none.png" alt="gift" className="w__30" />
@@ -182,7 +198,7 @@ export default function CompletionScreen() {
                                    دریافت هدیه
                               </button>
                               :
-                              <button className="btn w-100 text-white fw-bold fs-17 rounded-10 p-2 bg-4 h__50">
+                              <button className="btn w-100 text-white fw-bold fs-17 rounded-10 p-2 bg-5 h__50">
                                    دریافت هدیه
                               </button>
                          }
@@ -224,13 +240,13 @@ export default function CompletionScreen() {
                          </div>
                     </>
                )}
-          </div>
+          </>
      );
 }
 
 // ------- CompletionCard -------
 const CompletionCard = ({ title, status, isComplete, onClick }: { title: string; status: string; isComplete: boolean; onClick: () => void }) => (
-     <div className="completionCard" style={{ cursor: "pointer" }} onClick={onClick}>
+     <div className={`completionCard ${isComplete ? 'bg-1' : 'bg-6'}`} style={{ cursor: "pointer" }} onClick={onClick}>
           <div className="d-flex align-items-center gap-2">
                {isComplete ?
                     <>
@@ -253,7 +269,7 @@ const CompletionCard = ({ title, status, isComplete, onClick }: { title: string;
                {isComplete
                     ? <>
                          <span className="fs-12 color-primary">{status}</span>
-                         <MyImage src={ICONS.edit} def="/assets/none.png" alt="edit" className="w__20" />
+                         <MyImage src={ICONS.edit} def="/assets/none.png" alt="edit" width={22} />
                     </> : <FaChevronLeft size={12} className="text-muted" />}
           </div>
      </div>

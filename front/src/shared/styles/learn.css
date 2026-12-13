@@ -8,7 +8,7 @@
 .lc-title {
      font-size: 10px;
      font-weight: 500;
-     color: #14306b;
+     color: var(--primary-color);
      margin: 0 0 8px;
 }
 
@@ -41,8 +41,8 @@
 .learn-support-btn {
      width: 100%;
      background: #fff;
-     border: 1.5px solid #14306b;
-     color: #14306b;
+     border: 1.5px solid var(--primary-color);
+     color: var(--primary-color);
      border-radius: 12px;
      padding: 14px;
      font-size: 13px;
@@ -81,7 +81,7 @@
 .learn-detail-title {
      font-size: 18px;
      font-weight: 800;
-     color: #14306b;
+     color: var(--primary-color);
      margin: 0 0 8px;
 }
 
@@ -96,7 +96,7 @@
 .learn-detail-caption {
      font-size: 14px;
      font-weight: 700;
-     color: #14306b;
+     color: var(--primary-color);
      line-height: 1.8;
      margin-bottom: 16px;
 }

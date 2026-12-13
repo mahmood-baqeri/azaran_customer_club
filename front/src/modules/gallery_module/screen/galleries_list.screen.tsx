@@ -26,15 +26,16 @@ export default function GalleriesListScreen() {
 
      return (
           <>
-               <Header title="گالری مجریان" showBack showLogo={false} />
+               <Header title="گالری مجریان" showBack showLogo={false} btnBg="lightBlue" />
 
-               <div className="gallery-body">
-                    <button className="btn___main mb-3" onClick={() => navigate(GALLERY_ROUTES.create)} >
-                         <MyImage src={ICONS.camera_2} className="w__20" />
+               <section className="body-section pt-3">
+
+                    <button className="btn___main h__50 mb-3" onClick={() => navigate(GALLERY_ROUTES.create)} >
+                         <MyImage src={ICONS.camera_2} width={30} />
                          افزودن عکس
                     </button>
 
-                    <p className="fs-12 text-center mb-4 mt-2">
+                    <p className="fs-14 text-center mb-5 mt-2">
                          عکس بهترین نصب هفته جایزه می‌گیرد
                     </p>
 
@@ -82,7 +83,8 @@ export default function GalleriesListScreen() {
                               </div>
                          ))}
                     </div>
-               </div>
+
+               </section>
           </>
      );
 }

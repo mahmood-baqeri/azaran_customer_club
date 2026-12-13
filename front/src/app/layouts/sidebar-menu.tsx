@@ -7,6 +7,7 @@ import ImageCropModal from "../../shared/components/image-crop-modal";
 import { useAvatarUpload } from "../../modules/user_module/hooks/use-avatar-upload";
 import { DOMAIN } from "../../shared/constants/env";
 import { useUser } from "../../modules/user_module/hooks/use-user";
+import { userRepository } from "../../modules/user_module/repository/user.repository";
 import { NOTIFICATIONS_ROUTES } from "../../modules/notifications_module/routes";
 import { ICONS } from "../../shared/constants/icons";
 import { USER_ROUTES } from "../../modules/user_module/routes";
@@ -32,8 +33,26 @@ export default function SidebarMenu({
      displayAvatar,
      onLogout,
 }: SidebarMenuProps) {
-     const { user } = useUser();
+     const { user, setUser } = useUser();
      const sidebarRef = useRef<HTMLElement>(null);
+     const fetchedRef = useRef<string | null>(null);
+
+     // ✅ لود اطلاعات کامل کاربر (profile, job_certificates, ...)
+     useEffect(() => {
+          if (!user) return;
+          if (fetchedRef.current === user.uuid) return;
+
+          // اگر قبلاً لود شده (user.stats وجود دارد) نیازی به لود مجدد نیست
+          if (user.stats !== undefined) {
+               fetchedRef.current = user.uuid;
+               return;
+          }
+
+          fetchedRef.current = user.uuid;
+          userRepository.loadFullInformation()
+               .then((full) => setUser(full))
+               .catch((err) => console.error("[sidebar] full load failed:", err));
+     }, [user, setUser]);
 
      useLayoutEffect(() => {
           const anchor = anchorRef.current;
@@ -67,7 +86,6 @@ export default function SidebarMenu({
      } = useAvatarUpload();
 
      // ✅ آواتار: اگر نسبی بود، DOMAIN اضافه شود
-     // (پس Header باید فقط user.avatar خام را بفرستد)
      const rawAvatar = displayAvatar;
      const finalAvatar: string | undefined =
           typeof rawAvatar === "string" && rawAvatar.length > 0
@@ -94,10 +112,24 @@ export default function SidebarMenu({
           return () => window.removeEventListener("keydown", onKey);
      }, [isOpen, onClose]);
 
+     if (!user) return null;
+
+     // بررسی وضعیت تکمیل
+     const checks = {
+          personal: !!(user.profile?.national_code && user.profile?.birth_date && user.firstname),
+          birthDate: !!user.profile?.birth_date,
+          docs: user.job_certificates?.length === 3,
+          address: !!(user.profile?.address && user.profile?.province && user.profile?.city),
+          favorites: !!user.has_answered_all_favorites,
+     };
+
+     const completionStatus = Object.values(checks);
+     const fullCompleteCount = completionStatus.filter(Boolean).length;
+     const fullCompleteText = `${fullCompleteCount} از ${completionStatus.length} تکمیل `;
 
      const MENU_ITEMS = [
           { label: "اعلان ها", text: "", icon: ICONS.notification, haveBadge: true, route: NOTIFICATIONS_ROUTES.all },
-          { label: "اطلاعات کاربری", text: "", icon: ICONS.user_edit, haveBadge: false, route: USER_ROUTES.completion },
+          { label: "اطلاعات کاربری", text: fullCompleteText, icon: ICONS.user_edit, haveBadge: false, route: USER_ROUTES.completion },
           { label: "سطح و مزایا", text: user?.level?.current_level_display, icon: ICONS.level, haveBadge: false, route: USER_ROUTES.level },
      ] as const;
 
@@ -144,12 +176,12 @@ export default function SidebarMenu({
                                    onChange={handleFileChange}
                               />
                          </div>
-                         <p className="fs-10">افزودن عکس پروفایل</p>
+                         <p className="fs-12">افزودن عکس پروفایل</p>
 
                          <div className="info">
                               <p className="name">{displayName}</p>
                               <div>
-                                   <p className="fs-12">موجودی من</p>
+                                   <p className="fs-13">موجودی من</p>
                                    <div>
                                         <a href={SCORE_ROUTES.history} className="score color-primary fw-400">{displayScore.toLocaleString() || "۰"}</a>
                                         <img src="/assets/coin_17.png" alt="coin" />
@@ -170,11 +202,11 @@ export default function SidebarMenu({
                                                   alt="avatar"
                                                   width={22}
                                              />
-                                             <span className="ml-auto fw-500">{item.label}</span>
-                                             {item.text && <span className="_text fw-500">{item.text}</span>}
+                                             <span className="ml-auto fs-14 fw-500">{item.label}</span>
+                                             {item.text && <span className="_text fw-300">{item.text}</span>}
                                              {item.haveBadge && <i className="badge_element"></i>}
 
-                                             <i className="icon-arrow-left-2 ml-0 fs-12 color-primary"></i>
+                                             <i className="icon-arrow-left-2 ml-0 fs-15 fw-900 color-primary"></i>
                                         </Link>
                                    </li>
                               ))}

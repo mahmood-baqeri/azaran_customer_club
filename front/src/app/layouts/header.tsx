@@ -12,7 +12,9 @@ import "../../shared/styles/header.css";
 import { ICONS } from "../../shared/constants/icons";
 import { SCORE_ROUTES } from "../../modules/score_module/routes";
 
+
 type MenuBg = "white" | "transparent" | "gray";
+type BtnBg = "white" | "gray" | "lightBlue";
 type MenuHeight = "big" | "small";
 
 interface HeaderProps {
@@ -27,6 +29,8 @@ interface HeaderProps {
      /** رنگ پس‌زمینه دکمه منو (آواتار) — سفید یا شفاف */
      menuBg?: MenuBg;
 
+     btnBg?: BtnBg;
+
      menuHi?: MenuHeight;
 
      action?: React.ReactNode;
@@ -37,7 +41,8 @@ export default function Header({
      showBack = false,
      backTo,
      showLogo = true,
-     menuBg = "gray",
+     menuBg = "white",
+     btnBg = "gray",
      menuHi = "small",
      action,
 }: HeaderProps) {
@@ -108,11 +113,11 @@ export default function Header({
                               {showBack ? (
                                    <button
                                         type="button"
-                                        className='back-button'
+                                        className={`back-button header-back-btn--${btnBg}`}
                                         onClick={handleBack}
                                         aria-label="بازگشت"
                                    >
-                                        <i className="icon-arrow-right-3 fw-800"></i>
+                                        <i className="icon-arrow-right-3 fw-900"></i>
                                    </button>
                               ) : (
                                    <div className="menu-btn">

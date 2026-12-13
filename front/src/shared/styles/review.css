@@ -34,7 +34,7 @@
      right: 0;
      /* چون راست‌چین است، از راست پر می‌شود */
      height: 100%;
-     background: #14306b;
+     background: var(--primary-color);
      transition: width 0.3s ease-in-out;
      border-radius: 4px;
 }
@@ -73,7 +73,7 @@
 .rq-text {
      font-size: 13px;
      font-weight: 800;
-     color: #14306b;
+     color: var(--primary-color);
      margin: 0;
      text-align: right;
 }
@@ -116,7 +116,7 @@
 }
 
 .review-option.selected .ro-label {
-     color: #14306b;
+     color: var(--primary-color);
      font-weight: 800;
 }
 
@@ -146,7 +146,7 @@
 }
 
 .review-btn.primary {
-     background: #14306b;
+     background: var(--primary-color);
      color: #fff;
      border: none;
 }
@@ -158,8 +158,8 @@
 
 .review-btn.secondary {
      background: #fff;
-     color: #14306b;
-     border: 1.5px solid #14306b;
+     color: var(--primary-color);
+     border: 1.5px solid var(--primary-color);
 }
 
 .review-btn.secondary:disabled {
@@ -185,7 +185,7 @@
 
 .review-empty-state h2 {
      font-size: 18px;
-     color: #14306b;
+     color: var(--primary-color);
      margin: 0 0 8px;
 }
 
@@ -217,6 +217,6 @@
 }
 
 .rp-segment.active {
-     background-color: #14306b;
+     background-color: var(--primary-color);
      /* رنگ آبی تیره (فعال) */
 }

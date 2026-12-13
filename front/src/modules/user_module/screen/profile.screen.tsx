@@ -237,7 +237,8 @@ export default function ProfileScreen() {
      return (
           <>
                <Header title="تنظیمات حساب" showLogo={false} showBack={true} />
-               <div className="auth-root mb-4">
+
+               <div className="body-section p-0">
                     <div className="auth-shell rounded-10">
                          <div className="auth-body" style={{ paddingTop: 16 }}>
                               {user.referral_code && (

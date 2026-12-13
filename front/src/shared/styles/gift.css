@@ -34,7 +34,7 @@
      gap: 4px;
      font-size: 12px;
      font-weight: 800;
-     color: #14306b;
+     color: var(--primary-color);
      flex-direction: row-reverse;
 }
 
@@ -63,7 +63,7 @@
 .gift-card-title {
      font-size: 12px;
      font-weight: 700;
-     color: #14306b;
+     color: var(--primary-color);
      text-align: center;
      margin: 0;
      line-height: 1.5;
@@ -110,7 +110,7 @@
 }
 
 .thumb-btn.active {
-     border-color: #14306b;
+     border-color: var(--primary-color);
 }
 
 .thumb-btn img {
@@ -132,7 +132,7 @@
 .gift-detail-title {
      font-size: 18px;
      font-weight: 800;
-     color: #14306b;
+     color: var(--primary-color);
      margin: 0 0 8px;
      text-align: right;
 }
@@ -160,7 +160,7 @@
      gap: 6px;
      font-size: 18px;
      font-weight: 800;
-     color: #14306b;
+     color: var(--primary-color);
      flex-direction: row-reverse;
 }
 
@@ -184,7 +184,7 @@
      height: 28px;
      border: none;
      background: transparent;
-     color: #14306b;
+     color: var(--primary-color);
      font-size: 20px;
      font-weight: 700;
      cursor: pointer;
@@ -196,7 +196,7 @@
 .qty-selector span {
      font-size: 15px;
      font-weight: 800;
-     color: #14306b;
+     color: var(--primary-color);
      min-width: 20px;
      text-align: center;
 }
@@ -205,7 +205,7 @@
      width: 100%;
      height: 52px;
      border-radius: 12px;
-     background: #14306b;
+     background: var(--primary-color);
      color: #fff;
      font-size: 15px;
      font-weight: 700;
@@ -292,7 +292,7 @@
 .cert-title {
      font-size: 16px;
      font-weight: 800;
-     color: #14306b;
+     color: var(--primary-color);
      margin: 0 0 10px;
 }
 
@@ -306,7 +306,7 @@
 .cert-btn-primary {
      width: 100%;
      height: 52px;
-     background: #14306b;
+     background: var(--primary-color);
      color: #fff;
      border-radius: 12px;
      font-size: 14px;
@@ -318,7 +318,7 @@
 .cert-btn-secondary {
      background: transparent;
      border: none;
-     color: #14306b;
+     color: var(--primary-color);
      font-size: 14px;
      font-weight: 700;
      cursor: pointer;
@@ -343,7 +343,7 @@
 
 .gift-card-topbar-fill {
      height: 100%;
-     background: #14306b;
+     background: var(--primary-color);
      /* رنگ نوار پر شده (آبی اصلی) */
      transition: width 0.4s ease-out;
 }
@@ -369,9 +369,9 @@
 }
 
 .filter-chip.active {
-     background: #14306b;
+     background: var(--primary-color);
      color: #fff;
-     border-color: #14306b;
+     border-color: var(--primary-color);
 }
 
 .empty-state {
@@ -408,7 +408,7 @@
 .order-id {
      font-size: 13px;
      font-weight: 800;
-     color: #14306b;
+     color: var(--primary-color);
 }
 
 .order-status {
@@ -443,7 +443,7 @@
 
 .order-info h4 {
      font-size: 13px;
-     color: #14306b;
+     color: var(--primary-color);
      margin: 0 0 4px;
 }
 
@@ -458,7 +458,7 @@
      align-items: center;
      gap: 4px;
      margin-top: 6px !important;
-     color: #14306b !important;
+     color: var(--primary-color) !important;
      font-weight: 800;
 }
 
@@ -497,7 +497,7 @@
 
 .order-detail-info h2 {
      font-size: 14px;
-     color: #14306b;
+     color: var(--primary-color);
      margin: 0 0 6px;
 }
 
@@ -513,7 +513,7 @@
      gap: 4px;
      font-size: 14px;
      font-weight: 800;
-     color: #14306b;
+     color: var(--primary-color);
 }
 
 .order-detail-price img {
@@ -532,7 +532,7 @@
 .order-section-title {
      font-size: 14px;
      font-weight: 800;
-     color: #14306b;
+     color: var(--primary-color);
      margin: 0 0 12px;
      border-bottom: 1px solid #eef1f7;
      padding-bottom: 8px;
@@ -550,7 +550,7 @@
 }
 
 .order-data-row strong {
-     color: #14306b;
+     color: var(--primary-color);
      font-weight: 700;
      max-width: 65%;
      text-align: left;
@@ -597,7 +597,7 @@
      top: 4px;
      width: 10px;
      height: 10px;
-     background: #14306b;
+     background: var(--primary-color);
      border-radius: 50%;
      border: 2px solid #fff;
      box-shadow: 0 0 0 2px #eef1f7;
@@ -612,7 +612,7 @@
 .timeline-text {
      font-size: 12px;
      font-weight: 700;
-     color: #14306b;
+     color: var(--primary-color);
 }
 
 .timeline-note {
@@ -663,7 +663,7 @@
 .checkout-header h2 {
      font-size: 16px;
      font-weight: 800;
-     color: #14306b;
+     color: var(--primary-color);
      margin: 0;
 }
 
@@ -747,7 +747,7 @@
 .success-title {
      font-size: 18px;
      font-weight: 800;
-     color: #14306b;
+     color: var(--primary-color);
      margin: 0 0 8px;
 }
 
@@ -775,7 +775,7 @@
 .receipt-title-box h3 {
      font-size: 14px;
      font-weight: 800;
-     color: #14306b;
+     color: var(--primary-color);
      margin: 0 0 6px;
 }
 
@@ -826,7 +826,7 @@
 .receipt-value {
      font-size: 13px;
      font-weight: 800;
-     color: #14306b;
+     color: var(--primary-color);
 }
 
 .coin-value {
@@ -953,7 +953,7 @@
 .order-card-title {
      font-size: 14px;
      font-weight: 800;
-     color: #14306b;
+     color: var(--primary-color);
      margin: 0;
 }
 
@@ -970,7 +970,7 @@
      gap: 4px;
      font-size: 13px;
      font-weight: 800;
-     color: #14306b;
+     color: var(--primary-color);
      white-space: nowrap;
 }
 
@@ -996,7 +996,7 @@
 
 .status-badge.pending {
      background: #e8eefc;
-     color: #14306b;
+     color: var(--primary-color);
 }
 
 .status-badge.approved {
@@ -1041,7 +1041,7 @@
      text-align: left;
      font-size: 12px;
      font-weight: 600;
-     color: #14306b;
+     color: var(--primary-color);
      padding-top: 6px;
      direction: ltr;
 }
@@ -1060,7 +1060,7 @@
      display: flex;
      align-items: center;
      justify-content: center;
-     background: #14306b;
+     background: var(--primary-color);
      color: #fff;
      flex-shrink: 0;
      z-index: 2;
@@ -1074,12 +1074,12 @@
 .timeline-line {
      flex: 1;
      width: 2px;
-     background: #14306b;
+     background: var(--primary-color);
      margin: 4px 0;
 }
 
 .timeline-line.dashed {
-     background-image: linear-gradient(to bottom, #14306b 50%, transparent 50%);
+     background-image: linear-gradient(to bottom, var(--primary-color) 50%, transparent 50%);
      background-size: 2px 10px;
      background-repeat: repeat-y;
      background-color: transparent;
@@ -1089,7 +1089,7 @@
 .timeline-title {
      font-size: 14px;
      font-weight: 800;
-     color: #14306b;
+     color: var(--primary-color);
 }
 
 .timeline-title.inactive {
@@ -1136,7 +1136,7 @@
 .timeline-title {
      font-size: 14px;
      font-weight: 800;
-     color: #14306b;
+     color: var(--primary-color);
      display: flex;
      align-items: center;
      gap: 12px;
@@ -1156,7 +1156,7 @@
 .timeline-link {
      margin-top: 8px;
      font-size: 11px;
-     color: #14306b;
+     color: var(--primary-color);
      display: flex;
      align-items: center;
      gap: 4px;
@@ -1176,7 +1176,7 @@
      width: 32px;
      height: 32px;
      border-radius: 50%;
-     background: #14306b;
+     background: var(--primary-color);
      color: #fff;
      display: flex;
      align-items: center;
@@ -1193,7 +1193,7 @@
 .timeline-line {
      flex: 1;
      width: 2px;
-     background: #14306b;
+     background: var(--primary-color);
      margin: 6px 0;
      min-height: 40px;
 }
@@ -1201,7 +1201,7 @@
 /* خط‌چین برای مراحلی که هنوز انجام نشده‌اند */
 .timeline-line.dashed {
      background: transparent;
-     border-left: 2px dashed #14306b;
+     border-left: 2px dashed var(--primary-color);
      width: 0;
 }
 
@@ -1211,7 +1211,7 @@
      text-align: left;
      font-size: 13px;
      font-weight: 700;
-     color: #14306b;
+     color: var(--primary-color);
      padding-top: 8px;
      direction: ltr;
 }

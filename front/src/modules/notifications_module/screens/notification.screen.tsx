@@ -98,79 +98,74 @@ export default function NotificationScreen() {
           }
      };
 
-     // ─── Loading ───
-     if (loading) {
-          return (
-               <>
-                    <Header title="اعلان‌ها" showLogo={false} showBack={true} />
-                    <div className="d-flex justify-content-center py-5">
-                         <div className="spinner-border" style={{ color: "#0d3b66" }} role="status">
-                              <span className="visually-hidden">در حال بارگذاری...</span>
-                         </div>
-                    </div>
-               </>
-          );
-     }
-
      return (
           <>
-               <Header title="اعلان‌ها" showLogo={false} showBack={true} />
+               <Header title="اعلان‌ها" showBack={true} showLogo={false} menuHi="small" />
 
-               <div className="px-3 py-3">
-                    {/* خطا */}
-                    {error && (
-                         <div className="text-center py-5">
-                              <p className="text-muted fs-13">{error}</p>
-                              <button className="btn bg-primary text-white rounded-3 fs-13" onClick={reload}>
-                                   تلاش مجدد
-                              </button>
-                         </div>
-                    )}
-
-                    {/* خالی */}
-                    {!error && items.length === 0 && (
-                         <div className="text-center py-5">
-                              <p className="text-muted fs-13">هنوز اعلانی ندارید</p>
-                         </div>
-                    )}
-
-                    {/* گروه‌ها */}
-                    {!error &&
-                         groups.map((group) => (
-                              <div key={group.id} className="mb-4">
-                                   <div className="text-end mb-2 pe-1">
-                                        <span className="color-primary fs-13">{group.group}</span>
-                                   </div>
-                                   <div className="d-flex flex-column gap-2">
-                                        {group.items.map((item) => (
-                                             <NotificationItem key={item.id} item={item} onOpen={handleOpen} />
-                                        ))}
-                                   </div>
+               {loading ?
+                    <>
+                         <div className="d-flex justify-content-center py-5">
+                              <div className="spinner-border" style={{ color: "#0d3b66" }} role="status">
+                                   <span className="visually-hidden">در حال بارگذاری...</span>
                               </div>
-                         ))}
-
-                    {/* Load more */}
-                    {!error && page < totalPages && (
-                         <div className="d-flex justify-content-center py-3">
-                              <button
-                                   className="btn btn-light rounded-3 fs-13"
-                                   onClick={loadMore}
-                                   disabled={loadingMore}
-                              >
-                                   {loadingMore ? "در حال بارگذاری..." : "بارگذاری بیشتر"}
-                              </button>
                          </div>
-                    )}
-               </div>
+                    </> : <>
+                         <div className="body-section">
+                              {/* خطا */}
+                              {error && (
+                                   <div className="text-center py-5">
+                                        <p className="text-muted fs-14">{error}</p>
+                                        <button className="btn bg-primary text-white rounded-3 fs-13" onClick={reload}>
+                                             تلاش مجدد
+                                        </button>
+                                   </div>
+                              )}
 
-               {/* مودال جزئیات */}
-               {selected && (
-                    <NotificationDetailModal
-                         item={selected}
-                         onClose={() => setSelected(null)}
-                         onDismiss={() => handleDismiss(selected)}
-                    />
-               )}
+                              {/* خالی */}
+                              {!error && items.length === 0 && (
+                                   <div className="text-center py-5">
+                                        <p className="text-muted fs-14">هنوز اعلانی ندارید</p>
+                                   </div>
+                              )}
+
+                              {/* گروه‌ها */}
+                              {!error &&
+                                   groups.map((group) => (
+                                        <div key={group.id} className="mb-4">
+                                             <div className="text-end mb-2 pe-1">
+                                                  <span className="color-primary fs-14">{group.group}</span>
+                                             </div>
+                                             <div className="d-flex flex-column gap-2">
+                                                  {group.items.map((item) => (
+                                                       <NotificationItem key={item.id} item={item} onOpen={handleOpen} />
+                                                  ))}
+                                             </div>
+                                        </div>
+                                   ))}
+
+                              {/* Load more */}
+                              {!error && page < totalPages && (
+                                   <div className="d-flex justify-content-center py-3">
+                                        <button
+                                             className="btn btn-light rounded-3 fs-14"
+                                             onClick={loadMore}
+                                             disabled={loadingMore}
+                                        >
+                                             {loadingMore ? "در حال بارگذاری..." : "بارگذاری بیشتر"}
+                                        </button>
+                                   </div>
+                              )}
+                         </div>
+
+                         {/* مودال جزئیات */}
+                         {selected && (
+                              <NotificationDetailModal
+                                   item={selected}
+                                   onClose={() => setSelected(null)}
+                                   onDismiss={() => handleDismiss(selected)}
+                              />
+                         )}
+                    </>}
           </>
      );
 }

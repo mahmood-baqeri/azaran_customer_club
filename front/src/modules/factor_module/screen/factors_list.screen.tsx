@@ -50,7 +50,7 @@ export default function FactorsListScreen() {
                     }
                />
 
-               <div className="proj-body" style={{ paddingBottom: 40 }}>
+               <div className="proj-body body-section" style={{ paddingBottom: 40 }}>
                     <div className="proj-history-list">
                          {factors.length === 0 ? (
                               <p className="text-center text-muted mt-4">هنوز فاکتوری ثبت نکرده‌اید.</p>

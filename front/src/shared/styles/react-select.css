@@ -12,7 +12,7 @@
 }
 
 .react-select__control--is-focused {
-     border-color: #14306b !important;
+     border-color: var(--primary-color) !important;
      box-shadow: 0 0 0 3px rgba(20, 48, 107, 0.08) !important;
 }
 
@@ -22,12 +22,12 @@
 }
 
 .react-select__single-value {
-     color: #14306b !important;
+     color: var(--primary-color) !important;
      font-size: 14px !important;
 }
 
 .react-select__input-container {
-     color: #14306b !important;
+     color: var(--primary-color) !important;
      font-size: 14px !important;
 }
 
@@ -41,7 +41,7 @@
 .react-select__option {
      font-size: 13px !important;
      padding: 10px 16px !important;
-     color: #14306b !important;
+     color: var(--primary-color) !important;
      cursor: pointer !important;
 }
 
@@ -50,7 +50,7 @@
 }
 
 .react-select__option--is-selected {
-     background: #14306b !important;
+     background: var(--primary-color) !important;
      color: #fff !important;
 }
 

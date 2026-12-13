@@ -174,25 +174,87 @@ export default function UploadAttachmentsScreen() {
           <>
                <Header title="تصاویر پروژه" showBack showLogo={false} />
 
-               <div className="display-grid">
-                    <div className="proj-body">
-                         <p className={`proj-error-title ${hasAllRequired ? "color-primary" : ""}`}>
-                              بارگذاری حداقل سه تصویر الزامی است
-                         </p>
+               <div className="body-section pt-0">
+                    <div className="display-grid">
+                         <div className="proj-body">
+                              <p className={`proj-error-title ${hasAllRequired ? "color-primary" : ""}`}>
+                                   بارگذاری حداقل سه تصویر الزامی است
+                              </p>
 
-                         <div style={{ display: "flex", flexDirection: "column", gap: 20, marginTop: 16 }}>
-                              {UPLOAD_TYPES.map((item) => {
-                                   const ex = existingByType(item.key);
-                                   const newFile = files[item.key];
+                              <div style={{ display: "flex", flexDirection: "column", gap: 20, marginTop: 16 }}>
+                                   {UPLOAD_TYPES.map((item) => {
+                                        const ex = existingByType(item.key);
+                                        const newFile = files[item.key];
+                                        const isUploaded = !!(ex || newFile);
+
+                                        return (
+                                             <div key={item.key} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                                                  <p className="mb-0">
+                                                       <span className="fs-15 fw-600 ms-1">{item.title}</span>
+                                                       <span className="fs-12 text-dark opacity-50">{item.help}</span>
+                                                  </p>
+
+                                                  {!isUploaded ? (
+                                                       <label className="project-label-upload-file">
+                                                            <input
+                                                                 type="file"
+                                                                 accept="image/jpeg,image/png,image/webp"
+                                                                 hidden
+                                                                 onChange={(e) => {
+                                                                      handleSelect(item.key, e.target.files?.[0]);
+                                                                      e.target.value = "";
+                                                                 }}
+                                                            />
+                                                            <MyImage src={ICONS.upload_1} width={25} />
+                                                            <span style={{ fontSize: 13, color: "#14306b", fontWeight: 400 }}>
+                                                                 آپلود عکس
+                                                            </span>
+                                                       </label>
+                                                  ) : (
+                                                       <FileCard
+                                                            name={newFile?.name || `${item.key}.jpg`}
+                                                            sizeInBytes={newFile?.size ?? ex?.file_size}
+                                                            status={ex ? ex.status : undefined}
+                                                            onRemove={
+                                                                 newFile
+                                                                      ? () => handleRemove(item.key)
+                                                                      : ex && ex.status === "pending"
+                                                                           ? () => handleDeleteExisting(ex.id)
+                                                                           : undefined
+                                                            }
+                                                       />
+                                                  )}
+                                             </div>
+                                        );
+                                   })}
+                              </div>
+
+                              {/* سوییچ فاکتور */}
+                              <div style={{ display: "flex", alignItems: "center", marginTop: 24 }}>
+                                   <label className="auth-switch ms-2">
+                                        <input
+                                             type="checkbox"
+                                             checked={hasInvoice}
+                                             onChange={(e) => {
+                                                  setHasInvoice(e.target.checked);
+                                                  if (!e.target.checked) handleRemove("Invoice");
+                                             }}
+                                        />
+                                        <span className="slider" />
+                                   </label>
+                                   <label className="auth-label fw-500" style={{ margin: 0 }}>
+                                        آیا فاکتور محصولات را دارید؟
+                                        <small className="text-dark opacity-50">(اختیاری)</small>
+                                   </label>
+                              </div>
+
+                              {hasInvoice && (() => {
+                                   const ex = existingByType("Invoice");
+                                   const newFile = files.Invoice;
                                    const isUploaded = !!(ex || newFile);
 
                                    return (
-                                        <div key={item.key} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                                             <p className="mb-0">
-                                                  <span className="fs-14 fw-600">{item.title}</span>
-                                                  <span className="fs-11 text-dark opacity-50">{item.help}</span>
-                                             </p>
-
+                                        <div style={{ marginTop: 10 }}>
                                              {!isUploaded ? (
                                                   <label className="project-label-upload-file">
                                                        <input
@@ -200,23 +262,23 @@ export default function UploadAttachmentsScreen() {
                                                             accept="image/jpeg,image/png,image/webp"
                                                             hidden
                                                             onChange={(e) => {
-                                                                 handleSelect(item.key, e.target.files?.[0]);
+                                                                 handleSelect("Invoice", e.target.files?.[0]);
                                                                  e.target.value = "";
                                                             }}
                                                        />
-                                                       <MyImage src={ICONS.upload_1} className="w__20" />
-                                                       <span style={{ fontSize: 13, color: "#14306b", fontWeight: 400 }}>
-                                                            آپلود عکس
+                                                       <MyImage src={ICONS.upload_1} width={25} />
+                                                       <span style={{ fontSize: 13, color: "#1e293b", fontWeight: 600 }}>
+                                                            آپلود فاکتور
                                                        </span>
                                                   </label>
                                              ) : (
                                                   <FileCard
-                                                       name={newFile?.name || `${item.key}.jpg`}
+                                                       name={newFile?.name || "Invoice.jpg"}
                                                        sizeInBytes={newFile?.size ?? ex?.file_size}
                                                        status={ex ? ex.status : undefined}
                                                        onRemove={
                                                             newFile
-                                                                 ? () => handleRemove(item.key)
+                                                                 ? () => handleRemove("Invoice")
                                                                  : ex && ex.status === "pending"
                                                                       ? () => handleDeleteExisting(ex.id)
                                                                       : undefined
@@ -225,92 +287,32 @@ export default function UploadAttachmentsScreen() {
                                              )}
                                         </div>
                                    );
-                              })}
+                              })()}
                          </div>
 
-                         {/* سوییچ فاکتور */}
-                         <div style={{ display: "flex", alignItems: "center", marginTop: 24 }}>
-                              <label className="auth-switch ms-2">
+                         <div>
+                              <label
+                                   className="proj-checkbox-row"
+                                   style={{
+                                        marginBottom: 24,
+                                        opacity: isEditMode ? 0.7 : 1,
+                                        cursor: isEditMode ? "not-allowed" : "pointer",
+                                   }}
+                              >
                                    <input
                                         type="checkbox"
-                                        checked={hasInvoice}
-                                        onChange={(e) => {
-                                             setHasInvoice(e.target.checked);
-                                             if (!e.target.checked) handleRemove("Invoice");
-                                        }}
+                                        checked={checkedSelf}
+                                        onChange={(e) => setCheckedSelf(e.target.checked)}
+                                        disabled={isEditMode}
                                    />
-                                   <span className="slider" />
+                                   <span>این پروژه را خودم اجرا کرده‌ام و قبلا ثبت نشده است</span>
                               </label>
-                              <label className="auth-label fw-500" style={{ margin: 0 }}>
-                                   آیا فاکتور محصولات را دارید؟
-                                   <small className="text-dark opacity-50">(اختیاری)</small>
-                              </label>
-                         </div>
 
-                         {hasInvoice && (() => {
-                              const ex = existingByType("Invoice");
-                              const newFile = files.Invoice;
-                              const isUploaded = !!(ex || newFile);
-
-                              return (
-                                   <div style={{ marginTop: 10 }}>
-                                        {!isUploaded ? (
-                                             <label className="project-label-upload-file">
-                                                  <input
-                                                       type="file"
-                                                       accept="image/jpeg,image/png,image/webp"
-                                                       hidden
-                                                       onChange={(e) => {
-                                                            handleSelect("Invoice", e.target.files?.[0]);
-                                                            e.target.value = "";
-                                                       }}
-                                                  />
-                                                  <span style={{ fontSize: 13, color: "#1e293b", fontWeight: 600 }}>
-                                                       آپلود فاکتور
-                                                  </span>
-                                                  <MyImage src={ICONS.upload_1} className="w__20" />
-                                             </label>
-                                        ) : (
-                                             <FileCard
-                                                  name={newFile?.name || "Invoice.jpg"}
-                                                  sizeInBytes={newFile?.size ?? ex?.file_size}
-                                                  status={ex ? ex.status : undefined}
-                                                  onRemove={
-                                                       newFile
-                                                            ? () => handleRemove("Invoice")
-                                                            : ex && ex.status === "pending"
-                                                                 ? () => handleDeleteExisting(ex.id)
-                                                                 : undefined
-                                                  }
-                                             />
-                                        )}
-                                   </div>
-                              );
-                         })()}
-                    </div>
-
-                    <div>
-                         <label
-                              className="proj-checkbox-row"
-                              style={{
-                                   marginBottom: 24,
-                                   opacity: isEditMode ? 0.7 : 1,
-                                   cursor: isEditMode ? "not-allowed" : "pointer",
-                              }}
-                         >
-                              <input
-                                   type="checkbox"
-                                   checked={checkedSelf}
-                                   onChange={(e) => setCheckedSelf(e.target.checked)}
-                                   disabled={isEditMode}
-                              />
-                              <span>این پروژه را خودم اجرا کرده‌ام و قبلا ثبت نشده است</span>
-                         </label>
-
-                         <div className="proj-sticky-bottom">
-                              <button className="auth-btn" disabled={!canSubmit} onClick={handleSubmit}>
-                                   {submitting ? "در حال ثبت..." : "ثبت تصاویر"}
-                              </button>
+                              <div className="proj-sticky-bottom">
+                                   <button className="auth-btn" disabled={!canSubmit} onClick={handleSubmit}>
+                                        {submitting ? "در حال ثبت..." : "ثبت تصاویر"}
+                                   </button>
+                              </div>
                          </div>
                     </div>
                </div>

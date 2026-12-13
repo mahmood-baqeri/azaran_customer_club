@@ -180,7 +180,7 @@ export const ImageUpload = forwardRef<ImageUploadRef, ImageUploadProps>(
                errorMessages,
                label = "گرفتن عکس",
                hint,
-               height = 120,
+               height = 160,
                borderRadius = 12,
                accentColor = "#A2A2A2",
                textColor = "#14306b",
@@ -573,7 +573,7 @@ export const ImageUpload = forwardRef<ImageUploadRef, ImageUploadProps>(
                               /* ---------- حالت خالی ---------- */
                               <>
                                    <CameraIcon />
-                                   <span className="fw-500 fs-11">{isDragging ? "رها کنید تا آپلود شود" : label}</span>
+                                   <span className="fw-500 fs-13 ">{isDragging ? "رها کنید تا آپلود شود" : label}</span>
                                    {hint && (
                                         <span
                                              style={{

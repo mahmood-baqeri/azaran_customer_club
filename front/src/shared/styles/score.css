@@ -11,10 +11,10 @@
      display: flex;
      align-items: center;
      gap: 16px;
-     background: #fff;
+     background: var(--color-4);
      border: 1.5px solid #eef1f7;
      border-radius: 10px;
-     padding: 15px 20px;
+     padding: 25px;
      box-shadow: 0 4px 12px rgb(20 48 107 / 10%);
      margin-bottom: 12px;
      justify-content: space-between;
@@ -38,7 +38,7 @@
 }
 
 .sbc-label {
-     font-size: 18px;
+     font-size: 20px;
      color: #0a387c;
      font-weight: 800;
 }
@@ -46,7 +46,7 @@
 .sbc-value {
      font-size: 25px;
      font-weight: 800;
-     color: #14306b;
+     color: var(--primary-color);
 }
 
 /* =========================================================
@@ -56,16 +56,16 @@
      display: grid;
      grid-template-columns: 1fr 1fr;
      gap: 15px;
-     margin-bottom: 16px;
+     margin-bottom: 20px;
      background: #ffffff;
-     padding: 12px;
+     padding: 12px 0;
      border-radius: 10px;
 }
 
 .score-action-btn {
-     background: #e1ecfb;
+     background: var(--color-4);
      border-radius: 12px;
-     padding: 7px;
+     padding: 14px;
      display: flex;
      flex-direction: column;
      align-items: center;
@@ -85,9 +85,8 @@
 }
 
 .score-action-btn span {
-     font-size: 12px;
-     font-weight: 700;
-     color: #14306b;
+     font-size: 15px;
+     color: var(--primary-color);
 }
 
 /* =========================================================
@@ -101,9 +100,9 @@
 }
 
 .slh-title {
-     font-size: 14px;
-     font-weight: 800;
-     color: #14306b;
+     font-size: 17px;
+     font-weight: 600;
+     color: var(--primary-color);
 }
 
 .slh-filter {
@@ -112,9 +111,9 @@
      gap: 4px;
      background: transparent;
      border: none;
-     font-size: 13px;
-     font-weight: 700;
-     color: #14306b;
+     font-size: 15px;
+     font-weight: 500;
+     color: var(--primary-color);
      cursor: pointer;
      padding: 4px 8px;
 }
@@ -127,7 +126,7 @@
      flex-direction: column;
      gap: 10px;
      background: #fff;
-     padding: 15px;
+     padding: 5px 0;
      border-radius: 10px;
 }
 
@@ -139,7 +138,7 @@
      border-radius: 8px;
      transition: 0.2s;
      flex-direction: row-reverse;
-     background: #e1ecfb;
+     background: var(--color-4);
 }
 
 /* رنگ سبز برای کسب امتیاز */
@@ -160,13 +159,12 @@
 }
 
 .sli-title {
-     font-size: 13px;
-     font-weight: 700;
-     color: #14306b;
+     font-size: 16px;
+     color: var(--primary-color);
 }
 
 .sli-date {
-     font-size: 11px;
+     font-size: 13px;
      color: #6b7794;
 }
 
@@ -177,10 +175,10 @@
      font-size: 15px;
      font-weight: 800;
      flex-direction: column;
-     color: #14306b;
+     color: var(--primary-color);
      padding: 3.2px 0;
      border-radius: 6px;
-     width: 50px;
+     width: 60px;
      text-align: cente
 }
 
@@ -198,7 +196,7 @@
 .score-modal-header h2 {
      font-size: 15px;
      font-weight: 800;
-     color: #14306b;
+     color: var(--primary-color);
      margin: 0;
 }
 
@@ -242,6 +240,6 @@
 
 .s-chip.active {
      background: #e8eefc;
-     color: #14306b;
-     border-color: #14306b;
+     color: var(--primary-color);
+     border-color: var(--primary-color);
 }

@@ -23,16 +23,6 @@
      justify-content: center;
 }
 
-/* رنگ پس‌زمینه آبی روشن برای دکمه‌ها */
-.bg-light-blue {
-     background-color: #e8f0fe !important;
-     transition: background-color 0.2s;
-}
-
-.bg-light-blue:hover {
-     background-color: #d2e3fc !important;
-}
-
 
 .chalaneg-date {
      background: #fff;

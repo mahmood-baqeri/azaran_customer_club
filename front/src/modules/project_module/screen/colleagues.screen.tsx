@@ -64,9 +64,9 @@ export default function ColleaguesScreen() {
           <>
                <Header title="همکاران من پروژه" showBack showLogo={false} />
 
-               <div className="proj-body" style={{ paddingBottom: 100 }}>
+               <div className="body-section pt-0">
 
-                    <p className="fs-13">همکاران خود و درصد مشارکت آنها را وارد کنید.</p>
+                    <p className="fs-14">همکاران خود و درصد مشارکت آنها را وارد کنید.</p>
 
                     <div className="colleagues-list mt-4">
                          {colleagues.length === 0 ? (
@@ -75,7 +75,7 @@ export default function ColleaguesScreen() {
                               </p>
                          ) : (
                               colleagues.map((c) => (
-                                   <div key={c.id} className={`colleague-row mb-2 ${!c.is_active ? "disabled" : ""}`} >
+                                   <div key={c.id} className={`colleague-row mb-2 bg-4 ${!c.is_active ? "disabled" : ""}`} >
                                         <div style={{ display: "flex", flexDirection: "column" }} >
                                              <span className="colleague-mobile" dir="ltr">
                                                   {c.user_mobile}
@@ -155,8 +155,6 @@ export default function ColleaguesScreen() {
                     projectId={project.id}
                     onAdded={refresh}
                />
-
-               {/* <ColleaguesModal isOpen={showAddModal} onClose={() => setShowAddModal(false)} projectId={project.id} /> */}
           </>
      );
 }

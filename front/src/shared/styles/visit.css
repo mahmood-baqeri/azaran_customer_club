@@ -53,7 +53,7 @@
 .visit-section-title {
      font-size: 13px;
      font-weight: 800;
-     color: #14306b;
+     color: var(--primary-color);
      margin: 0 0 12px;
      text-align: right;
 }
@@ -80,8 +80,8 @@
 }
 
 .visit-date-btn.selected {
-     background: #14306b;
-     border-color: #14306b;
+     background: var(--primary-color);
+     border-color: var(--primary-color);
 }
 
 .visit-date-btn.selected .vd-day,
@@ -103,7 +103,7 @@
 
 .vd-date {
      font-size: 14px;
-     color: #14306b;
+     color: var(--primary-color);
      font-weight: 800;
 }
 
@@ -134,7 +134,7 @@
 .vcr-label {
      font-size: 13px;
      font-weight: 700;
-     color: #14306b;
+     color: var(--primary-color);
 }
 
 .vcr-hint {
@@ -154,7 +154,7 @@
 .vcf-title {
      font-size: 12px;
      font-weight: 800;
-     color: #14306b;
+     color: var(--primary-color);
      margin: 0 0 12px;
 }
 
@@ -178,7 +178,7 @@
 }
 
 .vsc-row strong {
-     color: #14306b;
+     color: var(--primary-color);
      font-weight: 800;
 }
 

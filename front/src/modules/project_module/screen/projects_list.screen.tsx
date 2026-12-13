@@ -62,9 +62,9 @@ export default function ProjectsListScreen() {
                     }
                />
 
-               <div className="proj-body" style={{ paddingBottom: 40 }}>
+               <div className="body-section">
                     {allColleagues.length > 0 && (
-                         <div className="proj-summary-card">
+                         <div className="proj-summary-card bg-4">
                               <h3>همکاران من</h3>
                               <div className="avatars-row">
                                    {allColleagues.slice(0, 5).map(c => (
@@ -79,16 +79,16 @@ export default function ProjectsListScreen() {
                          </div>
                     )}
 
-                    <div className="proj-summary-card">
+                    <div className="proj-summary-card bg-4">
                          <h3>وضعیت پروژه</h3>
                          <div className="stats-row">
-                              <div className="stat-box green"><span>{approved}</span><label>تایید شده</label></div>
-                              <div className="stat-box yellow"><span>{pending}</span><label>در انتظار</label></div>
-                              <div className="stat-box red"><span>{rejected}</span><label>رد شده</label></div>
+                              <div className="stat-box green bg-9"><span>{approved}</span><label>تایید شده</label></div>
+                              <div className="stat-box yellow bg-7"><span>{pending}</span><label>در انتظار</label></div>
+                              <div className="stat-box red bg-8"><span>{rejected}</span><label>رد شده</label></div>
                          </div>
                     </div>
 
-                    <h3 className="proj-section-title" style={{ marginTop: 24 }}>لیست پروژه ها</h3>
+                    <h3 className="proj-section-title">لیست پروژه ها</h3>
 
                     <div className="proj-history-list">
                          {projects.map(p => {
@@ -97,7 +97,7 @@ export default function ProjectsListScreen() {
                               const isDeleting = deletingId === p.id;
 
                               return (
-                                   <div key={p.id} className="proj-history-card">
+                                   <div key={p.id} className="proj-history-card bg-4">
                                         <div className="ph-header">
                                              <span className="ph-title">{p.title}</span>
                                              <span className={`ph-status ${p.status}`}>{p.status_display}</span>
@@ -111,7 +111,7 @@ export default function ProjectsListScreen() {
                                         <div className="ph-actions">
                                              <button
                                                   type="button"
-                                                  className="ph-btn ph-btn-detail"
+                                                  className="ph-btn ph-btn-detail bg-6"
                                                   onClick={(e) => {
                                                        e.stopPropagation();
                                                        navigate(PROJECT_ROUTES.detail(p.id));
@@ -123,7 +123,7 @@ export default function ProjectsListScreen() {
                                              {isEditable && (
                                                   <button
                                                        type="button"
-                                                       className="ph-btn ph-btn-edit"
+                                                       className="ph-btn ph-btn-edit bg-7"
                                                        onClick={(e) => {
                                                             e.stopPropagation();
                                                             navigate(PROJECT_ROUTES.edit(p.id));
@@ -136,7 +136,7 @@ export default function ProjectsListScreen() {
                                              {isDeletable && (
                                                   <button
                                                        type="button"
-                                                       className="ph-btn ph-btn-delete"
+                                                       className="ph-btn ph-btn-delete bg-8"
                                                        disabled={isDeleting}
                                                        onClick={(e) => {
                                                             e.stopPropagation();

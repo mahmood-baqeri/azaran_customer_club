@@ -9,6 +9,7 @@ import MobileNumberInput from "../../../shared/components/inputs/Mobile";
 import NumberInput from "../../../shared/components/inputs/Number";
 import MyImage from "../../../shared/components/image-show";
 import { ICONS } from "../../../shared/constants/icons";
+import GlobalModal from "../../../shared/components/GlobalModal";
 
 interface Props {
      isOpen: boolean;
@@ -42,25 +43,31 @@ export default function ColleaguesModal({ isOpen, onClose, projectId }: Props) {
 
      const [loading, setLoading] = useState(false);
 
-     if (!isOpen || !project) return null;
+     // نکته: به‌جای `if (!isOpen || !project) return null;`
+     // چون GlobalModal خودش مدیریت باز/بسته شدن را انجام می‌دهد
+     if (!isOpen) return null;
 
-     const colleagues = project.colleagues || [];
+     // اگر هنوز project لود نشده، داخل مودال پیام بارگذاری نمایش می‌دهیم
+     const isLoadingProject = !project;
+
+     const colleagues = project?.colleagues || [];
      const totalPercent = colleagues
           .filter((c) => c.is_active)
           .reduce((sum, c) => sum + c.percent, 0);
 
      const remainingPercent = Math.max(0, 100 - totalPercent);
-     const isLocked = project.status !== "pending";
+     const isLocked = project ? project.status !== "pending" : false;
      const isFull = remainingPercent === 0;
 
-     // اعتبارسنجی نهایی — تکیه بر onValidityChange + بررسی خالی
+     // اعتبارسنجی نهایی
      const isMobileEmpty = mobile.replace(/\D/g, "").length === 0;
      const isPercentEmpty = percent === null;
 
      const isMobileOk = mobileValid && !isMobileEmpty;
      const isPercentOk = percentValid && !isPercentEmpty && !isFull;
 
-     const canSubmit = isMobileOk && isPercentOk && !loading && !isLocked && !isFull;
+     const canSubmit =
+          isMobileOk && isPercentOk && !loading && !isLocked && !isFull;
 
      const showMobileError = !isMobileEmpty && !mobileValid;
      const showPercentError = !isPercentEmpty && !percentValid;
@@ -95,7 +102,11 @@ export default function ColleaguesModal({ isOpen, onClose, projectId }: Props) {
                MyNotification("", "همکار با موفقیت اضافه شد", "success");
                refresh();
           } catch (err) {
-               MyNotification("خطا", extractErrorMessage(err, "خطا در افزودن همکار"), "error");
+               MyNotification(
+                    "خطا",
+                    extractErrorMessage(err, "خطا در افزودن همکار"),
+                    "error"
+               );
           } finally {
                setLoading(false);
           }
@@ -106,7 +117,11 @@ export default function ColleaguesModal({ isOpen, onClose, projectId }: Props) {
                await projectRepository.toggleColleague(projectId, id);
                refresh();
           } catch (err) {
-               MyNotification("خطا", extractErrorMessage(err, "خطا در تغییر وضعیت"), "error");
+               MyNotification(
+                    "خطا",
+                    extractErrorMessage(err, "خطا در تغییر وضعیت"),
+                    "error"
+               );
           }
      };
 
@@ -124,166 +139,223 @@ export default function ColleaguesModal({ isOpen, onClose, projectId }: Props) {
      /* ------------------------------- Render ------------------------------- */
 
      return (
-          <div className="proj-modal-overlay" onClick={onClose}>
-               <div className="proj-modal-sheet" onClick={(e) => e.stopPropagation()}>
-                    <div className="proj-modal-header">
-                         <h2>همکاران من در پروژه</h2>
-                         <button className="close-btn" onClick={onClose}>
-                              &times;
-                         </button>
-                    </div>
+          <GlobalModal isOpen={isOpen} onClose={onClose}>
+               <div className="proj-modal-header">
+                    <h2>همکاران من در پروژه</h2>
+                    <button className="close-btn" onClick={onClose}>
+                         &times;
+                    </button>
+               </div>
 
-                    <div className="proj-modal-body">
-                         {!isLocked && (
-                              <>
-                                   <div
-                                        className="add-colleague-form mb-2"
-                                        style={{
-                                             display: "flex",
-                                             alignItems: "center",
-                                             gap: 6,
-                                             direction: "rtl",
-                                             width: "100%",
-                                        }}
-                                   >
-                                        <div className="w-50">
-                                             <MobileNumberInput
-                                                  value={mobile}
-                                                  className="colleague-input-mobile w_100 h__40"
-                                                  onValidityChange={setMobileValid}
-                                                  onChange={(raw) => setMobile(raw)}
-                                                  errorMessage="شماره موبایل معتبر نیست"
+               <div className="proj-modal-body">
+                    {isLoadingProject ? (
+                         <p
+                              style={{
+                                   textAlign: "center",
+                                   fontSize: 12,
+                                   color: "#8792a8",
+                                   padding: "20px 0",
+                              }}
+                         >
+                              در حال بارگذاری...
+                         </p>
+                    ) : (
+                         <>
+                              {!isLocked && (
+                                   <>
+                                        <div
+                                             className="add-colleague-form mb-2"
+                                             style={{
+                                                  display: "flex",
+                                                  alignItems: "center",
+                                                  gap: 6,
+                                                  direction: "rtl",
+                                                  width: "100%",
+                                             }}
+                                        >
+                                             <div className="w-50">
+                                                  <MobileNumberInput
+                                                       value={mobile}
+                                                       className="colleague-input-mobile w_100 h__40"
+                                                       onValidityChange={setMobileValid}
+                                                       onChange={(raw) => setMobile(raw)}
+                                                       errorMessage="شماره موبایل معتبر نیست"
+                                                       style={{
+                                                            flex: "1 1 0",
+                                                            minWidth: 0,
+                                                            boxSizing: "border-box",
+                                                       }}
+                                                  />
+                                             </div>
+
+                                             <NumberInput
+                                                  value={percent}
+                                                  onChange={(v) => setPercent(v)}
+                                                  onValidityChange={setPercentValid}
+                                                  placeholder="0"
+                                                  min={1}
+                                                  max={Math.max(1, remainingPercent)}
+                                                  disabled={isFull}
+                                                  textAlign="center"
+                                                  errorMessage={
+                                                       isFull
+                                                            ? "سقف ۱۰۰٪ تکمیل است"
+                                                            : `درصد باید بین ۱ تا ${remainingPercent} باشد`
+                                                  }
+                                                  className="colleague-input-percent"
                                                   style={{
-                                                       flex: "1 1 0",
-                                                       minWidth: 0,
+                                                       flex: "0 0 70px",
+                                                       width: 70,
                                                        boxSizing: "border-box",
                                                   }}
                                              />
 
+                                             <button
+                                                  className="colleague-add-btn"
+                                                  onClick={handleAdd}
+                                                  disabled={!canSubmit}
+                                                  style={{
+                                                       flex: "0 0 auto",
+                                                       whiteSpace: "nowrap",
+                                                  }}
+                                             >
+                                                  {loading ? "..." : "افزودن"}
+                                             </button>
                                         </div>
 
-                                        <NumberInput
-                                             value={percent}
-                                             onChange={(v) => setPercent(v)}
-                                             onValidityChange={setPercentValid}
-                                             placeholder="0"
-                                             min={1}
-                                             max={Math.max(1, remainingPercent)}
-                                             disabled={isFull}
-                                             textAlign="center"
-                                             errorMessage={
-                                                  isFull
-                                                       ? "سقف ۱۰۰٪ تکمیل است"
-                                                       : `درصد باید بین ۱ تا ${remainingPercent} باشد`
-                                             }
-                                             className="colleague-input-percent"
+                                        {(showMobileError ||
+                                             showPercentError ||
+                                             isFull) && (
+                                                  <div
+                                                       style={{
+                                                            color: "#d32f2f",
+                                                            fontSize: 11,
+                                                            marginTop: 6,
+                                                            textAlign: "right",
+                                                       }}
+                                                  >
+                                                       {isFull &&
+                                                            "سقف ۱۰۰٪ تکمیل است. برای افزودن، درصد یک همکار را کاهش دهید."}
+                                                       {!isFull &&
+                                                            showMobileError &&
+                                                            showPercentError &&
+                                                            " • "}
+                                                       {!isFull &&
+                                                            showPercentError &&
+                                                            `درصد مجاز: ۱ تا ${remainingPercent}`}
+                                                  </div>
+                                             )}
+                                   </>
+                              )}
+
+                              <div className="colleagues-list">
+                                   {colleagues.length === 0 ? (
+                                        <p
                                              style={{
-                                                  flex: "0 0 70px",
-                                                  width: 70,
-                                                  boxSizing: "border-box",
+                                                  textAlign: "center",
+                                                  fontSize: 12,
+                                                  color: "#8792a8",
+                                                  padding: "20px 0",
+                                             }}
+                                        >
+                                             هنوز همکاری اضافه نکرده‌اید.
+                                        </p>
+                                   ) : (
+                                        colleagues.map((c) => (
+                                             <div
+                                                  key={c.id}
+                                                  className={`colleague-row ${!c.is_active ? "disabled" : ""}`}
+                                             >
+                                                  <div
+                                                       style={{
+                                                            display: "flex",
+                                                            flexDirection: "column",
+                                                       }}
+                                                  >
+                                                       <span
+                                                            className="colleague-mobile"
+                                                            dir="ltr"
+                                                       >
+                                                            {c.user_mobile}
+                                                       </span>
+                                                       <span
+                                                            style={{
+                                                                 fontSize: 10,
+                                                                 color: "#6b7794",
+                                                            }}
+                                                       >
+                                                            {c.user_name}
+                                                       </span>
+                                                  </div>
+                                                  <div
+                                                       style={{
+                                                            display: "flex",
+                                                            alignItems: "center",
+                                                            gap: 12,
+                                                       }}
+                                                  >
+                                                       <span className="fs-12">
+                                                            {c.percent}%
+                                                       </span>
+
+                                                       <label
+                                                            className="auth-switch"
+                                                            aria-label={`فعال/غیرفعال کردن ${c.user_name}`}
+                                                       >
+                                                            <input
+                                                                 type="checkbox"
+                                                                 checked={c.is_active}
+                                                                 onChange={() =>
+                                                                      !isLocked &&
+                                                                      handleToggle(c.id)
+                                                                 }
+                                                                 disabled={isLocked}
+                                                            />
+                                                            <span className="slider" />
+                                                       </label>
+
+                                                       {!isLocked && (
+                                                            <button
+                                                                 className="colleague-delete-btn"
+                                                                 onClick={() =>
+                                                                      handleDelete(c.id)
+                                                                 }
+                                                                 aria-label={`حذف ${c.user_name}`}
+                                                            >
+                                                                 <MyImage
+                                                                      src={ICONS.trash}
+                                                                      className="w__20 "
+                                                                 />
+                                                            </button>
+                                                       )}
+                                                  </div>
+                                             </div>
+                                        ))
+                                   )}
+                              </div>
+
+                              <div className="colleagues-progress">
+                                   <div className="progress-bar">
+                                        <div
+                                             className="progress-fill"
+                                             style={{
+                                                  width: `${Math.min(
+                                                       totalPercent,
+                                                       100
+                                                  )}%`,
                                              }}
                                         />
-
-                                        <button
-                                             className="colleague-add-btn"
-                                             onClick={handleAdd}
-                                             disabled={!canSubmit}
-                                             style={{ flex: "0 0 auto", whiteSpace: "nowrap" }}
-                                        >
-                                             {loading ? "..." : "افزودن"}
-                                        </button>
                                    </div>
-
-                                   {(showMobileError || showPercentError || isFull) && (
-                                        <div
-                                             style={{
-                                                  color: "#d32f2f",
-                                                  fontSize: 11,
-                                                  marginTop: 6,
-                                                  textAlign: "right",
-                                             }}
-                                        >
-                                             {isFull && "سقف ۱۰۰٪ تکمیل است. برای افزودن، درصد یک همکار را کاهش دهید."}
-                                             {!isFull && showMobileError && showPercentError && " • "}
-                                             {!isFull && showPercentError &&
-                                                  `درصد مجاز: ۱ تا ${remainingPercent}`}
-                                        </div>
-                                   )}
-                              </>
-                         )}
-
-                         <div className="colleagues-list">
-                              {colleagues.length === 0 ? (
-                                   <p
-                                        style={{
-                                             textAlign: "center",
-                                             fontSize: 12,
-                                             color: "#8792a8",
-                                             padding: "20px 0",
-                                        }}
-                                   >
-                                        هنوز همکاری اضافه نکرده‌اید.
-                                   </p>
-                              ) : (
-                                   colleagues.map((c) => (
-                                        <div
-                                             key={c.id}
-                                             className={`colleague-row ${!c.is_active ? "disabled" : ""}`}
-                                        >
-                                             <div style={{ display: "flex", flexDirection: "column" }}>
-                                                  <span className="colleague-mobile" dir="ltr">
-                                                       {c.user_mobile}
-                                                  </span>
-                                                  <span style={{ fontSize: 10, color: "#6b7794" }}>
-                                                       {c.user_name}
-                                                  </span>
-                                             </div>
-                                             <div
-                                                  style={{ display: "flex", alignItems: "center", gap: 12 }}
-                                             >
-                                                  <span className="fs-12" >
-                                                       {c.percent}%
-                                                  </span>
-
-                                                  <label className="auth-switch" aria-label={`فعال/غیرفعال کردن ${c.user_name}`}>
-                                                       <input
-                                                            type="checkbox"
-                                                            checked={c.is_active}
-                                                            onChange={() => !isLocked && handleToggle(c.id)}
-                                                            disabled={isLocked}
-                                                       />
-                                                       <span className="slider" />
-                                                  </label>
-
-                                                  {!isLocked && (
-                                                       <button
-                                                            className="colleague-delete-btn"
-                                                            onClick={() => handleDelete(c.id)}
-                                                            aria-label={`حذف ${c.user_name}`}
-                                                       >
-                                                            <MyImage src={ICONS.trash} className="w__20 " />
-                                                       </button>
-                                                  )}
-                                             </div>
-                                        </div>
-                                   ))
-                              )}
-                         </div>
-
-                         <div className="colleagues-progress">
-                              <div className="progress-bar">
-                                   <div
-                                        className="progress-fill"
-                                        style={{ width: `${Math.min(totalPercent, 100)}%` }}
-                                   />
+                                   <div className="progress-labels">
+                                        <span>{totalPercent}%</span>
+                                        <span>
+                                             {Math.max(0, 100 - totalPercent)}%
+                                        </span>
+                                   </div>
                               </div>
-                              <div className="progress-labels">
-                                   <span>{totalPercent}%</span>
-                                   <span>{Math.max(0, 100 - totalPercent)}%</span>
-                              </div>
-                         </div>
-                    </div>
+                         </>
+                    )}
                </div>
-          </div>
+          </GlobalModal>
      );
 }

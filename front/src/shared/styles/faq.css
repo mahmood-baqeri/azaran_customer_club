@@ -25,7 +25,7 @@
      padding: 8px 20px;
      border-radius: 10px;
      background: #e1ecfb;
-     color: #14306b;
+     color: var(--primary-color);
      font-size: 13px;
      border: none;
      white-space: nowrap;
@@ -34,7 +34,7 @@
 }
 
 .faq-pill.active {
-     background: #14306b;
+     background: var(--primary-color);
      color: #fff;
 }
 
@@ -46,7 +46,7 @@
      gap: 6px;
      font-size: 12px;
      font-weight: 700;
-     color: #14306b;
+     color: var(--primary-color);
      cursor: pointer;
 }
 
@@ -74,7 +74,7 @@
 
 .faq-question {
      font-size: 13px;
-     color: #14306b;
+     color: var(--primary-color);
      font-weight: 700;
      line-height: 1.6;
      margin: 0 0 12px;
@@ -85,7 +85,7 @@
      justify-content: space-between;
      align-items: center;
      font-size: 11px;
-     color: #14306b;
+     color: var(--primary-color);
 }
 
 .faq-answers-count {
@@ -104,7 +104,7 @@
 .answers-title {
      font-size: 12px;
      font-weight: 800;
-     color: #14306b;
+     color: var(--primary-color);
      margin-bottom: 4px;
 }
 
@@ -125,7 +125,7 @@
 
 .answer-text {
      font-size: 12px;
-     color: #14306b;
+     color: var(--primary-color);
      line-height: 1.7;
      margin: 0 0 12px;
 }
@@ -155,7 +155,7 @@
 }
 
 .reaction-btn:hover {
-     color: #14306b;
+     color: var(--primary-color);
 }
 
 .reaction-btn.active-like {
@@ -200,14 +200,14 @@
 }
 
 .faq-input:focus {
-     border-color: #14306b;
+     border-color: var(--primary-color);
 }
 
 .faq-send-btn {
      width: 44px;
      height: 44px;
      border-radius: 12px;
-     background: #14306b;
+     background: var(--primary-color);
      color: #fff;
      border: none;
      display: flex;
@@ -328,7 +328,7 @@
 .ask-modal-header h2 {
      font-size: 16px;
      font-weight: 800;
-     color: #14306b;
+     color: var(--primary-color);
      margin: 0;
 }
 
@@ -384,7 +384,7 @@
 .filter-modal-header h2 {
      font-size: 15px;
      font-weight: 800;
-     color: #14306b;
+     color: var(--primary-color);
      margin: 0;
 }
 
@@ -419,7 +419,7 @@
 .filter-radio-row span {
      font-size: 14px;
      font-weight: 700;
-     color: #14306b;
+     color: var(--primary-color);
 }
 
 /* مخفی کردن رادیو باتن پیش‌فرض مرورگر */
@@ -438,13 +438,13 @@
 }
 
 .custom-radio-faq.checked {
-     border-color: #14306b;
+     border-color: var(--primary-color);
 }
 
 .custom-radio-faq.checked::after {
      content: "";
      position: absolute;
      inset: 3px;
-     background: #14306b;
+     background: var(--primary-color);
      border-radius: 50%;
 }

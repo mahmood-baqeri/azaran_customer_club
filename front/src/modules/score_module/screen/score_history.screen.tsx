@@ -22,8 +22,7 @@ export default function ScoreHistoryScreen() {
           <>
                <Header title="سوابق امتیازات" showBack showLogo={false} />
 
-               <div className="score-body">
-
+               <div className="body-section pt-2 pb-0">
 
                     <div className="score-balance-card">
                          <span className="sbc-label">موجودی من:</span>
@@ -31,7 +30,7 @@ export default function ScoreHistoryScreen() {
                               <span className="sbc-value mx-2">
                                    {balance ? balance.current_balance.toLocaleString("fa-IR") : "..."}
                               </span>
-                              <MyImage src={ICONS.coin_40} className="" />
+                              <MyImage src={ICONS.coin_40} className="w__50" />
                          </div>
                     </div>
 
@@ -39,12 +38,12 @@ export default function ScoreHistoryScreen() {
                     {/* ✅ دکمه‌های میانبر */}
                     <div className="score-actions-grid">
                          <div className="score-action-btn" onClick={() => navigate(GIFT_ROUTES.list)}>
-                              <MyImage src={ICONS.gift} className="w__25" />
+                              <MyImage src={ICONS.gift} className="w__30" />
                               <span>دریافت هدیه</span>
                          </div>
 
                          <div className="score-action-btn" onClick={() => navigate(LEARN_ROUTES.list)}>
-                              <MyImage src={ICONS.information} className="w__25" />
+                              <MyImage src={ICONS.information} className="w__30" />
                               <span>راهنمای امتیاز گیری</span>
                          </div>
                     </div>
@@ -77,8 +76,8 @@ export default function ScoreHistoryScreen() {
                                              <span className="sli-date">{convertToJalaliDateTime(log.created_at)}</span>
                                         </div>
                                         <div className="sli-amount">
-                                             <span className="fs-18">{log.amount.toLocaleString("fa-IR")} {isEarned ? "+" : "-"} </span>
-                                             <MyImage src={ICONS.coin} className="w__25" />
+                                             <span className="fs-22">{log.amount.toLocaleString("fa-IR")} {isEarned ? "+" : "-"} </span>
+                                             <MyImage src={ICONS.coin} className="w__30" />
                                         </div>
                                    </div>
                               );

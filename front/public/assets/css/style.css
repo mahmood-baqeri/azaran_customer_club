@@ -10,13 +10,27 @@
   --color-success: #09e5ab;
   --color-info: #0a387c;
 
+  --color-1: #fff;
   --color-2: #a8c9f9;
   --color-3: #d8e5f7;
+  --color-4: #f5f4f9;
+  --color-5: #d9d9d9;
+  --color-6: #e1ecfb;
+  --color-7: #ffe699;
+  --color-8: #ff9999;
+  --color-9: #a3eee9;
+  --color-10: #ffcc26;
 
-  --bg-1: #f4f7fc;
-  --bg-2: #a3eee9;
-  --bg-3: #fbe6a2;
-  --bg-4: #d9d9d9;
+  --bg-1: var(--color-1);
+  --bg-2: var(--color-2);
+  --bg-3: var(--color-3);
+  --bg-4: var(--color-4);
+  --bg-5: var(--color-5);
+  --bg-6: var(--color-6);
+  --bg-7: var(--color-7);
+  --bg-8: var(--color-8);
+  --bg-9: var(--color-9);
+  --bg-10: var(--color-10);
 }
 
 
@@ -32,7 +46,7 @@ html {
   overflow-x: hidden;
   scrollbar-width: thin;
   padding-right: 0 !important;
-  background: #f4f7fc;
+  background: #fff;
 }
 
 button,
@@ -662,6 +676,8 @@ fieldset:disabled {
 .body-section {
   padding: 15px;
   overflow-x: scroll;
+  height: 95%;
+  background-color: var(--color-1);
 }
 
 .page-nav {
@@ -1057,6 +1073,14 @@ input[type="password"] {
   font-size: 15px !important;
 }
 
+.fs-16 {
+  font-size: 16px !important;
+}
+
+.fs-17 {
+  font-size: 17px !important;
+}
+
 .fs-18 {
   font-size: 18px !important;
 }
@@ -1065,12 +1089,24 @@ input[type="password"] {
   font-size: 20px !important;
 }
 
+.fs-21 {
+  font-size: 21px !important;
+}
+
 .fs-22 {
   font-size: 22px !important;
 }
 
+.fs-23 {
+  font-size: 23px !important;
+}
+
 .fs-24 {
   font-size: 24px !important;
+}
+
+.fs-25 {
+  font-size: 25px !important;
 }
 
 .fs-26 {
@@ -1523,12 +1559,44 @@ input[type="radio"] {
   background-color: var(--bg-2) !important;
 }
 
+.bg-1 {
+  background-color: var(--bg-1) !important;
+}
+
+.bg-2 {
+  background-color: var(--bg-2) !important;
+}
+
 .bg-3 {
-  background-color: var(--bg-3);
+  background-color: var(--bg-3) !important;
 }
 
 .bg-4 {
-  background-color: var(--bg-4);
+  background-color: var(--bg-4) !important;
+}
+
+.bg-5 {
+  background-color: var(--bg-5) !important;
+}
+
+.bg-6 {
+  background-color: var(--bg-6) !important;
+}
+
+.bg-7 {
+  background-color: var(--bg-7) !important;
+}
+
+.bg-8 {
+  background-color: var(--bg-8) !important;
+}
+
+.bg-9 {
+  background-color: var(--bg-9) !important;
+}
+
+.bg-10 {
+  background-color: var(--bg-10) !important;
 }
 
 img.img10_10 {

@@ -17,7 +17,7 @@
      background: #fff;
      border: 1px solid #dfe4ee;
      border-radius: 10px;
-     font-size: 11px;
+     font-size: 14px;
      font-weight: 500;
      color: #6b7794;
      cursor: pointer;
@@ -26,8 +26,8 @@
 }
 
 .gallery-tab.active {
-     background: #e8eefc;
-     color: #14306b;
+     background: var(--color-6);
+     color: var(--primary-color);
 }
 
 /* --- گرید تصاویر --- */
@@ -52,10 +52,11 @@
 
 .gallery-img-wrapper img.gallery {
      width: 100%;
-     height: 150px;
+     height: 200px;
      object-fit: cover;
      background: #e1ecfb;
      border-radius: 10px;
+     padding: 4px;
 }
 
 .gallery-card-overlay {
@@ -74,15 +75,20 @@
 }
 
 .g-name {
-     font-size: 11px;
-     font-weight: 700;
+     font-size: 12px;
+     font-weight: 500;
 }
 
 .g-loc {
-     font-size: 10px;
+     font-size: 12px;
      display: flex;
      align-items: center;
      gap: 4px;
+     color: #b7b7b7;
+}
+
+.g-loc.de {
+     font-size: 17px;
 }
 
 .gallery-like-badge {
@@ -110,7 +116,7 @@
 }
 
 .gallery-upload-box:hover {
-     border-color: #14306b;
+     border-color: var(--primary-color);
      background: #e8eefc;
 }
 
@@ -123,7 +129,7 @@
 .gallery-upload-title {
      font-size: 13px;
      font-weight: 800;
-     color: #14306b;
+     color: var(--primary-color);
      margin-bottom: 4px;
 }
 
@@ -135,8 +141,8 @@
 /* --- جزئیات --- */
 .gallery-detail-image {
      width: 100%;
-     aspect-ratio: 3 / 4;
-     border-radius: 16px;
+     aspect-ratio: 3.6 / 4;
+     border-radius: 10px;
      overflow: hidden;
      margin-bottom: 20px;
      background: #f4f5f9;
@@ -151,7 +157,7 @@
 .gallery-detail-title {
      font-size: 16px;
      font-weight: 800;
-     color: #14306b;
+     color: var(--primary-color);
      margin: 0 0 16px;
      line-height: 1.6;
 }
@@ -160,17 +166,15 @@
      display: flex;
      justify-content: space-between;
      align-items: center;
-     border-top: 1px solid #eef1f7;
-     padding-top: 16px;
 }
 
 .gallery-detail-user {
      display: flex;
      flex-direction: column;
      gap: 4px;
-     font-size: 13px;
-     font-weight: 700;
-     color: #14306b;
+     font-size: 16px;
+     font-weight: 500;
+     color: #b7b7b7;
 }
 
 .gallery-like-btn {

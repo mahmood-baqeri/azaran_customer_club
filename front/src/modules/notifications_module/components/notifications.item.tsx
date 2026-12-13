@@ -58,9 +58,9 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({ item, onOpen
 
                {/* محتوا */}
                <div className="flex-grow-1 text-end pe-2">
-                    <h6 className="fw-bold mb-1 text-dark fs-13 color-primary">{item.title}</h6>
+                    <h6 className="fw-bold mb-1 text-dark fs-15 color-primary">{item.title}</h6>
                     <p
-                         className="text-muted mb-2 fs-11 mt-2"
+                         className="text-muted mb-2 fs-13 mt-2"
                          style={{
                               display: "-webkit-box",
                               WebkitLineClamp: 2,
@@ -71,7 +71,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({ item, onOpen
                     >
                          {item.body}
                     </p>
-                    {time && <p className="color-primary fs-10 text-start m-0">{time}</p>}
+                    {time && <p className="color-primary fs-12 text-start m-0">{time}</p>}
                </div>
 
                {/* نشانگر خوانده/نخوانده */}

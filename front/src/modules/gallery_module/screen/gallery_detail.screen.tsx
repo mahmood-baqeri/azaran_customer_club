@@ -49,18 +49,18 @@ export default function GalleryDetailScreen() {
           <>
                <Header title="عکس نصب" showBack showLogo={false} />
 
-               <div style={{ paddingTop: 10 }}>
+               <div className="body-section ">
                     <div className="gallery-detail-image">
                          <img src={full(gallery.photo)} alt="gallery" />
                     </div>
 
-                    <h2 className="gallery-detail-title">{gallery.caption || "بدون عنوان"}</h2>
+                    <h2 className="gallery-detail-title fs-18 fw-600">{gallery.caption || "بدون عنوان"}</h2>
 
                     <div className="gallery-detail-footer">
                          <div className="gallery-detail-user">
                               <span>{gallery.user?.name || "کاربر"}</span>
-                              <span className="g-loc">
-                                   <MyImage src={ICONS.location_2} className="w__20" />
+                              <span className="g-loc de">
+                                   <MyImage src={ICONS.location_2} width={22} />
                                    {gallery.location || "نامشخص"}
                               </span>
                          </div>

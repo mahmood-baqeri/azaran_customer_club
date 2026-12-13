@@ -43,7 +43,7 @@ export default function FaqListScreen() {
           <>
                <Header title="پرسش از اهل فن" showBack showLogo={false} />
 
-               <div className="faq-body" style={{ paddingBottom: 100 }}>
+               <div className="body-section">
                     <CategoryPills categories={categories} selectedId={selectedCat} onSelect={setSelectedCat} />
 
                     {/* ✅ دکمه فیلتر با متن داینامیک */}

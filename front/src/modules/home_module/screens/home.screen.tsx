@@ -17,12 +17,13 @@ import { Link, useNavigate } from "react-router-dom";
 import { LEARN_ROUTES } from "../../learn_module/routes";
 import { INVITATION_ROUTES } from "../../invitation_module/routes";
 import { useUser } from "../../user_module/hooks/use-user";
+import { SCORE_ROUTES } from "../../score_module/routes";
 
 export default function HomeScreen() {
      return (
           <>
-               <Header menuHi="big" />
-               <section className="body-section">
+               <Header menuHi="big" menuBg="white" />
+               <section className="body-section bg-4 pt-3">
                     <SliderSection />
 
                     <div className="py-3">
@@ -49,14 +50,14 @@ const TopActionCards = () => {
                     <div className="col-6">
                          <Link to="/weekly-challenges" className="action-card bg-warning text-dark h-90 p-3 rounded-4 d-flex flex-column justify-content-between">
                               <div className="d-flex justify-content-between align-items-start mb-2">
-                                   <MyImage src={ICONS.calendar} def="/assets/none.png" alt="photo" width={30} />
+                                   <MyImage src={ICONS.calendar} def="/assets/none.png" alt="photo" width={35} />
                                    <div className="chalaneg-date">
                                         <MyImage src={ICONS.fire} def="/assets/none.png" alt="photo" width={10} />
                                         <span className="fs-12 fw-400 me-2">5 روز پیاپی</span>
                                    </div>
                               </div>
-                              <h6 className="fw-bold mb-2 fs-14">چالش‌ روز</h6>
-                              <p className="small mb-0 fs-13 text-dark opacity-75 fw-400">هر روز امتیاز بگیر</p>
+                              <h6 className="fw-bold mb-2 fs-16">چالش‌ روز</h6>
+                              <p className="small mb-0 fs-15 text-dark opacity-75 fw-400">هر روز امتیاز بگیر</p>
                          </Link>
                     </div>
 
@@ -64,15 +65,15 @@ const TopActionCards = () => {
                     <div className="col-6">
                          <a href={user?.nature == "executive" ? PROJECT_ROUTES.list : FACTOR_ROUTES.list} className="action-card bg-warning text-dark h-90 p-3 rounded-4 d-flex flex-column justify-content-between">
                               <div className="d-flex justify-content-between align-items-start mb-2">
-                                   <MyImage src={ICONS.project} def="/assets/none.png" alt="photo" width={30} />
+                                   <MyImage src={ICONS.project} def="/assets/none.png" alt="photo" width={35} />
                               </div>
                               {user?.nature == "executive" ?
                                    <>
-                                        <h6 className="fw-bold mb-2 fs-14">ثبت پروژه</h6>
-                                        <p className="small mb-0 fs-13 text-dark opacity-75 fw-400">پروژه‌ات را ثبت کن</p>
+                                        <h6 className="fw-bold mb-2 fs-16">ثبت پروژه</h6>
+                                        <p className="small mb-0 fs-15 text-dark opacity-75 fw-400">پروژه‌ات را ثبت کن</p>
                                    </> : <>
-                                        <h6 className="fw-bold mb-2 fs-14">ثبت فاکتور</h6>
-                                        <p className="small mb-0 fs-13 text-dark opacity-75 fw-400">فاکتورت را ثبت کن</p>
+                                        <h6 className="fw-bold mb-2 fs-16">ثبت فاکتور</h6>
+                                        <p className="small mb-0 fs-15 text-dark opacity-75 fw-400">فاکتورت را ثبت کن</p>
                                    </>
                               }
                          </a>
@@ -88,21 +89,27 @@ const TopActionCards = () => {
 // ==========================================
 const EarnPointsSection = () => {
      const items = [
-          { title: 'پرسش از اهل فن', icon: ICONS.question, bg: 'bg-light-blue', class: "w__25", href: FAQ_ROUTES.list },
-          { title: 'گالری مجریان', icon: ICONS.gallery, bg: 'bg-light-blue', class: "w__22", href: GALLERY_ROUTES.list },
-          { title: 'معرفی همکاران', icon: ICONS.user, bg: 'bg-light-blue', class: "w__30", href: INVITATION_ROUTES.list },
-          { title: 'نظرسنجی', icon: ICONS.notebook, bg: 'bg-light-blue', class: "w__22", href: REVIEW_ROUTES.main },
+          { title: 'پرسش از اهل فن', icon: ICONS.question, width: 27, href: FAQ_ROUTES.list },
+          { title: 'گالری مجریان', icon: ICONS.gallery, width: 24, href: GALLERY_ROUTES.list },
+          { title: 'معرفی همکاران', icon: ICONS.user, width: 33, href: INVITATION_ROUTES.list },
+          { title: 'نظرسنجی', icon: ICONS.notebook, width: 23, href: REVIEW_ROUTES.main },
      ];
 
      return (
           <div className="mb-4 rtl ">
-               <h6 className="fw-bold text-end mb-2 fs-16">کسب امتیاز</h6>
+               <div className="d-flex justify-content-between align-items-center mb-2">
+                    <h6 className="fw-bold mb-0 fs-16">کسب امتیاز</h6>
+                    <Link to={SCORE_ROUTES.history} className="text-decoration-none  d-flex align-items-center gap-1 fw-500 fs-12 color-primary">
+                         <span className="fs-15 mb-0">  سوابق امتیاز</span>
+                         <FaChevronLeft size={12} />
+                    </Link>
+               </div>
                <div className="bg-white rounded-4 p-3">
                     <div className="row g-3">
                          {items.map((item, index) => (
                               <Link className="col-6" key={index} to={item.href}>
-                                   <div className={`d-flex align-items-center justify-content-between1 p-3 rounded-4 ${item.bg}`} style={{ gap: 12 }}>
-                                        <MyImage src={item.icon} def="/assets/none.png" alt="photo" className={item.class} />
+                                   <div className={`d-flex align-items-center justify-content-between1 pe-3 py-3 rounded-15 bg-6 h__60`} style={{ gap: 12 }}>
+                                        <MyImage src={item.icon} def="/assets/none.png" alt="photo" width={item.width} />
 
                                         <span className="fs-13 fw-600 color-primary">{item.title}</span>
                                    </div>
@@ -130,15 +137,15 @@ const GiftsSection = () => {
                <div className="bg-white rounded-4 p-3">
                     <div className="row g-3">
                          <div className="col-6">
-                              <Link to={GIFT_ROUTES.list} className="d-flex align-items-center p-3 rounded-4 bg-light-blue" style={{ gap: 12 }}>
-                                   <MyImage src={ICONS.gift} def="/assets/none.png" alt="photo" className="w__22" />
-                                   <span className="fs-13 fw-600 color-primary">ویترین هدایا</span>
+                              <Link to={GIFT_ROUTES.list} className="d-flex align-items-center p-3 rounded-4 bg-6 h__60" style={{ gap: 12 }}>
+                                   <MyImage src={ICONS.gift} def="/assets/none.png" alt="photo" width={25} />
+                                   <span className="fs-14 fw-600 color-primary">ویترین هدایا</span>
                               </Link>
                          </div>
                          <div className="col-6">
-                              <Link to={PROMOTION_ROUTES.list} className="d-flex align-items-center p-3 rounded-4 bg-light-blue" style={{ gap: 12 }}>
-                                   <MyImage src={ICONS.ads} def="/assets/none.png" alt="photo" className="w__27" />
-                                   <span className="fs-13 fw-600 color-primary">اقلام تبلیغاتی</span>
+                              <Link to={PROMOTION_ROUTES.list} className="d-flex align-items-center p-3 rounded-4 bg-6 h__60" style={{ gap: 12 }}>
+                                   <MyImage src={ICONS.ads} def="/assets/none.png" alt="photo" width={33} />
+                                   <span className="fs-14 fw-600 color-primary">اقلام تبلیغاتی</span>
                               </Link>
                          </div>
                     </div>
@@ -176,13 +183,13 @@ const SupportSection = () => {
                {
                     title: "پشتیبانی",
                     icon: ICONS.support_2,
-                    imgClass: "w__22",
+                    withd: 27,
                     onClick: openSupportChat,
                },
                {
                     title: "راهنمای باشگاه",
                     icon: ICONS.help,
-                    imgClass: "w__25",
+                    withd: 30,
                     onClick: openGuide,
                },
           ],
@@ -214,9 +221,9 @@ const SupportSection = () => {
                                              src={item.icon}
                                              def="/assets/none.png"
                                              alt={item.title}
-                                             className={item.imgClass}
+                                             width={item.withd}
                                         />
-                                        <span className="fs-13 fw-600 color-primary">{item.title}</span>
+                                        <span className="fs-15 fw-600 color-primary">{item.title}</span>
                                    </div>
                                    <FaChevronLeft className="text-muted" size={14} />
                               </div>

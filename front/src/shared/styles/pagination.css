@@ -16,7 +16,7 @@
      border-radius: 8px;
      border: 1.5px solid #dfe4ee;
      background: #fff;
-     color: #14306b;
+     color: var(--primary-color);
      font-size: 12px;
      font-weight: 700;
      font-family: inherit;
@@ -34,9 +34,9 @@
 
 /* حالت صفحه فعال */
 .cp-btn.active {
-     background: #14306b;
+     background: var(--primary-color);
      color: #fff;
-     border-color: #14306b;
+     border-color: var(--primary-color);
      cursor: default;
 }
 

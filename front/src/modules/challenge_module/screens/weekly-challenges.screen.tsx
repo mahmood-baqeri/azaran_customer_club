@@ -26,8 +26,10 @@ export default function WeeklyChallenges() {
   }
 
   return <>
+
     <Header title="چالش‌های هفته" showBack showLogo={false} backTo="/" />
-    <main className={friday ? "weekly weekly-friday" : "weekly"} dir="rtl">
+
+    <main className={`body-section ${friday ? "weekly weekly-friday" : "weekly"}`} dir="rtl">
       {week && <WeeklyCalendar week={week} showStreak={!friday} />}
       {week && !today && <section className="weekly-panel">چالشی برای امروز منتشر نشده است.</section>}
       {!week && !error && <p role="status">در حال دریافت چالش‌ها…</p>}

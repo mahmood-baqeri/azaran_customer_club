@@ -7,7 +7,7 @@
 .support-title {
      font-size: 14px;
      font-weight: 600;
-     color: #14306b;
+     color: var(--primary-color);
      margin: 0 0 6px;
 }
 
@@ -20,7 +20,7 @@
 .support-section-title {
      font-size: 12px;
      font-weight: 600;
-     color: #14306b;
+     color: var(--primary-color);
      margin: 24px 0 12px;
 }
 
@@ -35,7 +35,7 @@
      padding: 8px 16px;
      border-radius: 20px;
      background: #e8eefc;
-     color: #14306b;
+     color: var(--primary-color);
      font-size: 11px;
      border: none;
      cursor: pointer;
@@ -44,7 +44,7 @@
 }
 
 .support-pill.active {
-     background: #14306b;
+     background: var(--primary-color);
      color: #fff;
 }
 
@@ -57,7 +57,7 @@
      border-radius: 12px;
      padding: 16px;
      font-size: 11px;
-     color: #14306b;
+     color: var(--primary-color);
      font-family: inherit;
      outline: none;
      resize: vertical;
@@ -65,7 +65,7 @@
 }
 
 .support-textarea:focus {
-     border-color: #14306b;
+     border-color: var(--primary-color);
 }
 
 .support-textarea::placeholder {
@@ -88,7 +88,7 @@
 
 .support-file-upload:hover {
      background: #f8fafd;
-     border-color: #14306b;
+     border-color: var(--primary-color);
 }
 
 .support-file-content {
@@ -105,7 +105,7 @@
 
 .support-file-text strong {
      font-size: 13px;
-     color: #14306b;
+     color: var(--primary-color);
 }
 
 .support-file-text span {
@@ -127,7 +127,7 @@
 .support-submit-btn {
      width: 100%;
      height: 52px;
-     background: #14306b;
+     background: var(--primary-color);
      color: #fff;
      border: none;
      border-radius: 12px;
@@ -169,7 +169,7 @@
 .st-subject {
      font-size: 13px;
      font-weight: 800;
-     color: #14306b;
+     color: var(--primary-color);
 }
 
 .st-status {

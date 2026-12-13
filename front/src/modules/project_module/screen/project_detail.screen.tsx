@@ -33,41 +33,44 @@ export default function ProjectDetailScreen() {
           <>
                <Header title="جزئیات پروژه" showBack showLogo={false} />
 
-               <div className="proj-body" style={{ paddingBottom: 100 }}>
-                    <div className="proj-summary-card">
-                         <h3>اطلاعات پروژه</h3>
-                         <div style={{ fontSize: 12, color: "#6b7794", lineHeight: 2 }}>
-                              <div>
-                                   نوع: <strong>{project.type_display}</strong>
-                              </div>
-                              <div>
-                                   تاریخ ثبت: <strong>{convertToJalaliDate(project.created_at ?? "")}</strong>
-                              </div>
-                              <div>
-                                   وضعیت: <strong>{project.status_display}</strong>
+               <div className="body-section pt-0">
+
+                    <div className="proj-body" >
+                         <div className="proj-summary-card bg-4">
+                              <h3>اطلاعات پروژه</h3>
+                              <div style={{ fontSize: 12, color: "#6b7794", lineHeight: 2 }}>
+                                   <div>
+                                        نوع: <strong>{project.type_display}</strong>
+                                   </div>
+                                   <div>
+                                        تاریخ ثبت: <strong>{convertToJalaliDate(project.created_at ?? "")}</strong>
+                                   </div>
+                                   <div>
+                                        وضعیت: <strong>{project.status_display}</strong>
+                                   </div>
                               </div>
                          </div>
+
+                         <button
+                              className="proj-add-colleague-btn"
+                              onClick={() => navigate(PROJECT_ROUTES.colleagues(project.id))}
+                         >
+                              مدیریت همکاران پروژه ({project.colleagues?.length || 0} نفر)
+                         </button>
+
+                         {isPending && (
+                              <button
+                                   className="auth-btn fs-15 mt-4"
+                                   onClick={() =>
+                                        navigate(PROJECT_ROUTES.upload(project.id))
+                                   }
+                              >
+                                   ادامه و بارگذاری تصاویر
+                                   {missingBasic > 0 && ` (${missingBasic} تصویر باقی‌مانده)`}
+                              </button>
+                         )}
                     </div>
 
-                    <button
-                         className="proj-add-colleague-btn"
-                         onClick={() => navigate(PROJECT_ROUTES.colleagues(project.id))}
-                    >
-                         مدیریت همکاران پروژه ({project.colleagues?.length || 0} نفر)
-                    </button>
-
-                    {isPending && (
-                         <button
-                              className="auth-btn"
-                              style={{ marginTop: 16 }}
-                              onClick={() =>
-                                   navigate(PROJECT_ROUTES.upload(project.id))
-                              }
-                         >
-                              ادامه و بارگذاری تصاویر
-                              {missingBasic > 0 && ` (${missingBasic} تصویر باقی‌مانده)`}
-                         </button>
-                    )}
                </div>
 
           </>
