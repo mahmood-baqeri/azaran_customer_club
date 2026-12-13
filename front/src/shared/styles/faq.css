@@ -48,6 +48,7 @@
      font-weight: 700;
      color: var(--primary-color);
      cursor: pointer;
+     flex-direction: row-reverse;
 }
 
 /* --- کارت پرسش --- */
@@ -73,9 +74,9 @@
 }
 
 .faq-question {
-     font-size: 13px;
+     font-size: 16px;
      color: var(--primary-color);
-     font-weight: 700;
+     font-weight: 600;
      line-height: 1.6;
      margin: 0 0 12px;
 }
@@ -124,7 +125,7 @@
 }
 
 .answer-text {
-     font-size: 12px;
+     font-size: 15px;
      color: var(--primary-color);
      line-height: 1.7;
      margin: 0 0 12px;
@@ -173,64 +174,91 @@
      padding: 16px;
 }
 
+
+.faq-replay-icon {
+     position: relative;
+     right: 10px;
+}
+
 /* --- نوار پایین صفحه --- */
 .faq-bottom-bar {
      position: relative;
      bottom: 15px;
-     background: #ffffff;
-     padding: 12px 20px 20px;
+     left: 3%;
+     right: 3%;
+     width: 94%;
+     background: #f4f5f9;
+     /* رنگ پس‌زمینه کل نوار */
+     padding: 10px 12px;
      display: flex;
-     align-items: center;
+     align-items: flex-end;
+     /* تراز کردن از پایین برای وقتی متن چند خطی می‌شود */
      gap: 10px;
-     box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.05);
-     border-radius: 10px;
+     border-radius: 16px;
      z-index: 100;
+     box-sizing: border-box;
 }
 
+/* استایل تکست‌اریا */
 .faq-input {
      flex: 1;
-     height: 50px;
+     min-height: 44px;
+     max-height: 120px;
      border-radius: 12px;
-     background: #ffffff;
-     padding: 5px 16px;
-     font-size: 13px;
+     background: transparent;
+     /* حذف پس‌زمینه */
+     padding: 12px 8px;
+     font-size: 14px;
+     color: #333;
      outline: none;
      font-family: inherit;
      border: none;
+     /* حذف حاشیه */
+     resize: none;
+     /* غیرفعال کردن تغییر سایز دستی */
+     line-height: 1.5;
+     overflow-y: auto;
 }
 
-.faq-input:focus {
-     border-color: var(--primary-color);
+.faq-input::placeholder {
+     color: #9aa0b0;
 }
 
+/* استایل دکمه ارسال */
 .faq-send-btn {
      width: 44px;
      height: 44px;
-     border-radius: 12px;
-     background: var(--primary-color);
-     color: #fff;
+     border-radius: 50%;
+     /* دایره کامل مثل تصویر */
+     background: #d1d5db !important;
+     /* رنگ خاکستری پیش‌فرض (غیرفعال) */
+     color: #4f4f4f !important;
      border: none;
      display: flex;
      align-items: center;
      justify-content: center;
-     cursor: pointer;
-     transition: 0.2s;
-     flex-shrink: 0;
-}
-
-.faq-send-btn.disabled {
-     background: #bfc0c2 !important;
      cursor: not-allowed;
+     transition: all 0.2s ease;
+     flex-shrink: 0;
+     margin-bottom: 2px;
+     /* تنظیم جزئی برای تراز */
 }
 
-.faq-send-btn.disabled svg {
-     color: #4f4f4f !important;
+/* وقتی متن وارد شده و دکمه فعال است */
+.faq-send-btn:not(.disabled) {
+     background: var(--primary-color, #14306b) !important;
+     /* رنگ اصلی سایت */
+     color: #fff !important;
+     cursor: pointer;
 }
 
-.faq-replay-icon {
-     position: relative;
-     top: -17px;
-     right: 10px;
+.faq-send-btn:not(.disabled):active {
+     transform: scale(0.95);
+}
+
+/* حالت هاور برای دکمه فعال */
+.faq-send-btn:not(.disabled):hover {
+     opacity: 0.9;
 }
 
 /* =========================================================
@@ -243,7 +271,7 @@
      right: 0;
      background: #fff;
      padding: 12px 20px 15px;
-     box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.05);
+     /* box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.05); */
      z-index: 100;
      display: flex;
      justify-content: center;

@@ -28,8 +28,8 @@ export default function AnswerCard({ answer, onUpdate }: Props) {
      return (
           <div className="answer-card">
                <div className="answer-header">
-                    <span className="answer-user fs-11">{answer.user.name}</span>
-                    <span className="answer-date fs-10">{convertToJalaliDateMonth(answer.created_at ?? "")}</span>
+                    <span className="answer-user fs-13">{answer.user.name}</span>
+                    <span className="answer-date fs-11">{convertToJalaliDateMonth(answer.created_at ?? "")}</span>
                </div>
                <p className="answer-text">{answer.answer}</p>
                <div className="answer-footer">

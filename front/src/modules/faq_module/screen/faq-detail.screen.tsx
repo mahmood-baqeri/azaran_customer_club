@@ -30,7 +30,7 @@ export default function FaqDetailScreen() {
 
      return (
           <>
-               <Header title="پاسخ به پرسش" showBack showLogo={false} />
+               <Header title="پاسخ به پرسش" showBack showLogo={false} btnBg="lightBlue" />
 
                <div className="body-section">
 
@@ -40,7 +40,7 @@ export default function FaqDetailScreen() {
                     <MyImage src={ICONS.replay} className="faq-replay-icon" width={30} />
 
 
-                    <div className="answers-section">
+                    <div className="answers-section mt-3">
                          {faq.answers?.map((ans) => (
                               <AnswerCard key={ans.id} answer={ans} onUpdate={refresh} />
                          ))}

@@ -41,15 +41,15 @@ export default function FaqListScreen() {
 
      return (
           <>
-               <Header title="پرسش از اهل فن" showBack showLogo={false} />
+               <Header title="پرسش از اهل فن" showBack showLogo={false} btnBg="lightBlue" />
 
-               <div className="body-section">
+               <div className="body-section pt-1">
                     <CategoryPills categories={categories} selectedId={selectedCat} onSelect={setSelectedCat} />
 
                     {/* ✅ دکمه فیلتر با متن داینامیک */}
-                    <div className="faq-sort-row" onClick={() => setShowFilterModal(true)}>
+                    <div className="faq-sort-row mb-3 mt-2" onClick={() => setShowFilterModal(true)}>
                          <span>{FILTER_LABELS[sort]}</span>
-                         <MyImage src={ICONS.sort} className="w__20" />
+                         <MyImage src={ICONS.sort} width={20} />
                     </div>
 
                     {loading && faqs.length === 0 && <p className="text-center text-muted mt-4">در حال بارگذاری…</p>}
@@ -65,7 +65,7 @@ export default function FaqListScreen() {
                     <button className="faq-fake-input" onClick={() => setShowAskModal(true)}>
                          <span>سوال خود را بنویسید و امتیاز بگیرید</span>
                          <div className="faq-fake-send-btn">
-                              <MyImage src={ICONS.edit} className="" />
+                              <MyImage src={ICONS.edit} width={32} />
                          </div>
                     </button>
                </div>
