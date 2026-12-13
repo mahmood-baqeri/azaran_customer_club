@@ -10,8 +10,10 @@ import { DOMAIN } from "../../shared/constants/env";
 import SidebarMenu from "./sidebar-menu";
 import "../../shared/styles/header.css";
 import { ICONS } from "../../shared/constants/icons";
+import { SCORE_ROUTES } from "../../modules/score_module/routes";
 
-type MenuBg = "white" | "transparent";
+type MenuBg = "white" | "transparent" | "gray";
+type MenuHeight = "big" | "small";
 
 interface HeaderProps {
      /** عنوان وسط هدر (اختیاری) */
@@ -25,6 +27,8 @@ interface HeaderProps {
      /** رنگ پس‌زمینه دکمه منو (آواتار) — سفید یا شفاف */
      menuBg?: MenuBg;
 
+     menuHi?: MenuHeight;
+
      action?: React.ReactNode;
 }
 
@@ -33,7 +37,8 @@ export default function Header({
      showBack = false,
      backTo,
      showLogo = true,
-     menuBg = "white",
+     menuBg = "gray",
+     menuHi = "small",
      action,
 }: HeaderProps) {
      const navigate = useNavigate();
@@ -96,7 +101,7 @@ export default function Header({
 
      return (
           <>
-               <div className={`header-area header-area--${menuBg}`}>
+               <div className={`header-area header-area--${menuBg} header-area-height--${menuHi}`}>
                     <div className={`container header-inner ${!showBack ? "header-inner-grid" : ""}`}>
                          {/* سمت راست: دکمه بازگشت یا منو/آواتار */}
                          <div className="header-side header-side--start">
@@ -131,8 +136,8 @@ export default function Header({
                                              <h1>{user?.name}</h1>
                                              <div>
                                                   <span className="job">{user?.level?.current_level_display}</span>
-                                                  <span className="score">{user?.score?.current_balance?.toLocaleString() || "۰"}</span>
-                                                  <img src={ICONS.coin_15} alt="coin" />
+                                                  <a href={SCORE_ROUTES.history} className="score">{user?.score?.current_balance?.toLocaleString() || "۰"}</a>
+                                                  <img src={ICONS.coin_15} alt="coin" className="w__18" />
                                              </div>
 
                                         </div>

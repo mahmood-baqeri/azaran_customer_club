@@ -6,7 +6,14 @@ import type { FavoriteQuestion } from "../interface/user.types";
 export const favoriteRepository = {
   async listQuestions(): Promise<FavoriteQuestion[]> {
     const res = await favoriteApi.listQuestions();
-    return res.data;
+    
+    // 🟢 لایه محافظتی: بررسی می‌کنیم که آیا data یک آرایه است یا خیر
+    if (res && res.data && Array.isArray(res.data)) {
+      return res.data;
+    }
+
+    // اگر سرور {} فرستاده بود یا دیتا وجود نداشت، یک آرایه خالی برمی‌گردانیم
+    return [];
   },
 
   async submitAnswer(input: SubmitFavoriteAnswerInput): Promise<{

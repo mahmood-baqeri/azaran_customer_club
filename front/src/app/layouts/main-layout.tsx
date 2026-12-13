@@ -7,11 +7,7 @@ import "../../shared/styles/desktop-layout.css";
 export default function MainLayout() {
      return (
           <>
-               <div
-                    className="page-content-wrapper container"
-                    dir="rtl"
-                    lang="fa"
-               >
+               <div className="page-content-wrapper container" dir="rtl" lang="fa" >
                     <Outlet />
                </div>
                {/* <Footer /> */}

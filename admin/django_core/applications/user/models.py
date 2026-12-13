@@ -134,47 +134,66 @@ class User(AbstractUser, SoftDeleteModel):
             return None
         except Exception:
             return None
-        
+
+    # ─────────────────────────────────────────────────
+    # سطح‌بندی کاربر بر اساس nature
+    # ─────────────────────────────────────────────────
+    @property
+    def _level_titles(self) -> tuple[tuple[str, str], tuple[str, str]]:
+        """
+        عناوین سطح اول و دوم کاربر بر اساس نوع کاربری:
+          - فروشنده → (بازرگان، امین تجار)
+          - مجری / کاربر عادی / مدیر → (کاردان، استادکار)
+        """
+        if self.nature == self.UserNature.SELLER:
+            return ("bazargoon", "بازرگان"), ("amin_tojar", "امین تجار")
+        return ("kardan", "کاردان"), ("ostadkar", "استادکار")
+
     @property
     def level_info(self) -> dict:
         """
-        محاسبه سطح کاربر (کاردان / استادکار) بر اساس مجموع امتیازات کسب‌شده.
+        محاسبه سطح کاربر بر اساس نوع کاربری و مجموع امتیازات کسب‌شده.
         این متد به عنوان یک property قابل دسترسی است: user.level_info
         """
+        (level_1_key, level_1_display), (level_2_key, level_2_display) = self._level_titles
+
         score = self.get_score
         score_balance = score.total_earned if score else 0
-        
 
         if score_balance < LEVEL_THRESHOLD:
             return {
-                "current_level": "kardan",
-                "current_level_display": "کاردان",
+                "current_level": level_1_key,
+                "current_level_display": level_1_display,
                 "progress_percentage": int((score_balance / LEVEL_THRESHOLD) * 100),
                 "points_needed_for_next": LEVEL_THRESHOLD - score_balance,
             }
         else:
             return {
-                "current_level": "ostadkar",
-                "current_level_display": "استادکار",
+                "current_level": level_2_key,
+                "current_level_display": level_2_display,
                 "progress_percentage": 100,
                 "points_needed_for_next": 0,
             }
-    
-    # ✅ اضافه شد: چک سریع برای اعمال تخفیف
+
+    # ✅ سطح دوم (استادکار / امین تجار) — به حدنصاب امتیاز رسیده باشد
+    @property
+    def is_top_level(self) -> bool:
+        """آیا کاربر به سطح دوم (استادکار یا امین تجار) رسیده است؟"""
+        return self.level_info["current_level"] in ("ostadkar", "amin_tojar")
+
+    # (سازگاری عقب‌رو با کدهای قبلی که is_ostadkar را صدا می‌زنند)
     @property
     def is_ostadkar(self) -> bool:
-        """آیا کاربر به سطح استادکار رسیده است؟"""
-        return self.level_info["current_level"] == "ostadkar"    
-    
-    
+        """آیا کاربر به سطح دوم رسیده است؟ (نام قدیمی، معادل is_top_level)"""
+        return self.is_top_level
+
     @property
     def gift_discount_percent(self) -> int:
         """درصد تخفیف کاربر روی خرید هدایا"""
-        if self.is_ostadkar:
+        if self.is_top_level:
             return OSTADKAR_GIFT_DISCOUNT_PERCENT
         return KARDAN_GIFT_DISCOUNT_PERCENT
-    
-    
+
     # ─────────────────────────────────────────────────
     # محدودیت سالیانه سفارش پک تبلیغاتی
     # ─────────────────────────────────────────────────
@@ -182,7 +201,7 @@ class User(AbstractUser, SoftDeleteModel):
     def promotion_order_yearly_limit(self) -> int:
         return (
             OSTADKAR_PROMOTION_ORDER_LIMIT_YEARLY
-            if self.is_ostadkar
+            if self.is_top_level
             else KARDAN_PROMOTION_ORDER_LIMIT_YEARLY
         )
 

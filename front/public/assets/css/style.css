@@ -15,6 +15,8 @@
 
   --bg-1: #f4f7fc;
   --bg-2: #a3eee9;
+  --bg-3: #fbe6a2;
+  --bg-4: #d9d9d9;
 }
 
 
@@ -30,7 +32,7 @@ html {
   overflow-x: hidden;
   scrollbar-width: thin;
   padding-right: 0 !important;
-  background-color: var(--bg-1);
+  background: #f4f7fc;
 }
 
 button,
@@ -646,16 +648,20 @@ fieldset:disabled {
 }
 
 
-
 .page-content-wrapper {
-  margin-top: 90px;
-  padding: 15px;
+  height: 100vh;
+  /* یا 100% اگر والد آن ارتفاع دارد */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  /* جلوگیری از اسکرول کل صفحه */
+  position: relative;
+  padding: 0;
 }
 
-.page-content-wrapper.review-active-wrapper,
-.page-content-wrapper.without-header {
-  margin-top: 0 !important;
-  padding: 0 !important;
+.body-section {
+  padding: 15px;
+  overflow-x: scroll;
 }
 
 .page-nav {
@@ -732,6 +738,18 @@ fieldset:disabled {
   box-shadow: none;
 }
 
+
+.react-select__value-container,
+.react-select__input-container,
+.react-select__control {
+  height: 50px !important;
+}
+
+.react-select__value-container,
+.react-select__input-container {
+  padding: 0 10px !important;
+  margin: 0 !important;
+}
 
 .rounded-5 {
   border-radius: 5px !important;
@@ -1275,6 +1293,10 @@ input[type="radio"] {
   width: 90% !important;
 }
 
+.w_95 {
+  width: 95% !important;
+}
+
 
 .w__10 {
   width: 10px !important;
@@ -1284,12 +1306,24 @@ input[type="radio"] {
   width: 15px !important;
 }
 
+.w__18 {
+  width: 18px !important;
+}
+
 .w__20 {
   width: 20px !important;
 }
 
+.w__22 {
+  width: 22px !important;
+}
+
 .w__25 {
   width: 25px !important;
+}
+
+.w__27 {
+  width: 27px !important;
 }
 
 .w__30 {
@@ -1487,6 +1521,14 @@ input[type="radio"] {
 
 .bg-success-2 {
   background-color: var(--bg-2) !important;
+}
+
+.bg-3 {
+  background-color: var(--bg-3);
+}
+
+.bg-4 {
+  background-color: var(--bg-4);
 }
 
 img.img10_10 {

@@ -11,11 +11,13 @@ import MyImage from "../../../shared/components/image-show";
 import { ICONS } from "../../../shared/constants/icons";
 import { MyNotification } from "../../../shared/utils/notification";
 import { USER_ROUTES } from "../routes";
+import "../../../shared/styles/profile.css"
 import {
      ProfileFormState, EMPTY_FORM, PersonalForm, AddressForm,
      JobCertificatesForm, mapFormToApiPayload, BirthDayForm,
 } from "../components/ProfileForms";
 import { getErrorMessage } from "../../../shared/api/errors";
+// import { GIFT_ROUTES } from "../../gift_module/routes";
 
 type ModalType = "personal" | "documents" | "address" | "birth_day" | null;
 
@@ -54,6 +56,7 @@ export default function CompletionScreen() {
      const isDocsComplete = !!(user.job_certificates && user.job_certificates.length === 3);
      const isAddressComplete = !!(user.profile?.address && user.profile?.province && user.profile?.city);
      const isFavoriteQuestionsComplete = user.has_answered_all_favorites;
+     const isFullComplete = isPersonalComplete && isBirthDayComplete && isDocsComplete && isAddressComplete && isFavoriteQuestionsComplete;
 
      const copyReferral = async () => {
           if (!user?.referral_code) return;
@@ -113,8 +116,8 @@ export default function CompletionScreen() {
                     title="پروفایل من"
                     showBack={true}
                     showLogo={false}
-
-                    buttonBg="white"
+                    menuBg="gray"
+                    menuHi="small"
                     action={
                          <a href={USER_ROUTES.profile} className="header-action-btn">
                               <MyImage src={ICONS.lock_2} def="/assets/none.png" alt="settings" className="img20_20" />
@@ -126,18 +129,18 @@ export default function CompletionScreen() {
                     <div className="rounded-4 p-3 mb-4 text-white bg-primary">
                          <div className="d-flex justify-content-between align-items-start">
                               <div>
-                                   <h6 className="fw-bold fs-14 text-white mb-2">{user.name}</h6>
-                                   <p className="fs-11 opacity mb-0 text-white">{user.nature_display || "سطح کاردان"}</p>
+                                   <h6 className="fw-bold fs-17 text-white mb-2">{user.name}</h6>
+                                   <p className="fs-14 fw-300 mb-0 text-white">{user.nature_display || "سطح کاردان"}</p>
                               </div>
                               <div className="d-grid">
                                    <div className="d-flex align-items-center gap-1 bg-opacity-10 px-2 py-1 rounded-pill justify-content-end">
-                                        <span className="text-warning fw-bold fs-12">{user.score?.current_balance?.toLocaleString() || "۰"}</span>
-                                        <span className="fs-10 opacity-75 text-white">امتیاز</span>
+                                        <span className="fs-14">{user.score?.current_balance?.toLocaleString() || "۰"}</span>
+                                        <span className="fs-14 text-white">امتیاز</span>
                                         <MyImage src={ICONS.coin_15} className="rounded-100" def="/assets/avatar.png" alt="coin" />
                                    </div>
                                    <div className="d-flex align-items-center gap-2 bg-opacity-10 rounded-2" style={{ width: "fit-content" }}>
-                                        <span className="fs-10 opacity-75 text-white">کد :</span>
-                                        <span className="fs-12 fw-bold text-white" style={{ direction: "ltr" }}>{user.referral_code || "ثبت نشده"}</span>
+                                        <span className="fs-14 fw-100 text-white">کد :</span>
+                                        <span className="fs-13 fw-100 text-white" style={{ direction: "ltr" }}>{user.referral_code || "ثبت نشده"}</span>
                                         <button type="button" className="auth-link" onClick={copyReferral}>
                                              <MyImage src={ICONS.copy_2} def="/assets/avatar.png" alt="copy" className="img15_15" />
                                         </button>
@@ -146,14 +149,14 @@ export default function CompletionScreen() {
                          </div>
                          <div className="row m-0 mt-1"><hr /></div>
                          <div className="row">
-                              <div className="col text-center"><p className="text-light m-0 fs-12">{user.stats?.projects.total ?? 0}</p><span className="fs-10 fw-100">پروژه</span></div>
-                              <div className="col text-center"><p className="text-light m-0 fs-12">{user.stats?.invitations.successful ?? 0}</p><span className="fs-10 fw-100">معرفی</span></div>
-                              <div className="col text-center"><p className="text-light m-0 fs-12">{user.stats?.gallery.total ?? 0}</p><span className="fs-10 fw-100">عکس</span></div>
-                              <div className="col text-center"><p className="text-light m-0 fs-12">{user.stats?.reviews.answered_count ?? 0}</p><span className="fs-10 fw-100">پرسش</span></div>
+                              <div className="col text-center"><p className="text-light m-0 fs-14">{user.stats?.projects.total ?? 0}</p><span className="fs-15 fw-100">پروژه</span></div>
+                              <div className="col text-center"><p className="text-light m-0 fs-14">{user.stats?.invitations.successful ?? 0}</p><span className="fs-15 fw-100">معرفی</span></div>
+                              <div className="col text-center"><p className="text-light m-0 fs-14">{user.stats?.gallery.total ?? 0}</p><span className="fs-15 fw-100">عکس</span></div>
+                              <div className="col text-center"><p className="text-light m-0 fs-14">{user.stats?.reviews.answered_count ?? 0}</p><span className="fs-15 fw-100">پرسش</span></div>
                          </div>
                     </div>
 
-                    <h6 className="fw-bold fs-14 mb-3 color-primary text-end">اطلاعات من</h6>
+                    <h6 className="fw-bold fs-15 mb-3 color-primary text-end">اطلاعات من</h6>
                     <div className="d-flex flex-column gap-2 mb-4">
                          <CompletionCard title="مشخصات فردی" status={isPersonalComplete ? "ویرایش" : "تکمیل نشده"} isComplete={isPersonalComplete} onClick={() => handleOpenModal("personal")} />
                          <CompletionCard title="تاریخ تولد" status={isBirthDayComplete ? "ویرایش" : "تکمیل نشده"} isComplete={isBirthDayComplete} onClick={() => handleOpenModal("birth_day")} />
@@ -162,19 +165,27 @@ export default function CompletionScreen() {
                          <CompletionCard title="علایق و سلایق" status={isFavoriteQuestionsComplete ? "ویرایش" : "تکمیل نشده"} isComplete={isFavoriteQuestionsComplete} onClick={() => navigate(USER_ROUTES.favorite)} />
                     </div>
 
-                    <div className="rounded-4 p-3 d-grid mb-4 bg-warning">
+                    <div className={`rounded-4 p-3 d-grid mb-4 ${isFullComplete ? "bg-warning" : "bg-3"}`}>
                          <div className="d-flex mb-3">
                               <div>
-                                   <h6 className="fw-bold color-primary fs-13 mb-1">هدیه خوش‌آمدگویی</h6>
-                                   <p className="text-muted fs-11 mb-0 lh-base">هدیه ات آماده سفارش شده است</p>
+                                   <h6 className="fw-bold color-primary fs-17 mb-1">هدیه خوش‌آمدگویی</h6>
+                                   <p className="text-muted fs-14 mb-0 lh-base">هدیه ات آماده سفارش شده است</p>
                               </div>
                               <div className="d-flex justify-content-center align-items-center rounded-3 me-auto">
-                                   <MyImage src={ICONS.gift} def="/assets/none.png" alt="gift" className="img25_25" />
+                                   <MyImage src={ICONS.gift} def="/assets/none.png" alt="gift" className="w__30" />
                               </div>
                          </div>
-                         <button onClick={() => navigate(USER_ROUTES.profile)} className="btn w-100 text-white fw-bold fs-13 rounded-10 p-2 bg-primary">
-                              دریافت هدیه
-                         </button>
+
+                         {isFullComplete ?
+                              // onClick={() => navigate(GIFT_ROUTES.success)}
+                              <button className="btn w-100 text-white fw-bold fs-17 rounded-10 p-2 bg-primary h__50">
+                                   دریافت هدیه
+                              </button>
+                              :
+                              <button className="btn w-100 text-white fw-bold fs-17 rounded-10 p-2 bg-4 h__50">
+                                   دریافت هدیه
+                              </button>
+                         }
                     </div>
                </div>
 
@@ -185,13 +196,13 @@ export default function CompletionScreen() {
                               <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable">
                                    <div className="modal-content rounded-4 border-0 overflow-unset">
                                         <div className="modal-header border-bottom-0 pb-0">
-                                             <h5 className="modal-title fw-bold fs-14 color-primary">
+                                             <h5 className="modal-title fw-bold fs-15 color-primary">
                                                   {activeModal === "personal" && "ویرایش مشخصات فردی"}
                                                   {activeModal === "documents" && "مدارک شغلی"}
                                                   {activeModal === "address" && "ویرایش آدرس و موقعیت"}
                                                   {activeModal === "birth_day" && "ویرایش تاریخ تولد"}
                                              </h5>
-                                             <button type="button" className="btn-close" onClick={() => setActiveModal(null)} aria-label="بستن"></button>
+                                             <button type="button" className="btn-close" onClick={() => setActiveModal(null)} aria-label="بستن">x</button>
                                         </div>
                                         <div className="modal-body py-4 overflow-unset">
                                              {activeModal === "personal" && <PersonalForm form={form} update={updateForm} />}
@@ -202,9 +213,6 @@ export default function CompletionScreen() {
                                              {activeModal === "birth_day" && <BirthDayForm form={form} update={updateForm} />}
                                         </div>
                                         <div className="modal-footer border-top-0 pt-0">
-                                             <button type="button" className="btn btn-light rounded-3 fs-13" onClick={() => setActiveModal(null)} disabled={saving}>
-                                                  انصراف
-                                             </button>
                                              {activeModal !== "documents" && (
                                                   <button type="button" className="btn bg-primary rounded-3 fs-13" onClick={handleSaveModal} disabled={saving || loadingFull}>
                                                        {saving ? "در حال ذخیره..." : "ذخیره تغییرات"}
@@ -222,18 +230,31 @@ export default function CompletionScreen() {
 
 // ------- CompletionCard -------
 const CompletionCard = ({ title, status, isComplete, onClick }: { title: string; status: string; isComplete: boolean; onClick: () => void }) => (
-     <div className="bg-white rounded-4 p-3 d-flex justify-content-between align-items-center shadow-sm" style={{ cursor: "pointer" }} onClick={onClick}>
+     <div className="completionCard" style={{ cursor: "pointer" }} onClick={onClick}>
           <div className="d-flex align-items-center gap-2">
-               <div className={`rounded-circle d-flex justify-content-center align-items-center ${isComplete ? "bg-success bg-opacity-10" : "bg-warning bg-opacity-10"}`} style={{ width: 24, height: 24 }}>
-                    <FaCheck size={13} className="text-white" style={{ strokeWidth: 2 }} />
+               {isComplete ?
+                    <>
+                         <div className="rounded-circle d-flex justify-content-center align-items-center bg-success bg-opacity-10" style={{ width: 24, height: 24 }}>
+                              <FaCheck size={13} className="text-white" style={{ strokeWidth: 2 }} />
+                         </div>
+                    </> :
+                    <>
+                         <div className="rounded-circle d-flex justify-content-center align-items-center bg-warning bg-opacity-10 fs-12 p-2" style={{ width: 24, height: 24 }}>
+                              10+
+                         </div>
+                    </>}
+               <div className="color-primary">
+                    <p className="m-0 fs-13 fw-bold">{title}</p >
+                    {isComplete ? <p className="m-0 fs-11">تکمیل شده</p > : <p className="m-0 fs-11">تکمیل کن و 10 سکه بگیر</p >}
                </div>
-               <div className="fs-12 fw-bold color-primary">{title}</div>
           </div>
           <div className="d-flex align-items-center gap-2">
-               <span className={`fs-10 ${isComplete ? "text-success" : "text-warning"}`}>{status}</span>
+
                {isComplete
-                    ? <MyImage src={ICONS.edit} def="/assets/none.png" alt="edit" className="img15_15" />
-                    : <FaChevronLeft size={12} className="text-muted" />}
+                    ? <>
+                         <span className="fs-12 color-primary">{status}</span>
+                         <MyImage src={ICONS.edit} def="/assets/none.png" alt="edit" className="w__20" />
+                    </> : <FaChevronLeft size={12} className="text-muted" />}
           </div>
      </div>
 );

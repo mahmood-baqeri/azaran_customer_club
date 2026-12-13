@@ -16,15 +16,13 @@ import { REVIEW_ROUTES } from "../../review_module/routes";
 import { Link, useNavigate } from "react-router-dom";
 import { LEARN_ROUTES } from "../../learn_module/routes";
 import { INVITATION_ROUTES } from "../../invitation_module/routes";
-import { SCORE_ROUTES } from "../../score_module/routes";
+import { useUser } from "../../user_module/hooks/use-user";
 
 export default function HomeScreen() {
      return (
           <>
-               <Header />
-
-               <div className="py-2">
-
+               <Header menuHi="big" />
+               <section className="body-section">
                     <SliderSection />
 
                     <div className="py-3">
@@ -33,7 +31,7 @@ export default function HomeScreen() {
                          <GiftsSection />
                          <SupportSection />
                     </div>
-               </div>
+               </section>
           </>
      );
 }
@@ -43,6 +41,7 @@ export default function HomeScreen() {
 // ۱. کامپوننت باکس‌های بالایی (ثبت پروژه و چالش روز)
 // ==========================================
 const TopActionCards = () => {
+     const { user } = useUser();
      return (
           <>
                <div className="row g-3 mb-4 rtl">
@@ -53,22 +52,29 @@ const TopActionCards = () => {
                                    <MyImage src={ICONS.calendar} def="/assets/none.png" alt="photo" width={30} />
                                    <div className="chalaneg-date">
                                         <MyImage src={ICONS.fire} def="/assets/none.png" alt="photo" width={10} />
-                                        <span className="fs-10 me-2">5 روز پیاپی</span>
+                                        <span className="fs-12 fw-400 me-2">5 روز پیاپی</span>
                                    </div>
                               </div>
-                              <h6 className="fw-bold mb-2 fs-12">چالش‌ روز</h6>
-                              <p className="small mb-0 opacity-75 fs-11">هر روز امتیاز بگیر</p>
+                              <h6 className="fw-bold mb-2 fs-14">چالش‌ روز</h6>
+                              <p className="small mb-0 fs-13 text-dark opacity-75 fw-400">هر روز امتیاز بگیر</p>
                          </Link>
                     </div>
 
-                    {/* ثبت پروژه */}
+                    {/*   ثبت پروژه و فاکتور */}
                     <div className="col-6">
-                         <a href={PROJECT_ROUTES.list} className="action-card bg-warning text-dark h-90 p-3 rounded-4 d-flex flex-column justify-content-between">
+                         <a href={user?.nature == "executive" ? PROJECT_ROUTES.list : FACTOR_ROUTES.list} className="action-card bg-warning text-dark h-90 p-3 rounded-4 d-flex flex-column justify-content-between">
                               <div className="d-flex justify-content-between align-items-start mb-2">
                                    <MyImage src={ICONS.project} def="/assets/none.png" alt="photo" width={30} />
                               </div>
-                              <h6 className="fw-bold mb-2 fs-12">ثبت پروژه</h6>
-                              <p className="small mb-0 opacity-75 fs-11 fw-400">پروژه‌ات را ثبت کن</p>
+                              {user?.nature == "executive" ?
+                                   <>
+                                        <h6 className="fw-bold mb-2 fs-14">ثبت پروژه</h6>
+                                        <p className="small mb-0 fs-13 text-dark opacity-75 fw-400">پروژه‌ات را ثبت کن</p>
+                                   </> : <>
+                                        <h6 className="fw-bold mb-2 fs-14">ثبت فاکتور</h6>
+                                        <p className="small mb-0 fs-13 text-dark opacity-75 fw-400">فاکتورت را ثبت کن</p>
+                                   </>
+                              }
                          </a>
                     </div>
                </div>
@@ -82,25 +88,23 @@ const TopActionCards = () => {
 // ==========================================
 const EarnPointsSection = () => {
      const items = [
-          { title: 'پرسش از اهل فن', icon: ICONS.question, bg: 'bg-light-blue', class: "img20_20", href: FAQ_ROUTES.list },
-          { title: 'گالری مجریان', icon: ICONS.gallery, bg: 'bg-light-blue', class: "img20_20", href: GALLERY_ROUTES.list },
-          { title: 'معرفی همکاران', icon: ICONS.user, bg: 'bg-light-blue', class: "img25_25", href: INVITATION_ROUTES.list },
-          { title: 'نظرسنجی', icon: ICONS.notebook, bg: 'bg-light-blue', class: "img20_20", href: REVIEW_ROUTES.main },
-          { title: 'ثبت فاکتور', icon: ICONS.notebook, bg: 'bg-light-blue', class: "img20_20", href: FACTOR_ROUTES.list },
-          { title: ' تاریخچه امتیازات', icon: ICONS.notebook, bg: 'bg-light-blue', class: "img20_20", href: SCORE_ROUTES.history },
+          { title: 'پرسش از اهل فن', icon: ICONS.question, bg: 'bg-light-blue', class: "w__25", href: FAQ_ROUTES.list },
+          { title: 'گالری مجریان', icon: ICONS.gallery, bg: 'bg-light-blue', class: "w__22", href: GALLERY_ROUTES.list },
+          { title: 'معرفی همکاران', icon: ICONS.user, bg: 'bg-light-blue', class: "w__30", href: INVITATION_ROUTES.list },
+          { title: 'نظرسنجی', icon: ICONS.notebook, bg: 'bg-light-blue', class: "w__22", href: REVIEW_ROUTES.main },
      ];
 
      return (
           <div className="mb-4 rtl ">
-               <h6 className="fw-bold text-end mb-2 fs-15">کسب امتیاز</h6>
-               <div className="bg-white rounded-4 p-3 shadow-sm">
+               <h6 className="fw-bold text-end mb-2 fs-16">کسب امتیاز</h6>
+               <div className="bg-white rounded-4 p-3">
                     <div className="row g-3">
                          {items.map((item, index) => (
-                              <Link className="col-6 fw-400" key={index} to={item.href}>
-                                   <div className={`d-flex align-items-center justify-content-between p-3 rounded-3 ${item.bg}`}>
+                              <Link className="col-6" key={index} to={item.href}>
+                                   <div className={`d-flex align-items-center justify-content-between1 p-3 rounded-4 ${item.bg}`} style={{ gap: 12 }}>
                                         <MyImage src={item.icon} def="/assets/none.png" alt="photo" className={item.class} />
 
-                                        <span className="fs-11 color-primary">{item.title}</span>
+                                        <span className="fs-13 fw-600 color-primary">{item.title}</span>
                                    </div>
                               </Link>
                          ))}
@@ -116,25 +120,25 @@ const EarnPointsSection = () => {
 const GiftsSection = () => {
      return (
           <div className="mb-4 rtl">
-               <div className="d-flex justify-content-between align-items-center mb-3">
-                    <h6 className="fw-bold mb-0 fs-15">هدایا</h6>
+               <div className="d-flex justify-content-between align-items-center mb-2">
+                    <h6 className="fw-bold mb-0 fs-16">هدایا</h6>
                     <Link to={GIFT_ROUTES.orders} className="text-decoration-none  d-flex align-items-center gap-1 fw-500 fs-12 color-primary">
-                         <span> وضعیت سفارش</span>
+                         <span className="fs-15 mb-0"> وضعیت سفارش</span>
                          <FaChevronLeft size={12} />
                     </Link>
                </div>
-               <div className="bg-white rounded-4 p-3 shadow-sm">
+               <div className="bg-white rounded-4 p-3">
                     <div className="row g-3">
                          <div className="col-6">
-                              <Link to={GIFT_ROUTES.list} className="d-flex align-items-center justify-content-between p-3 rounded-3 bg-light-blue">
-                                   <MyImage src={ICONS.gift} def="/assets/none.png" alt="photo" className="img20_20" />
-                                   <span className="fs-12 fw-400 color-primary">ویترین هدایا</span>
+                              <Link to={GIFT_ROUTES.list} className="d-flex align-items-center p-3 rounded-4 bg-light-blue" style={{ gap: 12 }}>
+                                   <MyImage src={ICONS.gift} def="/assets/none.png" alt="photo" className="w__22" />
+                                   <span className="fs-13 fw-600 color-primary">ویترین هدایا</span>
                               </Link>
                          </div>
                          <div className="col-6">
-                              <Link to={PROMOTION_ROUTES.list} className="d-flex align-items-center justify-content-between p-3 rounded-3 bg-light-blue">
-                                   <MyImage src={ICONS.ads} def="/assets/none.png" alt="photo" className="img25_25" />
-                                   <span className="fs-12 fw-400 color-primary">اقلام تبلیغاتی</span>
+                              <Link to={PROMOTION_ROUTES.list} className="d-flex align-items-center p-3 rounded-4 bg-light-blue" style={{ gap: 12 }}>
+                                   <MyImage src={ICONS.ads} def="/assets/none.png" alt="photo" className="w__27" />
+                                   <span className="fs-13 fw-600 color-primary">اقلام تبلیغاتی</span>
                               </Link>
                          </div>
                     </div>
@@ -172,13 +176,13 @@ const SupportSection = () => {
                {
                     title: "پشتیبانی",
                     icon: ICONS.support_2,
-                    imgClass: "img20_20",
+                    imgClass: "w__22",
                     onClick: openSupportChat,
                },
                {
                     title: "راهنمای باشگاه",
                     icon: ICONS.help,
-                    imgClass: "img20_20",
+                    imgClass: "w__25",
                     onClick: openGuide,
                },
           ],
@@ -188,15 +192,14 @@ const SupportSection = () => {
      return (
           <>
                <div className="mb-4">
-                    <h6 className="fw-bold fs-15 mb-3">پشتیبانی</h6>
-                    <div className="bg-white rounded-4 shadow-sm overflow-hidden">
+                    <h6 className="fw-bold fs-16 mb-3">پشتیبانی</h6>
+                    <div className="bg-white rounded-4 overflow-hidden px-4 w-100">
                          {items.map((item, index) => (
                               <div
                                    key={item.title}
                                    role="button"
                                    tabIndex={0}
-                                   className={`d-flex align-items-center justify-content-between p-3 ${index !== items.length - 1 ? "border-bottom" : ""
-                                        }`}
+                                   className={`d-flex align-items-center justify-content-between py-3 w-100 ${index !== items.length - 1 ? "border-bottom" : ""}`}
                                    style={{ cursor: "pointer" }}
                                    onClick={item.onClick}
                                    onKeyDown={(e) => {
@@ -213,7 +216,7 @@ const SupportSection = () => {
                                              alt={item.title}
                                              className={item.imgClass}
                                         />
-                                        <span className="fs-12 color-primary">{item.title}</span>
+                                        <span className="fs-13 fw-600 color-primary">{item.title}</span>
                                    </div>
                                    <FaChevronLeft className="text-muted" size={14} />
                               </div>

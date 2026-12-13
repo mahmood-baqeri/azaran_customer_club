@@ -7,9 +7,11 @@ import SelectElement, { type Option } from "../../../shared/tools/select";
 import { PersianDatePicker } from "../../../shared/utils/persianDatePicker";
 import { MyNotification } from "../../../shared/utils/notification";
 import type { JobCertificateType, UserMe } from "../../user_module/interface/user.types";
-import { FaCloudUploadAlt, FaFileAlt, FaFileImage, FaFilePdf, FaFileWord } from "react-icons/fa";
+import { FaFileAlt, FaFileImage, FaFilePdf, FaFileWord } from "react-icons/fa";
 import { getErrorMessage } from "../../../shared/api/errors";
 import { certificateRepository } from "../repository/certificate.repository";
+import MyImage from "../../../shared/components/image-show";
+import { ICONS } from "../../../shared/constants/icons";
 
 // ============================================================
 // Types
@@ -157,7 +159,7 @@ export const AddressForm = ({ form, update }: { form: ProfileFormState, update: 
 
      return (
           <>
-               <div className="auth-form-row cols-2">
+               <div className="auth-form-row cols-1">
                     <div>
                          <div className="auth-label" style={{ fontSize: 12 }}>استان</div>
                          <SelectElement
@@ -168,6 +170,8 @@ export const AddressForm = ({ form, update }: { form: ProfileFormState, update: 
                               isLoading={provincesLoading}
                          />
                     </div>
+               </div>
+               <div className="auth-form-row cols-1">
                     <div>
                          <div className="auth-label" style={{ fontSize: 12 }}>شهر</div>
                          <SelectElement
@@ -271,14 +275,14 @@ export const JobCertificatesForm = ({ user, onUserUpdate }: { user: UserMe, onUs
 
           if (currentCert) {
                return (
-                    <div className="border rounded-4 p-3 d-flex align-items-center justify-content-between mb-4" style={{ borderColor: "#e5e7eb" }}>
+                    <div className="rounded-4 p-3 d-flex align-items-center justify-content-between mb-4 upload-file-item">
                          <div className="d-flex align-items-center gap-2">
                               {getFileIcon(currentCert.file_type)}
                               <div>
-                                   <div className="fs-12 fw-bold color-primary  short_text max_165" style={{ direction: "ltr" }}>
+                                   <div className="fs-13 fw-bold color-primary  short_text max_165" style={{ direction: "ltr" }}>
                                         {currentCert.file?.split("/").pop()?.split("_").slice(1).join("_") || "document"}
                                    </div>
-                                   <div className="fs-10 text-muted">
+                                   <div className="fs-11 text-muted">
                                         {formatSize(currentCert.file_size)}
                                    </div>
                               </div>
@@ -286,11 +290,11 @@ export const JobCertificatesForm = ({ user, onUserUpdate }: { user: UserMe, onUs
 
                          <div className="d-flex align-items-center gap-2">
                               {isLocked ? (
-                                   <span className="badge rounded-5 bg-success-2 bg-opacity-10 text-dark px-3 py-2 fs-11">تایید شده</span>
+                                   <span className="badge rounded-5 bg-success-2 bg-opacity-10 text-dark px-3 py-2 fs-14">تایید شده</span>
                               ) : (
                                    <button
                                         type="button"
-                                        className="btn btn-sm btn-outline-danger rounded-pill fs-11"
+                                        className="btn btn-sm btn-outline-danger rounded-5 pt-1 fs-13"
                                         onClick={() => handleDelete(type)}
                                    >
                                         حذف
@@ -303,7 +307,7 @@ export const JobCertificatesForm = ({ user, onUserUpdate }: { user: UserMe, onUs
 
           return (
                <div className="mb-4">
-                    <div className="fs-12 fw-bold color-primary mb-2 text-end">{title}</div>
+                    <div className="fs-15 fw-bold color-primary mb-2 text-end">{title}</div>
                     <input
                          type="file"
                          ref={fileInputRefs[type]}
@@ -313,18 +317,12 @@ export const JobCertificatesForm = ({ user, onUserUpdate }: { user: UserMe, onUs
                     />
                     <button
                          type="button"
-                         className="btn w-100 rounded-4 d-flex align-items-center justify-content-center gap-2 py-3"
-                         style={{
-                              border: "1px dashed #cbd5e1",
-                              backgroundColor: "#f8fafc",
-                              color: "#0a387c",
-                              fontSize: "13px"
-                         }}
+                         className="btn w-100 rounded-4 d-flex align-items-center justify-content-center gap-2 py-3 btn-select-file"
                          onClick={() => fileInputRefs[type].current?.click()}
                          disabled={isUploading}
                     >
                          {isUploading ? "در حال آپلود..." : "آپلود فایل"}
-                         <FaCloudUploadAlt size={20} />
+                         <MyImage src={ICONS.upload_1} className="w__30" />
                     </button>
                </div>
           );

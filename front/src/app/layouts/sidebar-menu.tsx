@@ -11,6 +11,7 @@ import { NOTIFICATIONS_ROUTES } from "../../modules/notifications_module/routes"
 import { ICONS } from "../../shared/constants/icons";
 import { USER_ROUTES } from "../../modules/user_module/routes";
 import { Link } from "react-router-dom";
+import { SCORE_ROUTES } from "../../modules/score_module/routes";
 
 interface SidebarMenuProps {
      anchorRef: RefObject<HTMLButtonElement | null>;
@@ -150,7 +151,7 @@ export default function SidebarMenu({
                               <div>
                                    <p className="fs-12">موجودی من</p>
                                    <div>
-                                        <span>{displayScore.toLocaleString() || "۰"}</span>
+                                        <a href={SCORE_ROUTES.history} className="score color-primary fw-400">{displayScore.toLocaleString() || "۰"}</a>
                                         <img src="/assets/coin_17.png" alt="coin" />
                                    </div>
                               </div>

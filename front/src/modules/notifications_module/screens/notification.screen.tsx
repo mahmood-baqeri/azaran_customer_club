@@ -98,20 +98,6 @@ export default function NotificationScreen() {
           }
      };
 
-     // const handleMarkAllRead = async () => {
-     //      if (markingAll) return;
-     //      setMarkingAll(true);
-     //      try {
-     //           await notificationsRepository.markAllRead();
-     //           markAllLocalRead();
-     //           refreshCount();
-     //      } catch (e) {
-     //           MyNotification("", getErrorMessage(e, "خطا در خواندن همه"), "error");
-     //      } finally {
-     //           setMarkingAll(false);
-     //      }
-     // };
-
      // ─── Loading ───
      if (loading) {
           return (
@@ -128,25 +114,7 @@ export default function NotificationScreen() {
 
      return (
           <>
-               <Header
-                    title="اعلان‌ها"
-                    showLogo={false}
-                    showBack={true}
-               // action={
-               //      hasUnread ? (
-               //           <button
-               //                type="button"
-               //                className="header-action-btn"
-               //                onClick={handleMarkAllRead}
-               //                disabled={markingAll}
-               //           >
-               //                <span className="color-primary fw-400 me-1 fs-12">
-               //                     {markingAll ? "..." : "خواندن همه"}
-               //                </span>
-               //           </button>
-               //      ) : null
-               // }
-               />
+               <Header title="اعلان‌ها" showLogo={false} showBack={true} />
 
                <div className="px-3 py-3">
                     {/* خطا */}
