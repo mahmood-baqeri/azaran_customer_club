@@ -57,7 +57,7 @@ export default function PromotionOrderDetailScreen() {
 
      return (
           <>
-               <Header title="وضعیت سفارش" showBack showLogo={false} />
+               <Header title="وضعیت سفارش" showBack showLogo={false} btnBg="lightBlue" />
 
                <div className="p-4">
                     {/* بخش تایم‌لاین */}

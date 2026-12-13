@@ -6,12 +6,11 @@ import { useInvitations } from "../hooks/use-invitations";
 import { DOMAIN } from "../../../shared/constants/env";
 import { MyNotification } from "../../../shared/utils/notification";
 import "../../../shared/styles/invitation.css";
-import { usePageContentClass } from "../../../shared/hooks/use-page-content-class";
 import { ICONS } from "../../../shared/constants/icons";
 import MyImage from "../../../shared/components/image-show";
 
 export default function InvitationsScreen() {
-     usePageContentClass("review-active-wrapper");
+
 
      const { user } = useUser();
      const { invitations, loading } = useInvitations();
@@ -41,20 +40,20 @@ export default function InvitationsScreen() {
           <>
                <Header showBack showLogo={false} menuBg="transparent" />
 
-               <div className="inv-body p-0">
+               <div className="inv-body">
 
                     <MyImage src={ICONS.invitation_header} className="w-100 banner" />
 
 
-                    <div className="p-3">
+                    <div className="body-section pt-4">
                          {/* ✅ کارت خلاصه (Summary Card) */}
                          <div className="inv-card">
                               <div className="inv-card-header">
-                                   <h2 className="inv-card-title fs-12 fw-600">همکاران دعوت شده: {totalInvited.toLocaleString("fa-IR")}</h2>
+                                   <h2 className="inv-card-title fs-16 fw-600">همکاران دعوت شده: {totalInvited.toLocaleString("fa-IR")}</h2>
                                    {totalCoins > 0 && (
                                         <span className="inv-badge">
                                              <MyImage src={ICONS.coin} className="w__20 ms-1" />
-                                             <span className="fs-11 color-primary fw-500">{totalCoins.toLocaleString("fa-IR")} سکه دریافت شد</span>
+                                             <span className="fs-13 color-primary fw-500">{totalCoins.toLocaleString("fa-IR")} سکه دریافت شد</span>
 
                                         </span>
                                    )}
@@ -62,9 +61,9 @@ export default function InvitationsScreen() {
 
                               <div className="inv-avatars-row">
                                    {loading ? (
-                                        <p className="text-muted fs-12">در حال بارگذاری...</p>
+                                        <p className="text-muted fs-14">در حال بارگذاری...</p>
                                    ) : invitations.length === 0 ? (
-                                        <p className="text-muted fs-12">هنوز کسی را دعوت نکرده‌اید.</p>
+                                        <p className="text-muted fs-14">هنوز کسی را دعوت نکرده‌اید.</p>
                                    ) : (
                                         invitations.map((inv) => (
                                              <div key={inv.id} className="inv-avatar-item">
@@ -114,9 +113,12 @@ export default function InvitationsScreen() {
                               <span className="inv-code-label">کد معرف:</span>
                               <div className="inv-code-value" onClick={handleCopyCode}>
                                    <span style={{ direction: "ltr" }}>{referralCode}</span>
-                                   <MyImage src={ICONS.copy} className="w__20" />
+                                   <MyImage src={ICONS.copy} width={22} />
                               </div>
                          </div>
+
+                         <br />
+                         <br />
 
 
 

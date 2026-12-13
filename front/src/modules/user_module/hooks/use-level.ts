@@ -46,15 +46,31 @@ export const useLevel = () => {
 
   const profile = useMemo<LevelProfileView | null>(() => {
     if (!user?.level) return null;
-    const isOstadkar = user.level.current_level === "ostadkar";
+    
+    const isOstadkar = user.nature == "executive" ? user.level.current_level === "ostadkar" : false;
+    const isAminTojar = user.nature == "seller" ? user.level.current_level === "amin_tojar" : false;
+     
     return {
       user_name: user.short_name || user.name || "کاربر",
       avatar: user.avatar,
       levelInfo: user.level,
-      activePerks: isOstadkar ? OSTADKAR_ACTIVE_PERKS : KARDAN_ACTIVE_PERKS,
-      lockedPerks: isOstadkar ? [] : KARDAN_LOCKED_PERKS,
+      activePerks: (isOstadkar || isAminTojar) ? OSTADKAR_ACTIVE_PERKS : KARDAN_ACTIVE_PERKS,
+      lockedPerks: (isOstadkar || isAminTojar) ? [] : KARDAN_LOCKED_PERKS,
     };
   }, [user]);
 
-  return { profile, loading };
+  // ✅ استخراج اطلاعات سطح برای استفاده در سایر کامپوننت‌ها
+  const isOstadkar = user?.nature == "executive" ? user?.level?.current_level === "ostadkar" : false;
+  const isAminTojar = user?.nature == "seller" ? user?.level?.current_level === "amin_tojar" : false;
+  const levelName = user?.nature == "executive" ? "استاد کار" : "امین تجار";
+  const nature = user?.nature; // 👈 این خط اضافه شد
+
+  return { 
+     profile, 
+     loading,
+     isOstadkar,
+     isAminTojar,
+     levelName,
+     nature
+  };
 };

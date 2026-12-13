@@ -5,11 +5,9 @@ import { useLevel } from "../hooks/use-level";
 import "../../../shared/styles/level.css";
 import MyImage from "../../../shared/components/image-show";
 import { ICONS } from "../../../shared/constants/icons";
-import { usePageContentClass } from "../../../shared/hooks/use-page-content-class";
 
 export default function LevelProfileScreen() {
-     usePageContentClass("review-active-wrapper");
-     const { profile, loading } = useLevel();
+     const { profile, loading, isOstadkar, isAminTojar, levelName, nature } = useLevel();
 
      if (loading) {
           return (
@@ -30,7 +28,6 @@ export default function LevelProfileScreen() {
      }
 
      const { levelInfo } = profile;
-     const isOstadkar = levelInfo.current_level === "ostadkar";
 
      return (
           <>
@@ -39,22 +36,30 @@ export default function LevelProfileScreen() {
                <div className="level-body">
                     <div className="level-header">
                          <div className="lh-avatar">
-                              {isOstadkar
-                                   ? <MyImage src={ICONS.ostadkar_2} className="w-100" />
-                                   : <MyImage src={ICONS.ostadkar_1} className="w-100" />}
+                              {nature == "executive" ?
+                                   <>
+                                        {isOstadkar
+                                             ? <MyImage src={ICONS.ostadkar_2} className="w-100" />
+                                             : <MyImage src={ICONS.ostadkar_1} className="w-100" />}
+                                   </> : <>
+                                        {isAminTojar
+                                             ? <MyImage src={ICONS.bazargan_2} className="w-100" />
+                                             : <MyImage src={ICONS.bazargan_1} className="w-100" />}
+                                   </>
+                              }
                          </div>
                          <div className="lh-info">
                               <span className="lh-name">سطح شما: {levelInfo.current_level_display}</span>
 
                               <div className="lh-progress-track">
                                    <div className="lh-progress-fill" style={{ width: `${levelInfo.progress_percentage}%` }} />
-                                   {isOstadkar && <MyImage src={ICONS.star_2} className="lh-progress-img" width={27} />}
+                                   {(isOstadkar || isAminTojar) && <MyImage src={ICONS.star_2} className="lh-progress-img" width={27} />}
                               </div>
 
                               <span className="lh-next-level">
-                                   {isOstadkar
+                                   {(isOstadkar || isAminTojar)
                                         ? "شما جزو ۱۰٪ برتر باشگاه هستید"
-                                        : `${levelInfo.points_needed_for_next.toLocaleString("fa-IR")} امتیاز تا سطح استادکار`}
+                                        : `${levelInfo.points_needed_for_next.toLocaleString("fa-IR")} امتیاز تا سطح ${levelName}`}
                               </span>
                          </div>
                     </div>

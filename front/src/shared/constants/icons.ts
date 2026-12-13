@@ -69,6 +69,8 @@ export const ICONS = {
   note_favorite: "/assets/icons/note-favorite.png",
   notification: "/assets/icons/notification.png",
   pending: "/assets/icons/pending.png",
+  bazargan_1: "/assets/icons/bazargan-1.png",
+  bazargan_2: "/assets/icons/bazargan-2.png",
   ostadkar_1: "/assets/icons/ostadkar-1.png",
   ostadkar_2: "/assets/icons/ostadkar-2.png",
   percentage_square: "/assets/icons/percentage-square.png",

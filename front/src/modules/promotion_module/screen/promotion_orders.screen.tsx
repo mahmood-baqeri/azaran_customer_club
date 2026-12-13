@@ -34,7 +34,7 @@ export default function PromotionOrdersScreen() {
 
      return (
           <>
-               <Header title="سفارش‌های اقلام تبلیغاتی" showBack showLogo={false} />
+               <Header title="سفارش‌های اقلام تبلیغاتی" showBack showLogo={false} btnBg="lightBlue" />
 
                <div className="p-4">
                     {orders.length === 0 ? (

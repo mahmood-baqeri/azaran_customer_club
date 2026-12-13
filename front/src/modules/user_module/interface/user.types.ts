@@ -2,7 +2,7 @@
 
 export type UserNatureTypes = "user" | "seller" | "executive" | "manager";
 
-export type LevelName = "kardan" | "ostadkar";
+export type LevelName = "kardan" | "ostadkar" | "bazargoon" | "amin_tojar";
 
 
 export interface UserInviter {

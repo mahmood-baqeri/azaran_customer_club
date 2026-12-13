@@ -1,10 +1,9 @@
 # Path: applications/visit/clean_data.py
 
-# applications/visit/clean_data.py
-
 import re
 
 from django.utils import timezone
+from django.utils.timezone import make_aware, is_naive
 
 from applications.core.forms import coerce_datetime
 from applications.user.models import User
@@ -29,8 +28,13 @@ def visit__clean__data(post, current_visit=None):
         date = coerce_datetime(raw_date)
         if date is None:
             errors.append("تاریخ بازدید نامعتبر است")
-        elif current_visit is None and date < timezone.now():
-            errors.append("تاریخ بازدید نمی‌تواند در گذشته باشد")
+        else:
+            # 👇 اگر تاریخ Naive بود، آن را Aware می‌کنیم
+            if is_naive(date):
+                date = make_aware(date)
+                
+            if current_visit is None and date < timezone.now():
+                errors.append("تاریخ بازدید نمی‌تواند در گذشته باشد")
 
     # ─── ظرفیت (اختیاری) ──────────────────────────────
     capacity = None

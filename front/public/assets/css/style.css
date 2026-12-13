@@ -46,7 +46,7 @@ html {
   overflow-x: hidden;
   scrollbar-width: thin;
   padding-right: 0 !important;
-  background: #fff;
+  background: #f4f3f8;
 }
 
 button,
@@ -132,7 +132,7 @@ img {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  height: calc(100vh - 80px);
+  height: calc(100vh - 100px);
 }
 
 input:required,
@@ -675,7 +675,8 @@ fieldset:disabled {
 
 .body-section {
   padding: 15px;
-  overflow-x: scroll;
+  overflow-x: hidden;
+  overflow-y: scroll;
   height: 95%;
   background-color: var(--color-1);
 }

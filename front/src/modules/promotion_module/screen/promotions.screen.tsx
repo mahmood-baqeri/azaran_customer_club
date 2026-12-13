@@ -69,9 +69,9 @@ export default function PromotionsScreen() {
           <>
                <Header title="اقلام تبلیغاتی" showBack showLogo={false} />
 
-               <div className="" style={{ paddingLeft: 15, paddingRight: 15, paddingTop: 5, paddingBottom: 100 }}>
+               <div className="body-section pt-1">
                     {/* ✅ متن داینامیک: اگر انتخاب کرده بود، اسم پک را می‌نویسد */}
-                    <p className="mb-2 fs-12">
+                    <p className="mb-2 fs-16">
                          {selectedPromo
                               ? <> <span className="text-primary fw-600"> "{selectedPromo.title}" </span> را انتخاب نموده اید </>
                               : "پک تبلیغاتی مورد نظر خود را انتخاب کنید"}

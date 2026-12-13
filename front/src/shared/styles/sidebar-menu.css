@@ -245,7 +245,7 @@
           right: var(--sidebar-right, 15px);
           bottom: auto;
           width: 310px;
-          height: auto;
+          height: 63vh;
           max-height: calc(100dvh - var(--sidebar-top, 58px) - 16px);
           box-shadow: 0 18px 48px rgba(20, 48, 107, 0.22), 0 3px 10px rgba(20, 48, 107, 0.10);
           opacity: 0;

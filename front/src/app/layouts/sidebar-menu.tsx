@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 // src/app/layouts/sidebar-menu.tsx
 
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
@@ -5,7 +6,7 @@ import "../../shared/styles/sidebar-menu.css";
 import MyImage from "../../shared/components/image-show";
 import ImageCropModal from "../../shared/components/image-crop-modal";
 import { useAvatarUpload } from "../../modules/user_module/hooks/use-avatar-upload";
-import { DOMAIN } from "../../shared/constants/env";
+// import { DOMAIN } from "../../shared/constants/env";
 import { useUser } from "../../modules/user_module/hooks/use-user";
 import { userRepository } from "../../modules/user_module/repository/user.repository";
 import { NOTIFICATIONS_ROUTES } from "../../modules/notifications_module/routes";
@@ -13,6 +14,7 @@ import { ICONS } from "../../shared/constants/icons";
 import { USER_ROUTES } from "../../modules/user_module/routes";
 import { Link } from "react-router-dom";
 import { SCORE_ROUTES } from "../../modules/score_module/routes";
+import { useLevel } from "../../modules/user_module/hooks/use-level";
 
 interface SidebarMenuProps {
      anchorRef: RefObject<HTMLButtonElement | null>;
@@ -20,7 +22,6 @@ interface SidebarMenuProps {
      onClose: () => void;
      displayName: string;
      displayScore: string | number;
-     displayAvatar?: string;
      onLogout: () => void;
 }
 
@@ -30,12 +31,12 @@ export default function SidebarMenu({
      onClose,
      displayName,
      displayScore,
-     displayAvatar,
      onLogout,
 }: SidebarMenuProps) {
      const { user, setUser } = useUser();
      const sidebarRef = useRef<HTMLElement>(null);
      const fetchedRef = useRef<string | null>(null);
+     const { isOstadkar, isAminTojar, nature } = useLevel();
 
      // ✅ لود اطلاعات کامل کاربر (profile, job_certificates, ...)
      useEffect(() => {
@@ -86,13 +87,13 @@ export default function SidebarMenu({
      } = useAvatarUpload();
 
      // ✅ آواتار: اگر نسبی بود، DOMAIN اضافه شود
-     const rawAvatar = displayAvatar;
-     const finalAvatar: string | undefined =
-          typeof rawAvatar === "string" && rawAvatar.length > 0
-               ? rawAvatar.startsWith("http") || rawAvatar.startsWith("blob:")
-                    ? rawAvatar
-                    : `${DOMAIN}${rawAvatar}`
-               : undefined;
+     // const rawAvatar = displayAvatar;
+     // const finalAvatar: string | undefined =
+     //      typeof rawAvatar === "string" && rawAvatar.length > 0
+     //           ? rawAvatar.startsWith("http") || rawAvatar.startsWith("blob:")
+     //                ? rawAvatar
+     //                : `${DOMAIN}${rawAvatar}`
+     //           : undefined;
 
      // قفل اسکرول بدنه
      useEffect(() => {
@@ -153,13 +154,19 @@ export default function SidebarMenu({
                >
                     <div className="sidebar-head">
                          <div className="sidebar-avatar-wrap">
-                              <MyImage
-                                   src={finalAvatar}
-                                   className="rounded-100 user-avatar"
-                                   def="/assets/avatar.png"
-                                   alt="avatar"
-                              />
-                              <button
+                              {nature == "executive" ?
+                                   <>
+                                        {isOstadkar
+                                             ? <MyImage src={ICONS.ostadkar_2} className="rounded-100 user-avatar" def="/assets/avatar.png" />
+                                             : <MyImage src={ICONS.ostadkar_1} className="rounded-100 user-avatar" def="/assets/avatar.png" />}
+                                   </> : <>
+                                        {isAminTojar
+                                             ? <MyImage src={ICONS.bazargan_2} className="rounded-100 user-avatar" def="/assets/avatar.png" />
+                                             : <MyImage src={ICONS.bazargan_1} className="rounded-100 user-avatar" def="/assets/avatar.png" />}
+                                   </>
+                              }
+                              {/*   <MyImage  src={finalAvatar} className="rounded-100 user-avatar" alt="avatar" /> */}
+                              {/* <button
                                    type="button"
                                    className="avatar-edit-btn"
                                    onClick={pickFile}
@@ -174,7 +181,7 @@ export default function SidebarMenu({
                                    accept="image/*"
                                    hidden
                                    onChange={handleFileChange}
-                              />
+                              /> */}
                          </div>
                          <p className="fs-12">افزودن عکس پروفایل</p>
 

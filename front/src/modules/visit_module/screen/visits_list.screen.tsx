@@ -14,9 +14,9 @@ export default function VisitsListScreen() {
 
      return (
           <>
-               <Header title="درخواست‌های بازدید" showBack showLogo={false} />
+               <Header title="درخواست‌های بازدید" showBack showLogo={false} btnBg="lightBlue" />
 
-               <div className="visit-body" style={{ paddingBottom: 40 }}>
+               <div className="body-section">
                     {loading && <p className="text-center mt-4">در حال بارگذاری...</p>}
 
                     {!loading && visits.length === 0 && (

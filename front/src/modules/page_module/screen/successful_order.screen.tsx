@@ -54,7 +54,7 @@ export default function SuccessfulOrderScreen({ type = "gift" }: Props) {
 
      return (
           <>
-               <Header showBack showLogo={false} />
+               <Header showBack showLogo={false} btnBg="lightBlue" />
 
                <div className="success-screen-body p-4">
                     {/* --- بخش آیکون و تیتر (مشترک) --- */}

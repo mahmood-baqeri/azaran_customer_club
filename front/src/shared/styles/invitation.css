@@ -196,7 +196,7 @@
    متن راهنما و کد معرف
    ========================================================= */
 .inv-hint {
-     font-size: 11px;
+     font-size: 14px;
      color: #6b7794;
      line-height: 1.8;
      text-align: right;
@@ -216,8 +216,8 @@
 }
 
 .inv-code-label {
-     font-size: 13px;
-     font-weight: 700;
+     font-size: 16px;
+     font-weight: 600;
      color: var(--primary-color);
 }
 

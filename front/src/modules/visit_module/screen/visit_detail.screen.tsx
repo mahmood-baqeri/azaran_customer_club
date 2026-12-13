@@ -61,37 +61,39 @@ export default function VisitDetailScreen() {
 
      return (
           <>
-               <Header title="جزئیات درخواست بازدید" showBack showLogo={false} />
+               <Header title="جزئیات درخواست بازدید" showBack showLogo={false} btnBg="lightBlue" />
 
-               <div className="display-grid">
-                    <div>
-                         <div className="visit-summary-card mb-4">
-                              <VisitCard visit={visit} />
+               <div className="body-section">
+                    <div className="display-grid">
+                         <div>
+                              <div className="visit-summary-card mb-4">
+                                   <VisitCard visit={visit} />
+                              </div>
+
+                              {/* ۳. نمایش مشخصات همراه (در صورت وجود) */}
+                              {visit.have_companion && visit.companion && (
+                                   <div className="visit-companion-form mt-1 box___main">
+                                        <h4 className="vcf-title">مشخصات همراه</h4>
+                                        <div className="vsc-row" style={{ marginBottom: 8 }}>
+                                             <span>نام و نام خانوادگی:</span>
+                                             <strong>{visit.companion.name} {visit.companion.family}</strong>
+                                        </div>
+                                        <div className="vsc-row">
+                                             <span>شماره موبایل:</span>
+                                             <strong style={{ direction: "ltr" }}>{visit.companion.mobile}</strong>
+                                        </div>
+                                   </div>
+                              )}
+
+                              <VisitTimeline visit={visit} />
                          </div>
 
-                         {/* ۳. نمایش مشخصات همراه (در صورت وجود) */}
-                         {visit.have_companion && visit.companion && (
-                              <div className="visit-companion-form mt-1 box___main">
-                                   <h4 className="vcf-title">مشخصات همراه</h4>
-                                   <div className="vsc-row" style={{ marginBottom: 8 }}>
-                                        <span>نام و نام خانوادگی:</span>
-                                        <strong>{visit.companion.name} {visit.companion.family}</strong>
-                                   </div>
-                                   <div className="vsc-row">
-                                        <span>شماره موبایل:</span>
-                                        <strong style={{ direction: "ltr" }}>{visit.companion.mobile}</strong>
-                                   </div>
-                              </div>
-                         )}
 
-                         <VisitTimeline visit={visit} />
-                    </div>
-
-
-                    {/* ۵. دکمه‌های عملیات */}
-                    <div style={{ marginTop: 24 }}>
-                         {visit.status === "rejected" && <a href={VISIT_ROUTES.create} className="btn___main">درخواست برای دوشنبه‌ی دیگر</a>}
-                         {visit.status === "pending" && <button className="btn w-100 h__40 btn___danger" onClick={() => setIsCancelModalOpen(true)} disabled={isDeleting}>لغو درخواست</button>}
+                         {/* ۵. دکمه‌های عملیات */}
+                         <div style={{ marginTop: 24 }}>
+                              {visit.status === "rejected" && <a href={VISIT_ROUTES.create} className="btn___main">درخواست برای دوشنبه‌ی دیگر</a>}
+                              {visit.status === "pending" && <button className="btn w-100 h__40 btn___danger" onClick={() => setIsCancelModalOpen(true)} disabled={isDeleting}>لغو درخواست</button>}
+                         </div>
                     </div>
                </div>
 

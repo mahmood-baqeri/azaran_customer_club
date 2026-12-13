@@ -89,13 +89,13 @@ export default function VisitTimeline({ visit }: { visit: RequestVisit }) {
                {/* === پیام پایین صفحه === */}
                <div className={`vt-bottom-message status ${visit.status}`}>
                     {isApproved && (
-                         <span>بازدید تایید شد <br /> <span className="fs-11 fw-400 text-dark opacity-75">زمان حضور و آدرس دقیق برای شما پیامک خواهد شد</span></span>
+                         <span>بازدید تایید شد <br /> <span className="fs-14 fw-400 text-dark opacity-75">زمان حضور و آدرس دقیق برای شما پیامک خواهد شد</span></span>
                     )}
                     {isRejected && (
-                         <span>درخواست تایید نشد <br /> <span className="fs-11 fw-400 text-dark opacity-75">{visit.rejection_reason || "متأسفانه امکان تایید این درخواست وجود ندارد."}</span></span>
+                         <span>درخواست تایید نشد <br /> <span className="fs-14 fw-400 text-dark opacity-75">{visit.rejection_reason || "متأسفانه امکان تایید این درخواست وجود ندارد."}</span></span>
                     )}
                     {isPending && (
-                         <span className="fs-11">درخواست در حال بررسی است. نتیجه همین جا نشان داده می‌شود. (زمان و نحوه اطلاع رسانی را اینجا می‌نویسیم)</span>
+                         <span className="fs-14 fw-400">درخواست در حال بررسی است. نتیجه همین جا نشان داده می‌شود. (زمان و نحوه اطلاع رسانی را اینجا می‌نویسیم)</span>
                     )}
                </div>
 
