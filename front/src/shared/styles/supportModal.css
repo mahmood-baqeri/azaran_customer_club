@@ -14,7 +14,7 @@
 }
 
 .support-modal-subtitle {
-     font-size: 12px;
+     font-size: 14px;
      color: #718096;
      margin: 0;
 }
@@ -66,8 +66,8 @@
 
 /* استایل برای تصاویر داخل آیکون‌ها */
 .support-icon-img {
-     width: 20px;
-     height: 20px;
+     width: 25px;
+     height: 25px;
      object-fit: contain;
 }
 
@@ -78,7 +78,7 @@
 }
 
 .support-action-title {
-     font-size: 13px;
+     font-size: 14px;
      font-weight: 700;
      color: #1a365d;
      margin-bottom: 4px;
@@ -113,3 +113,8 @@
 .support-cancel-btn:hover {
      background-color: #b0bec5;
 }
+
+/* ################################################# */
+/* ################################################# */
+/* ################################################# */
+@media (min-width:768px) {}

@@ -22,7 +22,7 @@ export default function ScoreHistoryScreen() {
           <>
                <Header title="سوابق امتیازات" showBack showLogo={false} />
 
-               <div className="body-section pt-2 pb-0">
+               <div className="body-section pt-2 pb-0 h__calc_150">
 
                     <div className="score-balance-card">
                          <span className="sbc-label">موجودی من:</span>

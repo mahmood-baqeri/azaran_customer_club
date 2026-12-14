@@ -43,6 +43,7 @@ export default function FactorsListScreen() {
                     title="فاکتورهای من"
                     showBack
                     showLogo={false}
+                    btnBg="lightBlue"
                     action={
                          <a href={FACTOR_ROUTES.create} className="header-action-btn">
                               <span className="color-primary fw-400 me-1">ثبت فاکتور</span>

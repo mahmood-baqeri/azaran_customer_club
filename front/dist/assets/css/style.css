@@ -46,6 +46,7 @@ html {
   overflow-x: hidden;
   scrollbar-width: thin;
   padding-right: 0 !important;
+  background: #f4f3f8;
   background: #fff;
 }
 
@@ -132,8 +133,108 @@ img {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  height: calc(100vh - 100px);
+}
+
+.page-content-wrapper {
+  height: 100vh;
+  /* یا 100% اگر والد آن ارتفاع دارد */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  /* جلوگیری از اسکرول کل صفحه */
+  position: relative;
+  padding: 0;
+}
+
+.body-section {
+  padding: 15px;
+  overflow-x: hidden;
+  overflow-y: scroll;
+  height: 95%;
+  background-color: var(--color-1);
+}
+
+.h__calc_40 {
+  height: calc(100vh - 40px);
+}
+
+.h__calc_50 {
+  height: calc(100vh - 50px);
+}
+
+.h__calc_60 {
+  height: calc(100vh - 60px);
+}
+
+.h__calc_70 {
+  height: calc(100vh - 70px);
+}
+
+.h__calc_75 {
+  height: calc(100vh - 75px);
+}
+
+.h__calc_80 {
   height: calc(100vh - 80px);
 }
+
+.h__calc_85 {
+  height: calc(100vh - 85px);
+}
+
+.h__calc_90 {
+  height: calc(100vh - 90px);
+}
+
+.h__calc_95 {
+  height: calc(100vh - 95px);
+}
+
+.h__calc_100 {
+  height: calc(100vh - 100px)
+}
+
+.h__calc_105 {
+  height: calc(100vh - 105px)
+}
+
+.h__calc_110 {
+  height: calc(100vh - 110px)
+}
+
+.h__calc_115 {
+  height: calc(100vh - 115px)
+}
+
+.h__calc_120 {
+  height: calc(100vh - 120px)
+}
+
+.h__calc_125 {
+  height: calc(100vh - 125px)
+}
+
+.h__calc_130 {
+  height: calc(100vh - 130px)
+}
+
+.h__calc_135 {
+  height: calc(100vh - 135px)
+}
+
+.h__calc_140 {
+  height: calc(100vh - 140px)
+}
+
+.h__calc_145 {
+  height: calc(100vh - 145px)
+}
+
+.h__calc_150 {
+  height: calc(100vh - 150px)
+}
+
 
 input:required,
 textarea:required {
@@ -659,24 +760,6 @@ fieldset:disabled {
     transform: translateY(1.25rem);
     opacity: 0;
   }
-}
-
-
-.page-content-wrapper {
-  height: 100vh;
-  /* یا 100% اگر والد آن ارتفاع دارد */
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  /* جلوگیری از اسکرول کل صفحه */
-  position: relative;
-  padding: 0;
-}
-
-.body-section {
-  padding: 15px;
-  overflow-x: scroll;
-  height: 95%;
 }
 
 .page-nav {
@@ -1517,6 +1600,7 @@ input[type="radio"] {
   height: 400px !important;
 }
 
+
 .mr-auto {
   margin-right: auto !important;
 }
@@ -1983,6 +2067,41 @@ p.verifyText {
   }
 }
 
+.eggy>div svg:last-of-type {
+  position: relative;
+  left: -15px;
+}
+
+.short_text {
+  white-space: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.max_100 {
+  max-width: 100px;
+}
+
+.max_120 {
+  max-width: 120px;
+}
+
+.max_140 {
+  max-width: 140px;
+}
+
+.max_150 {
+  max-width: 150px;
+}
+
+.max_165 {
+  max-width: 165px;
+}
+
+.max_185 {
+  max-width: 185px;
+}
+
 /* ################################################# */
 /* ################################################# */
 /* ################################################# */
@@ -2019,40 +2138,19 @@ p.verifyText {
   .offcanvas.showing {
     opacity: 1;
   }
-}
 
 
-.eggy>div svg:last-of-type {
-  position: relative;
-  left: -15px;
-}
+  .page-content-wrapper {
+    height: auto;
+    overflow: unset;
+    position: relative;
+    padding: 0;
+  }
 
-.short_text {
-  white-space: inherit;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.max_100 {
-  max-width: 100px;
-}
-
-.max_120 {
-  max-width: 120px;
-}
-
-.max_140 {
-  max-width: 140px;
-}
-
-.max_150 {
-  max-width: 150px;
-}
-
-.max_165 {
-  max-width: 165px;
-}
-
-.max_185 {
-  max-width: 185px;
+  .body-section {
+    padding: 15px 0;
+    overflow-x: unset;
+    overflow-y: unset;
+    height: auto;
+  }
 }

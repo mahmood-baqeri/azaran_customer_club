@@ -32,7 +32,7 @@ export default function SupportModal({ isOpen, onClose }: Props) {
                                    </div>
                                    <div className="support-action-texts">
                                         <span className="support-action-title">تماس با پشتیبانی</span>
-                                        <span className="support-action-subtitle fs-11 fw-400">صحبت مستقیم با کارشناس باشگاه</span>
+                                        <span className="support-action-subtitle fs-13 fw-400">صحبت مستقیم با کارشناس باشگاه</span>
                                    </div>
                               </div>
                               <FaChevronLeft className="support-action-chevron" size={14} />
@@ -46,7 +46,7 @@ export default function SupportModal({ isOpen, onClose }: Props) {
                                    </div>
                                    <div className="support-action-texts">
                                         <span className="support-action-title">پیام به پشتیبانی</span>
-                                        <span className="support-action-subtitle fs-11 fw-400">سؤال، انتقاد یا پیشنهاد بنویسید و پاسخ بگیرید</span>
+                                        <span className="support-action-subtitle fs-13 fw-400">سؤال، انتقاد یا پیشنهاد بنویسید و پاسخ بگیرید</span>
                                    </div>
                               </div>
                               <FaChevronLeft className="support-action-chevron" size={14} />

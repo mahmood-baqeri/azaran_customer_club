@@ -3,8 +3,10 @@
      .header-area .header-inner.container,
      .page-content-wrapper.container {
           max-width: min(94vw, 1120px);
+          /* padding: 0; */
      }
 
+     /*
      .page-content-wrapper.container:not(.review-active-wrapper) {
           padding-inline: 24px;
           padding-bottom: 24px;
@@ -25,12 +27,7 @@
      .page-content-wrapper :is(.gifts-grid, .gallery-grid, .promotion-grid, .learn-grid) {
           grid-template-columns: repeat(3, minmax(0, 1fr));
           gap: 18px;
-     }
-
-     .page-content-wrapper :is(.proj-body, .proj-sticky-bottom) {
-          max-width: 760px;
-          margin-inline: auto;
-     }
+     } */
 }
 
 @media (min-width: 1100px) {

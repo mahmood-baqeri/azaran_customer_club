@@ -10,7 +10,7 @@ import { FAQ_ROUTES } from "../../faq_module/routes";
 import { PROJECT_ROUTES } from "../../project_module/routes";
 import { FACTOR_ROUTES } from "../../factor_module/routes";
 import SupportModal from "../components/SupportModal";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { GALLERY_ROUTES } from "../../gallery_module/routes";
 import { REVIEW_ROUTES } from "../../review_module/routes";
 import { Link, useNavigate } from "react-router-dom";
@@ -18,8 +18,16 @@ import { LEARN_ROUTES } from "../../learn_module/routes";
 import { INVITATION_ROUTES } from "../../invitation_module/routes";
 import { useUser } from "../../user_module/hooks/use-user";
 import { SCORE_ROUTES } from "../../score_module/routes";
+import { useLayout } from "../../../app/contexts/layout-context";
 
 export default function HomeScreen() {
+     const { setBodyClassName } = useLayout();
+
+     useEffect(() => {
+          setBodyClassName("bg-4"); // کلاس دلخواه فقط برای صفحه اول
+          return () => setBodyClassName("");   // پاک کردن موقع خروج
+     }, [setBodyClassName]);
+
      return (
           <>
                <Header menuHi="big" menuBg="white" />

@@ -290,11 +290,11 @@ export const JobCertificatesForm = ({ user, onUserUpdate }: { user: UserMe, onUs
 
                          <div className="d-flex align-items-center gap-2">
                               {isLocked ? (
-                                   <span className="badge rounded-5 bg-success-2 bg-opacity-10 text-dark px-3 py-2 fs-14">تایید شده</span>
+                                   <span className="badge rounded-5 bg-9 bg-opacity-10 text-dark px-3 py-2 fs-14">تایید شده</span>
                               ) : (
                                    <button
                                         type="button"
-                                        className="btn btn-sm btn-outline-danger rounded-5 pt-1 fs-13"
+                                        className="btn btn-sm bg-8 rounded-5 pt-1 fs-13"
                                         onClick={() => handleDelete(type)}
                                    >
                                         حذف

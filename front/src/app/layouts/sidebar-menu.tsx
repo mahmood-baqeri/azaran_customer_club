@@ -77,11 +77,11 @@ export default function SidebarMenu({
      }, [anchorRef, isOpen]);
 
      const {
-          fileInputRef,
+          // fileInputRef,
           cropImage,
-          uploading,
-          pickFile,
-          handleFileChange,
+          // uploading,
+          // pickFile,
+          // handleFileChange,
           cancelCrop,
           confirmCrop,
      } = useAvatarUpload();

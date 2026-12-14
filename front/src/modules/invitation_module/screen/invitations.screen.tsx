@@ -117,10 +117,6 @@ export default function InvitationsScreen() {
                               </div>
                          </div>
 
-                         <br />
-                         <br />
-
-
 
                          {/* ✅ دکمه ارسال پیامک */}
                          <button className="auth-btn mt-5" onClick={handleSendSms}>

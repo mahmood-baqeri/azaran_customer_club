@@ -121,7 +121,7 @@ export default function ReviewScreen() {
                <Header showBack showLogo={false} menuBg="transparent" />
 
 
-               <MyImage src={ICONS.satisfaction_header} className="w-100" />
+               <MyImage src={ICONS.satisfaction_header} className="w-100 review-banner" />
 
 
                <div className="review-body">

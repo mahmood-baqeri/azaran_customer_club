@@ -34,16 +34,25 @@ export default function CreateTicketScreen() {
     if (!selected) return;
 
     const MAX_SIZE = 5 * 1024 * 1024; // 5MB
-    const ALLOWED = ["image/jpeg", "image/png", "image/jpg", "application/pdf"];
+    const ALLOWED = ["image/*", "application/pdf"];
+
+    const isAllowed = (type: string) =>
+      ALLOWED.some((allowed) =>
+        allowed.endsWith("/*")
+          ? type.startsWith(allowed.slice(0, -1)) // "image/*" → "image/"
+          : type === allowed
+      );
 
     if (selected.size > MAX_SIZE) {
       MyNotification("خطا", "حجم فایل نباید بیشتر از ۵ مگابایت باشد.", "error");
       return;
     }
-    if (!ALLOWED.includes(selected.type)) {
+
+    if (!isAllowed(selected.type)) {
       MyNotification("خطا", "فقط تصویر یا PDF مجاز است.", "error");
       return;
     }
+
     setFile(selected);
   };
 
@@ -84,9 +93,9 @@ export default function CreateTicketScreen() {
 
   return (
     <>
-      <Header title="پشتیبانی" showBack showLogo={false} />
+      <Header title="پشتیبانی" showBack showLogo={false} btnBg="lightBlue" />
 
-      <div className="display-grid">
+      <div className="display-grid body-section h__calc_140 pt-1">
 
         <div className="support-body">
           <h2 className="support-title">چگونه می‌توانیم به شما کمک کنیم؟</h2>
@@ -107,7 +116,7 @@ export default function CreateTicketScreen() {
             ))}
           </div>
 
-          <h3 className="support-section-title mt-5">لطفا موضوع را شرح دهید</h3>
+          <h3 className="support-section-title mt-4">لطفا موضوع را شرح دهید</h3>
 
           <Textarea
             value={text}
