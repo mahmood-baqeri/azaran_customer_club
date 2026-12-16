@@ -52,7 +52,7 @@ def user_serialize(user, include_full_information=False):
     # ------- داده‌های پایه (همیشه) -------
     base_data = {
         "uuid": str(user.uuid),
-        "name": user.full_name,
+        "name": user.first_name + " " + user.last_name if user.first_name else user.mobile,
         "firstname": user.first_name,
         "lastname": user.last_name,
         "short_name": user.short_name,

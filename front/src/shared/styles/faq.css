@@ -482,6 +482,6 @@
 /* ################################################# */
 @media (min-width:768px) {
      .faq-fake-input {
-          max-width: 80%;
+          max-width: 800px;
      }
 }
