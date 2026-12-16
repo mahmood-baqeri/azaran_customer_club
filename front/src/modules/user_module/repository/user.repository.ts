@@ -21,6 +21,10 @@ export const userRepository = {
     return res.data;
   },
 
+  async setRole(nature: NonNullable<UpdateProfileInput["nature"]>): Promise<UserMe> {
+    return (await userApi.setRole(nature)).data;
+  },
+
   async uploadAvatar(file: File): Promise<UserMe> {
     const res = await userApi.uploadAvatar(file);
     return res.data;

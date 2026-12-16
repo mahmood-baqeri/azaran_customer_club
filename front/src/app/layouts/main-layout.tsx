@@ -1,4 +1,5 @@
 // front/src/app/layouts/main-layout.tsx
+import RoleProfileModal from "../../modules/user_module/components/RoleProfileModal";
 import { Outlet } from "react-router-dom";
 import { useEffect } from "react";
 import "../../shared/styles/desktop-layout.css";
@@ -19,6 +20,7 @@ function LayoutContent() {
      return (
           <div className="page-content-wrapper container" dir="rtl" lang="fa">
                <Outlet />
+               <RoleProfileModal />
           </div>
      );
 }

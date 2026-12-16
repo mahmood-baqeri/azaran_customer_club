@@ -217,6 +217,20 @@ async def profile(current_user: User = Depends(get_current_user)):
     return success_response("اطلاعات کاربر", await database_sync_to_async(user_serialize)(current_user))
 
 
+@router.post("/profile/role/")
+async def set_profile_role(form: dict = Depends(DependencyDataRequest), user: User = Depends(get_current_user)):
+    nature = form.get("nature")
+    if nature not in ("seller", "executive"):
+        return error_response("نقش کاربری نامعتبر است", status_code=400)
+
+    updated = await User.objects.filter(pk=user.pk, nature="user").aupdate(nature=nature)
+    if not updated and not await User.objects.filter(pk=user.pk, nature=nature).aexists():
+        return error_response("نقش کاربری قبلاً تعیین شده است", status_code=409)
+
+    user.nature = nature
+    return success_response("نقش کاربری ثبت شد", await database_sync_to_async(user_serialize)(user))
+
+
 @router.post("/profile/update/")
 async def profileUpdate(form: dict = Depends(DependencyDataRequest), user: User = Depends(get_current_user)):
     firstname = form.get("firstname")
@@ -233,6 +247,11 @@ async def profileUpdate(form: dict = Depends(DependencyDataRequest), user: User 
     city_id = form.get("city_id")
     nature = form.get("nature")
     referral_code = form.get("referral_code")
+
+    if nature is not None and nature not in ("seller", "executive"):
+        return error_response("نقش کاربری نامعتبر است", status_code=400)
+    if nature and user.nature == "manager":
+        return error_response("تغییر نقش این حساب مجاز نیست", status_code=403)
 
     # ------- فیلدهای اجباری -------
     if not firstname:

@@ -13,6 +13,7 @@ import { useEffect } from "react";
 
 export default function InvitationsScreen() {
 
+
      const { setBodyClassName } = useLayout();
 
      useEffect(() => {
@@ -22,6 +23,7 @@ export default function InvitationsScreen() {
 
 
      const { user } = useUser();
+
      const { invitations, loading } = useInvitations();
 
      // محاسبه تعداد دعوت‌شدگان و سکه‌های گرفته شده
@@ -40,9 +42,23 @@ export default function InvitationsScreen() {
           MyNotification("", "کد معرف کپی شد", "success");
      };
 
-     const inviteMessage = user?.referral_code
-          ? `سلام! به باشگاه مشتریان آذران دعوتت می‌کنم. موقع ثبت‌نام کد معرف ${user.referral_code} را وارد کن.\n${window.location.origin}`
-          : "";
+     if (!user) return;
+     const username =
+          [user?.firstname, user?.lastname].filter(Boolean).join(" ") ||
+          user?.mobile ||
+          "";
+     const sms = `همکار گرامی\n
+          ${username} شما را به عضویت در باشگاه مشتریان آذر دعوت کرده است.\n
+          با ثبت‌نام از طریق کد معرف زیر، ۲۰ امتیاز خوش‌آمدگویی دریافت کنید و از هدایا و مزایای اختصاصی باشگاه بهره‌مند شوید.
+          \n
+          کد معرف: ${user.referral_code}
+          \n
+          لینک عضویت:
+          \n
+          ${window.location.origin}
+          `;
+
+     const inviteMessage = user?.referral_code ? sms : "";
      const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent)
           || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
      const smsLink = `sms:${isIOS ? "&" : "?"}body=${encodeURIComponent(inviteMessage)}`;
@@ -138,7 +154,7 @@ export default function InvitationsScreen() {
                                         void navigator.clipboard?.writeText(inviteMessage).catch(() => undefined);
                                    }}
                               >
-                                   باز کردن پیامک
+                                   ارسال پیامک دعوت
                               </a>
                          )}
 

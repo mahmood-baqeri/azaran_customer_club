@@ -44,6 +44,9 @@ export const userApi = {
   updateProfile: (input: UpdateProfileInput): Promise<ProfileResponse> =>
     apiPOST(`${BASE_URL}user/profile/update/`, input, true),
 
+  setRole: (nature: NonNullable<UpdateProfileInput["nature"]>): Promise<ProfileResponse> =>
+    apiPOST(`${BASE_URL}user/profile/role/`, { nature }, true),
+
   uploadAvatar: (file: File): Promise<ProfileResponse> => {
     const fd = new FormData();
     fd.append("avatar", file);
