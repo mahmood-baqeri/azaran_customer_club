@@ -5,9 +5,19 @@ import { useLevel } from "../hooks/use-level";
 import "../../../shared/styles/level.css";
 import MyImage from "../../../shared/components/image-show";
 import { ICONS } from "../../../shared/constants/icons";
+import { useEffect } from "react";
+import { useLayout } from "../../../app/contexts/layout-context";
 
 export default function LevelProfileScreen() {
      const { profile, loading, isOstadkar, isAminTojar, levelName, nature } = useLevel();
+
+     const { setBodyClassName } = useLayout();
+
+     useEffect(() => {
+          setBodyClassName("transparent-header-page");
+          return () => setBodyClassName("");   // پاک کردن موقع خروج
+     }, [setBodyClassName]);
+
 
      if (loading) {
           return (

@@ -1,6 +1,7 @@
+import { createPortal } from "react-dom";
 // src/app/layouts/header.tsx
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSettings } from "../../modules/settings_module/hooks/use-settings";
 import { useAuth } from "../../modules/auth_module/hooks/use-auth";
@@ -35,6 +36,22 @@ interface HeaderProps {
      menuHi?: MenuHeight;
 
      action?: React.ReactNode;
+}
+
+function HeaderPosition({ children, size = "big" }: { children: ReactNode; size?: string }) {
+     const [mobile, setMobile] = useState(() => window.matchMedia("(max-width: 767px)").matches);
+     useEffect(() => {
+          const query = window.matchMedia("(max-width: 767px)");
+          const update = () => setMobile(query.matches);
+          query.addEventListener("change", update);
+          update();
+          return () => query.removeEventListener("change", update);
+     }, []);
+     if (!mobile) return children;
+     return <>
+          <div className={`header-mobile-spacer header-area-height--${size}`} aria-hidden="true" />
+          {createPortal(<div className="header-mobile-fixed" dir="rtl">{children}</div>, document.body)}
+     </>;
 }
 
 export default function Header({
@@ -87,7 +104,7 @@ export default function Header({
 
      if (!user && !settings) {
           return (
-               <div className="header-area">
+               <HeaderPosition><div className="header-area">
                     <div className="container header-inner">
                          <div className="header-side header-side--start">
                               <div className="skeleton-avatar" />
@@ -97,13 +114,13 @@ export default function Header({
                               <div className="skeleton-logo" />
                          </div>
                     </div>
-               </div>
+               </div></HeaderPosition>
           );
      }
 
      return (
           <>
-               <div className={`header-area header-area--${menuBg} header-area-height--${menuHi}`}>
+               <HeaderPosition size={menuHi}><div className={`header-area header-area--${menuBg} header-area-height--${menuHi}`}>
                     <div className={`container header-inner ${!showBack ? "header-inner-grid" : ""}`}>
                          {/* سمت راست: دکمه بازگشت یا منو/آواتار */}
                          <div className="header-side header-side--start">
@@ -180,7 +197,7 @@ export default function Header({
                          </> : (action ? action : "")
                          }
                     </div>
-               </div>
+               </div></HeaderPosition>
 
                <SidebarMenu
                     anchorRef={menuButton}

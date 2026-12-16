@@ -7,6 +7,7 @@ import { ICONS } from '../../../shared/constants/icons';
 import GlobalModal from '../../../shared/components/GlobalModal';
 import { SUPPORT_ROUTES } from '../../support_module/routes';
 import { Link } from 'react-router-dom';
+import { useSettings } from '../../settings_module/hooks/use-settings';
 
 interface Props {
      isOpen: boolean;
@@ -16,6 +17,10 @@ interface Props {
 }
 
 export default function SupportModal({ isOpen, onClose }: Props) {
+     const { settings } = useSettings();
+
+     const phone = settings?.phone ? `${settings.phone}` : "+989103143105";
+
      return (
           < GlobalModal isOpen={isOpen} onClose={onClose} >
                < div style={{ padding: '20px' }}>
@@ -26,8 +31,9 @@ export default function SupportModal({ isOpen, onClose }: Props) {
                     </div >
 
                     < div className="support-modal-body" >
+
                          {/* دکمه تماس */}
-                         <a href="tel:09103143105" className="support-action-card" onClick={onClose} >
+                         <a href={`tel:${phone}`} className="support-action-card" >
                               <div className="support-action-content">
                                    <div className="support-icon-box">
                                         <MyImage src={ICONS.phone} className="support-icon-img" />

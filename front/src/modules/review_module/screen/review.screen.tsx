@@ -1,6 +1,6 @@
 // src/modules/review_module/screen/review.screen.tsx
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Header from "../../../app/layouts/header";
 import { useReview } from "../hooks/use-review";
@@ -10,7 +10,7 @@ import type { AnswerValue, SubmitReviewPayload } from "../interface/review.types
 import "../../../shared/styles/review.css";
 import MyImage from "../../../shared/components/image-show";
 import { ICONS } from "../../../shared/constants/icons";
-import { usePageContentClass } from "../../../shared/hooks/use-page-content-class";
+import { useLayout } from "../../../app/contexts/layout-context";
 
 // تعریف گزینه‌های نظرسنجی
 const OPTIONS: { value: AnswerValue; label: string; background: string; svg: React.ReactNode }[] = [
@@ -24,7 +24,13 @@ const OPTIONS: { value: AnswerValue; label: string; background: string; svg: Rea
 const QUESTIONS_PER_PAGE = 3;
 
 export default function ReviewScreen() {
-     usePageContentClass("review-active-wrapper");
+     const { setBodyClassName } = useLayout();
+
+     useEffect(() => {
+          setBodyClassName("transparent-header-page");
+          return () => setBodyClassName("");   // پاک کردن موقع خروج
+     }, [setBodyClassName]);
+
 
      const navigate = useNavigate();
      const { questions, loading } = useReview();

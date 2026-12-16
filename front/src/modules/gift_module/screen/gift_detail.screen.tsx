@@ -1,6 +1,6 @@
 // src/modules/gift_module/screen/gift_detail.screen.tsx
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Header from "../../../app/layouts/header";
 import { useGiftDetail } from "../hooks/use-gift-detail";
@@ -13,10 +13,17 @@ import OrderCheckoutModal from "../../../shared/components/modal/order/checkout-
 import "../../../shared/styles/gift.css";
 import "../../../shared/styles/gift-detail.css";
 import { USER_ROUTES } from "../../user_module/routes";
-import { usePageContentClass } from "../../../shared/hooks/use-page-content-class";
+import { useLayout } from "../../../app/contexts/layout-context";
 
 export default function GiftDetailScreen() {
-     usePageContentClass("review-active-wrapper");
+     const { setBodyClassName } = useLayout();
+
+     useEffect(() => {
+          setBodyClassName("transparent-header-page");
+          return () => setBodyClassName("");   // پاک کردن موقع خروج
+     }, [setBodyClassName]);
+
+
 
      const { id } = useParams<{ id: string }>();
      const giftId = id ? Number(id) : null;

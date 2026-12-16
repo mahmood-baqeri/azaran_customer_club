@@ -7,13 +7,18 @@ import { LEARN_ROUTES } from "../routes";
 import { DOMAIN } from "../../../shared/constants/env";
 import "../../../shared/styles/learn.css";
 import MyImage from "../../../shared/components/image-show";
-import { SUPPORT_ROUTES } from "../../support_module/routes";
+import { useSettings } from "../../settings_module/hooks/use-settings";
 
 export default function LearnsListScreen() {
      const navigate = useNavigate();
      const { learns, loading } = useLearns();
 
      const full = (p: string | null | undefined) => p ? (p.startsWith("http") ? p : `${DOMAIN}${p}`) : undefined;
+
+     const { settings } = useSettings();
+
+     const phone = settings?.phone ? `${settings.phone}` : "+989103143105";
+
 
      return (
           <>
@@ -23,7 +28,7 @@ export default function LearnsListScreen() {
                     }
                />
 
-               <div className="display-grid">
+               <div className="display-grid p-3">
                     {loading && learns.length === 0 && (<p className="text-center text-muted mt-4">در حال بارگذاری...</p>)}
 
                     {/* ✅ گرید کارت‌ها */}
@@ -50,12 +55,12 @@ export default function LearnsListScreen() {
                     </div>
 
                     {/* ✅ دکمه پشتیبانی پایین صفحه */}
-                    <button className="learn-support-btn fs-12" onClick={() => navigate(SUPPORT_ROUTES.create)}>
+                    <a className="learn-support-btn fs-15" href={`tel:${phone}`} >
                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                               <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
                          </svg>
                          سوالی دارید؟ با پشتیبانی تماس بگیرید
-                    </button>
+                    </a>
                </div>
           </>
      );

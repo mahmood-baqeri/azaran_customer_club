@@ -8,6 +8,7 @@ import React, {
      useRef,
      useState,
 } from "react";
+import "./ImageCamera.css";
 
 /* -------------------------------------------------------------------------- */
 /*                                   Types                                    */
@@ -333,11 +334,80 @@ export const ImageUpload = forwardRef<ImageUploadRef, ImageUploadProps>(
                fileInputRef.current?.click();
           }, []);
 
-          const handleCameraClick = useCallback((e: React.MouseEvent) => {
+          const cameraDialog = useRef<HTMLDialogElement>(null);
+          const cameraVideo = useRef<HTMLVideoElement>(null);
+          const cameraStream = useRef<MediaStream | null>(null);
+
+          const cameraRequest = useRef(0);
+          const [facing, setFacing] = useState<"environment" | "user">("environment");
+          const [cameraReady, setCameraReady] = useState(false);
+          const [cameraError, setCameraError] = useState("");
+
+          const stopCamera = useCallback(() => {
+               cameraRequest.current++;
+               cameraStream.current?.getTracks().forEach(track => track.stop());
+               cameraStream.current = null;
+               if (cameraVideo.current) cameraVideo.current.srcObject = null;
+          }, []);
+          useEffect(() => stopCamera, [stopCamera]);
+
+          const startCamera = useCallback(async (nextFacing: "environment" | "user") => {
+               stopCamera();
+               const request = cameraRequest.current;
+               setFacing(nextFacing);
+               setCameraReady(false);
+               setCameraError("");
+               try {
+                    const stream = await navigator.mediaDevices.getUserMedia({
+                         audio: false, video: { facingMode: { exact: nextFacing } },
+                    });
+                    if (request !== cameraRequest.current || !cameraDialog.current?.open || !cameraVideo.current) {
+                         stream.getTracks().forEach(track => track.stop());
+                         return;
+                    }
+                    cameraStream.current = stream;
+                    cameraVideo.current.srcObject = stream;
+               } catch {
+                    if (request === cameraRequest.current) {
+                         setCameraError("این دوربین در دسترس نیست یا اجازهٔ استفاده از آن داده نشده است.");
+                    }
+               }
+          }, [stopCamera]);
+
+          const openCamera = useCallback(() => {
+               const dialog = cameraDialog.current;
+               if (disabled || dialog?.open) return;
+               if (!dialog || !navigator.mediaDevices?.getUserMedia || !dialog.showModal) {
+                    cameraInputRef.current?.click();
+                    return;
+               }
+               setInternalError(null);
+               setFacing("environment");
+               dialog.showModal();
+               void startCamera("environment");
+          }, [disabled, startCamera]);
+
+          const handleCameraClick = (e: React.MouseEvent) => {
                e.preventDefault();
                e.stopPropagation();
-               cameraInputRef.current?.click();
-          }, []);
+               void openCamera();
+          };
+
+          const takePhoto = () => {
+               const video = cameraVideo.current;
+               if (!video?.videoWidth || !video.videoHeight) return;
+               const canvas = document.createElement("canvas");
+               canvas.width = video.videoWidth;
+               canvas.height = video.videoHeight;
+               const context = canvas.getContext("2d");
+               if (!context) return;
+               context.drawImage(video, 0, 0);
+               canvas.toBlob(blob => {
+                    if (!blob) return;
+                    handleFile(new File([blob], "camera.jpg", { type: "image/jpeg" }));
+                    cameraDialog.current?.close();
+               }, "image/jpeg", 0.92);
+          };
 
           const handleGalleryClick = useCallback((e: React.MouseEvent) => {
                e.preventDefault();
@@ -391,7 +461,7 @@ export const ImageUpload = forwardRef<ImageUploadRef, ImageUploadProps>(
                ref,
                () => ({
                     open: () => fileInputRef.current?.click(),
-                    openCamera: () => cameraInputRef.current?.click(),
+                    openCamera: () => { void openCamera(); },
                     clear: () => {
                          setInternalError(null);
                          if (!isControlled) setInternalFile(null);
@@ -400,7 +470,7 @@ export const ImageUpload = forwardRef<ImageUploadRef, ImageUploadProps>(
                     getFile: () => file ?? null,
                     getPreviewUrl: () => previewUrl,
                }),
-               [file, previewUrl, isControlled, onChange]
+               [file, previewUrl, isControlled, onChange, openCamera]
           );
 
           /* ------------------------------ derived ---------------------------- */
@@ -626,11 +696,33 @@ export const ImageUpload = forwardRef<ImageUploadRef, ImageUploadProps>(
                               style={{ display: "none" }}
                          />
 
+                         <dialog ref={cameraDialog} onClose={stopCamera} aria-label="دوربین"
+                              className="image-camera" dir="rtl" onClick={event => event.stopPropagation()}>
+                              <div className="image-camera__header">
+                                   <strong>دوربین</strong>
+                                   <button type="button" className="image-camera__close" aria-label="بستن دوربین"
+                                        onClick={() => cameraDialog.current?.close()}>×</button>
+                              </div>
+                              <div className="image-camera__preview">
+                                   <video ref={cameraVideo} autoPlay muted playsInline
+                                        className={facing === "user" ? "image-camera__mirror" : undefined}
+                                        onPlaying={() => setCameraReady(true)} />
+                                   {!cameraReady && <p role="status">{cameraError || "در حال آماده‌سازی دوربین…"}</p>}
+                              </div>
+                              <div className="image-camera__actions">
+                                   <button type="button" onClick={() => void startCamera(facing === "user" ? "environment" : "user")}>
+                                        تعویض دوربین
+                                   </button>
+                                   <button type="button" className="image-camera__shutter" disabled={!cameraReady} onClick={takePhoto}>
+                                        گرفتن عکس
+                                   </button>
+                              </div>
+                         </dialog>
                          {/* input مخفی — دوربین */}
                          <input
                               ref={cameraInputRef}
                               type="file"
-                              accept={accept}
+                              accept="image/*"
                               capture="environment"
                               onChange={handleInputChange}
                               disabled={disabled}

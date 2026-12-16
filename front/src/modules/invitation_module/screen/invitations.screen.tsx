@@ -8,8 +8,17 @@ import { MyNotification } from "../../../shared/utils/notification";
 import "../../../shared/styles/invitation.css";
 import { ICONS } from "../../../shared/constants/icons";
 import MyImage from "../../../shared/components/image-show";
+import { useLayout } from "../../../app/contexts/layout-context";
+import { useEffect } from "react";
 
 export default function InvitationsScreen() {
+
+     const { setBodyClassName } = useLayout();
+
+     useEffect(() => {
+          setBodyClassName("transparent-header-page");
+          return () => setBodyClassName("");   // پاک کردن موقع خروج
+     }, [setBodyClassName]);
 
 
      const { user } = useUser();
@@ -31,10 +40,12 @@ export default function InvitationsScreen() {
           MyNotification("", "کد معرف کپی شد", "success");
      };
 
-     const handleSendSms = () => {
-          // ⚠️ این وب‌سرویس هنوز در بک‌اند نیست. فعلاً فقط پیام موفقیت نمایش می‌دهیم.
-          MyNotification("", "لینک دعوت برای همکاران شما پیامک خواهد شد (به‌زودی)", "info");
-     };
+     const inviteMessage = user?.referral_code
+          ? `سلام! به باشگاه مشتریان آذران دعوتت می‌کنم. موقع ثبت‌نام کد معرف ${user.referral_code} را وارد کن.\n${window.location.origin}`
+          : "";
+     const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent)
+          || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+     const smsLink = `sms:${isIOS ? "&" : "?"}body=${encodeURIComponent(inviteMessage)}`;
 
      return (
           <>
@@ -119,9 +130,17 @@ export default function InvitationsScreen() {
 
 
                          {/* ✅ دکمه ارسال پیامک */}
-                         <button className="auth-btn mt-5" onClick={handleSendSms}>
-                              ارسال پیامک دعوت
-                         </button>
+                         {inviteMessage && (
+                              <a
+                                   className="auth-btn mt-3 d-flex align-items-center justify-content-center"
+                                   href={smsLink}
+                                   onClick={() => {
+                                        void navigator.clipboard?.writeText(inviteMessage).catch(() => undefined);
+                                   }}
+                              >
+                                   باز کردن پیامک
+                              </a>
+                         )}
 
                     </div>
                </div>

@@ -137,21 +137,22 @@ img {
 }
 
 .page-content-wrapper {
-  height: 100vh;
+  /* height: 100vh; */
   /* یا 100% اگر والد آن ارتفاع دارد */
   display: flex;
-  flex-direction: column;
+  /* flex-direction: column;
   overflow: hidden;
-  /* جلوگیری از اسکرول کل صفحه */
-  position: relative;
+  /* جلوگیری از اسکرول کل صفحه 
+  position: relative; */
   padding: 0;
+  flex-direction: column;
 }
 
 .body-section {
   padding: 15px;
-  overflow-x: hidden;
+  /* overflow-x: hidden;
   overflow-y: scroll;
-  height: 95%;
+  height: 95%; */
   background-color: var(--color-1);
 }
 

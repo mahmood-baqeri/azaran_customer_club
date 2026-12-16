@@ -1,0 +1,81 @@
+.image-camera {
+     width: 100%;
+     margin: 15px;
+     max-height: 92dvh;
+     padding: 16px;
+     border: 1px solid #334155;
+     border-radius: 24px;
+     background: #101827;
+     color: #f8fafc;
+     box-shadow: 0 24px 70px #02061780;
+}
+
+.image-camera::backdrop {
+     background: #020617b8;
+}
+
+.image-camera__header,
+.image-camera__actions {
+     display: flex;
+     align-items: center;
+     justify-content: space-between;
+     gap: 12px;
+}
+
+.image-camera__preview {
+     position: relative;
+     margin-block: 14px;
+     overflow: hidden;
+     border-radius: 16px;
+     background: #020617;
+}
+
+.image-camera__preview video {
+     display: block;
+     width: 100%;
+     height: min(48dvh, 360px);
+     object-fit: contain;
+}
+
+.image-camera__preview p {
+     position: absolute;
+     inset: 0;
+     display: grid;
+     place-items: center;
+     margin: 0;
+     padding: 16px;
+     text-align: center;
+}
+
+.image-camera__mirror {
+     transform: scaleX(-1);
+}
+
+.image-camera button {
+     min-height: 44px;
+     padding: 8px 16px;
+     border: 1px solid #475569;
+     border-radius: 14px;
+     background: #1e293b;
+     color: inherit;
+     font: inherit;
+}
+
+.image-camera .image-camera__close {
+     font-size: 24px;
+}
+
+.image-camera .image-camera__shutter {
+     background: #f8fafc;
+     color: #101827;
+     font-weight: 700;
+}
+
+.image-camera button:disabled {
+     opacity: .48;
+}
+
+.image-camera button:focus-visible {
+     outline: 2px solid #93c5fd;
+     outline-offset: 3px;
+}

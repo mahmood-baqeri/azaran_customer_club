@@ -57,7 +57,7 @@ export default function ProjectsListScreen() {
                <Header title="پروژه‌های من" showBack showLogo={false}
                     action={
                          <a href={PROJECT_ROUTES.create} className="header-action-btn">
-                              <span className="color-primary fw-400 me-1">ثبت پروژه</span>
+                              <span className="color-primary fs-16 fw-400 me-1"><span className="fw-700 fs-25"> +</span> ثبت پروژه</span>
                          </a>
                     }
                />

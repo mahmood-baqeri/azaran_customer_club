@@ -35,6 +35,10 @@
      height: 65px;
 }
 
+.transparent-header-page .header-mobile-spacer {
+     height: 0px;
+}
+
 /* ===== چیدمان سه‌ستونی ===== */
 .header-inner {
      height: 100%;
@@ -379,3 +383,24 @@
 /* ################################################# */
 /* ################################################# */
 @media (min-width:768px) {}
+
+@media (max-width: 767px) {
+     .header-mobile-fixed {
+          position: fixed;
+          inset: 0 0 auto;
+          z-index: 1030;
+          padding-top: env(safe-area-inset-top, 0px);
+          background: #fff;
+     }
+
+     .header-mobile-fixed .header-area {
+          /* position: relative;
+          inset: auto;
+          z-index: auto; */
+     }
+
+     .header-mobile-spacer {
+          padding-top: env(safe-area-inset-top, 0px);
+          box-sizing: content-box;
+     }
+}
