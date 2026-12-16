@@ -1,4 +1,5 @@
-/* eslint-disable react-refresh/only-export-components */
+// front/src/shared/components/inputs/Image.tsx
+
 import React, {
      forwardRef,
      useCallback,

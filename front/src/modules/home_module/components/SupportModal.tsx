@@ -1,3 +1,5 @@
+// front/src/modules/home_module/components/SupportModal.tsx
+
 import { FaChevronLeft } from 'react-icons/fa';
 import "../../../shared/styles/supportModal.css";
 import MyImage from '../../../shared/components/image-show';
