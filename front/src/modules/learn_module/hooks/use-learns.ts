@@ -1,27 +1,51 @@
-// src/modules/learn_module/hooks/use-learns.ts
-
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { learnRepository } from "../repository/learn.repository";
-import type { LearnItem } from "../interface/learn.types";
+import type { LearnCategory, LearnItem } from "../interface/learn.types";
+import { getErrorMessage } from "../../../shared/api/errors";
 
-export const useLearns = (size?: string) => {
-  const [learns, setLearns] = useState<LearnItem[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  const refresh = useCallback(async () => {
-    setLoading(true);
-    try {
-      setLearns(await learnRepository.list(size));
-    } catch (err) {
-      console.error("[learns] load failed:", err);
-    } finally {
-      setLoading(false);
-    }
-  }, [size]);
+export function useLearns() {
+  const [categories, setCategories] = useState<LearnCategory[]>([]);
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [videos, setVideos] = useState<LearnItem[]>([]);
+  const [loadingCategories, setLoadingCategories] = useState(true);
+  const [loadingVideos, setLoadingVideos] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    refresh();
-  }, [refresh]);
+    let active = true;
+    learnRepository.categories().then(items => {
+      if (!active) return;
+      setCategories(items);
+      setLoadingVideos(items.length > 0);
+      setSelectedId(items[0]?.id ?? null);
+    }).catch(err => {
+      if (active) setError(getErrorMessage(err, "دریافت دسته‌ها ناموفق بود."));
+    }).finally(() => {
+      if (active) setLoadingCategories(false);
+    });
+    return () => { active = false; };
+  }, []);
 
-  return { learns, loading, refresh };
-};
+  useEffect(() => {
+    if (selectedId === null) return;
+    let active = true;
+    learnRepository.list(selectedId).then(items => {
+      if (active) setVideos(items);
+    }).catch(err => {
+      if (active) setError(getErrorMessage(err, "دریافت ویدیوها ناموفق بود."));
+    }).finally(() => {
+      if (active) setLoadingVideos(false);
+    });
+    return () => { active = false; };
+  }, [selectedId]);
+
+  function select(id: number) {
+    if (id === selectedId) return;
+    setError("");
+    setVideos([]);
+    setLoadingVideos(true);
+    setSelectedId(id);
+  }
+
+  return { categories, selectedId, videos, select, loading: loadingCategories || loadingVideos, error };
+}

@@ -66,8 +66,11 @@
 }
 
 .rq-arrow {
-     color: #9dafcb;
-     font-size: 10px;
+     stroke: #9dafcb;
+     fill: #9dafcb;
+     stroke-width: 0;
+     height: 1em;
+     width: 1em;
 }
 
 .rq-text {
@@ -222,6 +225,11 @@
      /* رنگ آبی تیره (فعال) */
 }
 
+
+.review-replay-icon {
+     position: relative;
+     /* right: 10px; */
+}
 
 /* ################################################# */
 /* ################################################# */

@@ -1,0 +1,17 @@
+{% extends "pages/learn/video_base.html" %}
+{% block learn_heading %}{% if item %}ویرایش ویدیو{% else %}افزودن ویدیو{% endif %}{% endblock %}
+{% block learn_content %}
+<div class="card custom-card"><div class="card-body">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="form-group">{{ form.category.label_tag }} {{ form.category }} {{ form.category.errors }}</div>
+    <div class="form-group">{{ form.video.label_tag }} {{ form.video }} {{ form.video.errors }}
+      <small class="form-text text-muted">فرمت MP4 یا WebM. نام فایل به‌عنوان عنوان نمایش داده می‌شود.</small>
+      {% if item.video %}<a href="{{ item.video.url }}">مشاهدهٔ فایل فعلی</a>{% endif %}
+    </div>
+    <div class="form-group">{{ form.is_active }} {{ form.is_active.label_tag }} {{ form.is_active.errors }}</div>
+    <button class="btn btn-primary" type="submit">ذخیره</button>
+  </form>
+</div></div>
+{% endblock %}

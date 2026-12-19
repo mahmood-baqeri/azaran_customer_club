@@ -216,3 +216,115 @@
 /* ################################################# */
 /* ################################################# */
 @media (min-width:768px) {}
+
+.video-learn {
+     box-sizing: border-box;
+     width: 100%;
+     max-width: 1080px;
+     margin-inline: auto;
+     padding: 18px 14px 36px;
+}
+
+.video-learn__categories {
+     display: flex;
+     gap: 8px;
+     overflow-x: auto;
+     padding: 4px 2px 12px;
+}
+
+.video-learn__categories button {
+     flex: 0 0 auto;
+     border: 1px solid #d5e0ef;
+     border-radius: 10px;
+     min-height: 40px;
+     padding: 5px 15px;
+     color: #173a69;
+     background: #fff;
+     font-size: 15px;
+}
+
+.video-learn__categories button[aria-pressed="true"] {
+     background: #14386e;
+     border-color: #14386e;
+     color: #fff;
+}
+
+.video-learn__grid {
+     width: 100%;
+     display: grid;
+     grid-template-columns: minmax(0, 1fr);
+     gap: 16px;
+}
+
+.video-learn__card {
+     width: 100%;
+     min-width: 0;
+     display: block;
+     overflow: hidden;
+     border: 1px solid #e0e9f4;
+     border-radius: 16px;
+     background: #fff;
+     color: #17345b;
+     text-decoration: none;
+     box-shadow: 0 7px 20px #16356314;
+}
+
+.video-learn__inline-video {
+     display: block;
+     width: 100%;
+     aspect-ratio: 16 / 9;
+     max-height: 70dvh;
+     background: #111827;
+     object-fit: cover;
+}
+
+.video-learn__card h2,
+.video-learn__player h1 {
+     font-size: 15px;
+     font-weight: 700;
+     margin: 0;
+     padding: 14px;
+     overflow-wrap: anywhere;
+}
+
+.video-learn__card:focus-visible,
+.video-learn__categories button:focus-visible {
+     outline: 2px solid #3268ad;
+     outline-offset: 3px;
+}
+
+.video-learn__notice {
+     padding: 20px;
+     text-align: center;
+     color: #435b7a;
+}
+
+.video-learn__player {
+     padding: 14px;
+     background: #fff;
+     border-radius: 18px;
+     box-shadow: 0 7px 20px #16356314;
+}
+
+.video-learn__player h1 {
+     padding-inline: 0;
+}
+
+.video-learn__player video {
+     display: block;
+     width: 100%;
+     max-height: 70dvh;
+     border-radius: 12px;
+     background: #111827;
+}
+
+@media (max-width: 767px) {
+     .video-learn:has(.video-learn__grid) {
+          position: relative;
+          inset-inline-start: 50%;
+          transform: translateX(50%);
+          width: 100vw;
+          max-width: none;
+          padding-inline: 10px;
+     }
+}

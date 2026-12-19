@@ -1,48 +1,26 @@
-// src/modules/learn_module/screen/learn_detail.screen.tsx
-
 import { useParams } from "react-router-dom";
 import Header from "../../../app/layouts/header";
-import { useLearnDetail } from "../hooks/use-learn-detail";
-import "../../../shared/styles/learn.css";
 import { handel_photo_address } from "../../../shared/utils/handler";
+import { useLearnDetail } from "../hooks/use-learn-detail";
+import { LEARN_ROUTES } from "../routes";
+import "../../../shared/styles/learn.css";
 
 export default function LearnDetailScreen() {
-  const { id } = useParams<{ id: string }>();
-  const learnId = id ? Number(id) : null;
-  const { learn, loading } = useLearnDetail(learnId);
+  const { id } = useParams();
+  const videoId = Number(id);
+  const validId = Number.isSafeInteger(videoId) && videoId > 0;
+  const { learn, loading } = useLearnDetail(validId ? videoId : null);
 
-
-
-  if (loading) return <div className="text-center mt-5 text-muted">در حال بارگذاری...</div>;
-  if (!learn) return <div className="text-center mt-5">آموزش یافت نشد.</div>;
-
-  return (
-    <>
-      <Header title={learn.title} showBack showLogo={false} />
-
-      <div className="learn-detail-body">
-        {learn.photo && (
-          <div className="learn-detail-img">
-            <img src={handel_photo_address(learn.photo)} alt={learn.title} />
-          </div>
-        )}
-
-        <h1 className="learn-detail-title">{learn.title}</h1>
-
-        <div className="learn-detail-meta">
-          <span>زمان مطالعه: {learn.time || "کوتاه"} دقیقه</span>
-        </div>
-
-        {learn.caption && (
-          <p className="learn-detail-caption">{learn.caption}</p>
-        )}
-
-        {/* متن اصلی آموزش */}
-        <div
-          className="learn-detail-content prose"
-          dangerouslySetInnerHTML={{ __html: learn.full_text || "" }}
-        />
-      </div>
-    </>
-  );
+  return <>
+    <Header title="آموزش باشگاه" showBack showLogo={false} backTo={LEARN_ROUTES.list} />
+    <main className="video-learn" dir="rtl">
+      {validId && loading ? <p role="status">در حال بارگذاری…</p> : learn ? (
+        <article className="video-learn__player">
+          <h1>{learn.title}</h1>
+          <p>{learn.category.title}</p>
+          <video key={learn.id} controls playsInline preload="metadata" src={handel_photo_address(learn.video)} />
+        </article>
+      ) : <p className="video-learn__notice">ویدیو یافت نشد.</p>}
+    </main>
+  </>;
 }

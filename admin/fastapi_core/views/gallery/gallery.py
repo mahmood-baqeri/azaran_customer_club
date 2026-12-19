@@ -10,6 +10,7 @@ from django.db import transaction
 from django.db.models import Count
 
 from applications.gallery.models import Gallery, GalleryLike
+from applications.setting.models import Province
 from applications.user.models import User
 from fastapi_core.conf.dependencyRequest import DependencyDataRequest
 from fastapi_core.conf.fileManager import get_file_url, handle_save_file
@@ -32,7 +33,8 @@ def _serialize_gallery(g: Gallery, current_user_id: int, *, full: bool = False) 
         "id": g.id,
         "photo": get_file_url(g.photo) if g.photo else None,
         "caption": g.caption,
-        "location": g.location,
+        "location": g.location_display,
+        "province": {"id": g.province_id, "name": g.province.name} if g.province_id else None,
         "status": g.status,
         "status_display": g.get_status_display(),
         "created_at": g.created_at.isoformat() if g.created_at else None,
@@ -61,6 +63,21 @@ async def create_gallery_endpoint(
     if not photo:
         return error_response("تصویر الزامی است")
 
+    province_id = form.get("province_id")
+    province = None
+    if province_id not in (None, ""):
+        try:
+            province_id = int(str(province_id))
+        except (ValueError, TypeError):
+            return error_response("استان انتخاب‌شده معتبر نیست", status_code=400)
+        if not 0 < province_id <= 9223372036854775807:
+            return error_response("استان انتخاب‌شده معتبر نیست", status_code=400)
+        province = await Province.objects.filter(pk=province_id).afirst()
+        if province is None:
+            return error_response("استان انتخاب‌شده پیدا نشد", status_code=400)
+    elif form.get("location"):
+        return error_response("استان را از فهرست انتخاب کنید", status_code=400)
+
     try:
         saved_name = await sync_to_async(handle_save_file)(photo)
     except Exception:
@@ -72,7 +89,7 @@ async def create_gallery_endpoint(
             user_id=user.id,
             photo_name=saved_name,
             caption=form.get("caption"),
-            location=form.get("location")
+            province=province
         )
         return success_response("تصویر با موفقیت ثبت شد و در انتظار تایید است", gallery)
     except Exception:
@@ -81,12 +98,12 @@ async def create_gallery_endpoint(
 
 
 @sync_to_async
-def _create_gallery_db(user_id, photo_name, caption, location):
+def _create_gallery_db(user_id, photo_name, caption, province):
     g = Gallery.objects.create(
         user_id=user_id,
         photo=photo_name,
         caption=caption,
-        location=location,
+        province=province,
         status=Gallery.Status.PENDING  # به صورت پیش‌فرض در انتظار تایید
     )
     return _serialize_gallery(g, user_id, full=True)
@@ -141,7 +158,7 @@ async def list_galleries(
 
 @sync_to_async
 def _list_galleries_db(user_id, filter_type):
-    qs = Gallery.objects.select_related("user")
+    qs = Gallery.objects.select_related("user", "province")
 
     if filter_type == "mine":
         # فقط پست‌های خود کاربر (چه تایید شده چه در انتظار)
@@ -227,7 +244,7 @@ async def get_gallery_detail(
 
 @sync_to_async
 def _get_gallery_db(gallery_id, user_id):
-    g = Gallery.objects.select_related("user").filter(id=gallery_id).first()
+    g = Gallery.objects.select_related("user", "province").filter(id=gallery_id).first()
     if not g:
         return None
     

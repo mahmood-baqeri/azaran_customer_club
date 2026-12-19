@@ -32,30 +32,38 @@ export default function FaqDetailScreen() {
           <>
                <Header title="پاسخ به پرسش" showBack showLogo={false} btnBg="lightBlue" />
 
-               <div className="body-section">
+               <div className="p-3 py-0 display-grid-wrapper">
+                    <div className="display-grid">
+                         <div>
+
+                              <FaqCard key={faq.id} faq={faq} />
+
+                              <MyImage src={ICONS.replay} className="faq-replay-icon" width={30} />
 
 
-                    <FaqCard key={faq.id} faq={faq} />
+                              <div className="answers-section mt-3">
+                                   {faq.answers?.map((ans) => (
+                                        <AnswerCard key={ans.id} answer={ans} onUpdate={refresh} />
+                                   ))}
 
-                    <MyImage src={ICONS.replay} className="faq-replay-icon" width={30} />
+                                   {faq.answers?.length === 0 && (
+                                        <p className="text-center text-muted mt-4">هنوز پاسخی برای این سوال ثبت نشده است.</p>
+                                   )}
+                              </div>
+                         </div>
+                         <div className="mt-auto">
+                              <BottomInputBar
+                                   placeholder="پاسخ خود را بنویسید و امتیاز بگیرید"
+                                   onSubmit={(text) => submitAnswer(faq.id, text)}
+                                   submitting={submitting}
+                              />
+                         </div>
 
-
-                    <div className="answers-section mt-3">
-                         {faq.answers?.map((ans) => (
-                              <AnswerCard key={ans.id} answer={ans} onUpdate={refresh} />
-                         ))}
-
-                         {faq.answers?.length === 0 && (
-                              <p className="text-center text-muted mt-4">هنوز پاسخی برای این سوال ثبت نشده است.</p>
-                         )}
                     </div>
+
                </div>
 
-               <BottomInputBar
-                    placeholder="پاسخ خود را بنویسید و امتیاز بگیرید"
-                    onSubmit={(text) => submitAnswer(faq.id, text)}
-                    submitting={submitting}
-               />
+
           </>
      );
 }

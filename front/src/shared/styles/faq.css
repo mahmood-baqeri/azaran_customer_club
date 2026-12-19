@@ -184,9 +184,9 @@
 .faq-bottom-bar {
      position: relative;
      bottom: 15px;
-     left: 3%;
-     right: 3%;
-     width: 94%;
+     left: 0;
+     right: 0;
+     width: 100%;
      background: #f4f5f9;
      /* رنگ پس‌زمینه کل نوار */
      padding: 10px 12px;

@@ -67,10 +67,10 @@ export default function GalleriesListScreen() {
                                         <div className="gallery-card-overlay">
                                              <div className="gallery-user-info">
                                                   <span className="g-name">{g.user?.name || "کاربر"}</span>
-                                                  {g.location ?
+                                                  {(g.province?.name ?? g.location) ?
                                                        <span className="g-loc">
                                                             <MyImage src={ICONS.location} className="w__10" />
-                                                            {g.location}
+                                                            {g.province?.name ?? g.location}
                                                        </span>
                                                        : ""}
                                              </div>

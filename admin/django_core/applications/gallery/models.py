@@ -30,6 +30,15 @@ class Gallery(BaseModel):
     caption = models.CharField(max_length=255, null=True, blank=True, verbose_name="کپشن")
     location = models.CharField(max_length=255, null=True, blank=True, verbose_name="لوکیشن")
 
+    province = models.ForeignKey(
+        "app_setting.Province", on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="gallery_posts", verbose_name="استان",
+    )
+
+    @property
+    def location_display(self):
+        return self.province.name if self.province_id else self.location
+
     class Meta:
         db_table = "gallery_gallery"
         ordering = ["-created_at"]

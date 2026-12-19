@@ -105,8 +105,8 @@ export default function GiftDetailScreen() {
           <>
                <Header showLogo={false} showBack menuBg="transparent" />
 
-               <div className="gift-detail-section" style={{ background: "#e8eefc" }}>
-                    <div className="gift-body" style={{ paddingTop: 0, paddingBottom: 0 }}>
+               <div className="gift-detail-section display-grid-wrapper" style={{ background: "#e8eefc" }}>
+                    <div className="gift-body display-grid-wrapper" style={{ paddingTop: 0, paddingBottom: 0 }}>
                          <div className="gift-hero">
                               {hero && <img src={hero} alt={gift.title} />}
                          </div>
@@ -126,47 +126,50 @@ export default function GiftDetailScreen() {
                               </div>
                          )}
 
-                         <div className="gift-detail-sheet">
-                              <h1 className="gift-detail-title">{gift.title}</h1>
-                              <p className="gift-detail-desc">{gift.description}</p>
-
-                              <div className="gift-price-row">
-                                   <div className="gift-price">
-                                        <img src="/assets/coin_15.png" alt="azar" />
-                                        <span>{totalPrice.toLocaleString("fa-IR")}</span>
-                                   </div>
-
-                                   <div className="qty-selector">
-                                        <button
-                                             onClick={() => setQty(q => Math.min(q + 1, gift.stock))}
-                                             disabled={qty >= gift.stock || isOutOfStock}
-                                        >
-                                             +
-                                        </button>
-                                        <span>{qty}</span>
-                                        <button
-                                             onClick={() => setQty(q => Math.max(1, q - 1))}
-                                             disabled={qty <= 1}
-                                        >
-                                             -
-                                        </button>
-                                   </div>
+                         <div className="gift-detail-sheet display-grid">
+                              <div>
+                                   <h1 className="gift-detail-title">{gift.title}</h1>
+                                   <p className="gift-detail-desc">{gift.description}</p>
                               </div>
+                              <div className="display-grid-end-section">
+                                   <div className="gift-price-row mb-4">
+                                        <div className="gift-price">
+                                             <img src="/assets/coin_15.png" alt="azar" />
+                                             <span>{totalPrice.toLocaleString("fa-IR")}</span>
+                                        </div>
 
-                              <button
-                                   className="gift-buy-btn"
-                                   onClick={handleBuyClick}
-                                   disabled={!canBuy}
-                              >
-                                   <i className="icon-bag-2" style={{ marginLeft: 8 }}></i>
-                                   {submitting
-                                        ? "در حال ثبت..."
-                                        : isOutOfStock
-                                             ? "ناموجود"
-                                             : !isAffordable
-                                                  ? "امتیاز کافی نیست"
-                                                  : "خرید با امتیاز"}
-                              </button>
+                                        <div className="qty-selector">
+                                             <button
+                                                  onClick={() => setQty(q => Math.min(q + 1, gift.stock))}
+                                                  disabled={qty >= gift.stock || isOutOfStock}
+                                             >
+                                                  +
+                                             </button>
+                                             <span>{qty}</span>
+                                             <button
+                                                  onClick={() => setQty(q => Math.max(1, q - 1))}
+                                                  disabled={qty <= 1}
+                                             >
+                                                  -
+                                             </button>
+                                        </div>
+                                   </div>
+
+                                   <button
+                                        className="gift-buy-btn"
+                                        onClick={handleBuyClick}
+                                        disabled={!canBuy}
+                                   >
+                                        <i className="icon-bag-2" style={{ marginLeft: 8 }}></i>
+                                        {submitting
+                                             ? "در حال ثبت..."
+                                             : isOutOfStock
+                                                  ? "ناموجود"
+                                                  : !isAffordable
+                                                       ? "امتیاز کافی نیست"
+                                                       : "خرید با امتیاز"}
+                                   </button>
+                              </div>
                          </div>
                     </div>
                </div>

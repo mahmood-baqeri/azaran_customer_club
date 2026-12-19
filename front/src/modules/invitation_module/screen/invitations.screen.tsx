@@ -67,88 +67,90 @@ export default function InvitationsScreen() {
           <>
                <Header showBack showLogo={false} menuBg="transparent" />
 
-               <div className="inv-body">
+               <div className="inv-body display-grid-wrapper">
 
                     <MyImage src={ICONS.invitation_header} className="w-100 banner" />
 
+                    <div className="body-section pt-4 display-grid">
 
-                    <div className="body-section pt-4">
-                         {/* ✅ کارت خلاصه (Summary Card) */}
-                         <div className="inv-card">
-                              <div className="inv-card-header">
-                                   <h2 className="inv-card-title fs-16 fw-600">همکاران دعوت شده: {totalInvited.toLocaleString("fa-IR")}</h2>
-                                   {totalCoins > 0 && (
-                                        <span className="inv-badge">
-                                             <MyImage src={ICONS.coin} className="w__20 ms-1" />
-                                             <span className="fs-13 color-primary fw-500">{totalCoins.toLocaleString("fa-IR")} سکه دریافت شد</span>
+                         <div className="">
+                              {/* ✅ کارت خلاصه (Summary Card) */}
+                              <div className="inv-card">
+                                   <div className="inv-card-header">
+                                        <h2 className="inv-card-title fs-16 fw-600">همکاران دعوت شده: {totalInvited.toLocaleString("fa-IR")}</h2>
+                                        {totalCoins > 0 && (
+                                             <span className="inv-badge">
+                                                  <MyImage src={ICONS.coin} className="w__20 ms-1" />
+                                                  <span className="fs-13 color-primary fw-500">{totalCoins.toLocaleString("fa-IR")} سکه دریافت شد</span>
 
-                                        </span>
-                                   )}
-                              </div>
+                                             </span>
+                                        )}
+                                   </div>
 
-                              <div className="inv-avatars-row">
-                                   {loading ? (
-                                        <p className="text-muted fs-14">در حال بارگذاری...</p>
-                                   ) : invitations.length === 0 ? (
-                                        <p className="text-muted fs-14">هنوز کسی را دعوت نکرده‌اید.</p>
-                                   ) : (
-                                        invitations.map((inv) => (
-                                             <div key={inv.id} className="inv-avatar-item">
-                                                  <div className="inv-avatar-wrap">
-                                                       {inv.user?.avatar ? (
-                                                            <img src={full(inv.user.avatar)} alt={inv.user.name} className="inv-avatar-img" />
-                                                       ) : (
-                                                            <div className="inv-avatar-placeholder">
-                                                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="#a0aec0" stroke="none"><circle cx="12" cy="8" r="4" /><path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8" /></svg>
-                                                            </div>
-                                                       )}
+                                   <div className="inv-avatars-row">
+                                        {loading ? (
+                                             <p className="text-muted fs-14">در حال بارگذاری...</p>
+                                        ) : invitations.length === 0 ? (
+                                             <p className="text-muted fs-14">هنوز کسی را دعوت نکرده‌اید.</p>
+                                        ) : (
+                                             invitations.map((inv) => (
+                                                  <div key={inv.id} className="inv-avatar-item">
+                                                       <div className="inv-avatar-wrap">
+                                                            {inv.user?.avatar ? (
+                                                                 <img src={full(inv.user.avatar)} alt={inv.user.name} className="inv-avatar-img" />
+                                                            ) : (
+                                                                 <div className="inv-avatar-placeholder">
+                                                                      <svg width="24" height="24" viewBox="0 0 24 24" fill="#a0aec0" stroke="none"><circle cx="12" cy="8" r="4" /><path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8" /></svg>
+                                                                 </div>
+                                                            )}
 
-                                                       {/* نشان تایید (تیک سبز) */}
-                                                       {inv.is_registered && (
-                                                            <div className="inv-avatar-check">
-                                                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="#fff" stroke="#10b981" strokeWidth="3"><polyline points="20 6 9 17 4 12" /></svg>
+                                                            {/* نشان تایید (تیک سبز) */}
+                                                            {inv.is_registered && (
+                                                                 <div className="inv-avatar-check">
+                                                                      <svg width="12" height="12" viewBox="0 0 24 24" fill="#fff" stroke="#10b981" strokeWidth="3"><polyline points="20 6 9 17 4 12" /></svg>
+                                                                 </div>
+                                                            )}
+                                                       </div>
+
+                                                       {/* نمایش شماره یا نام */}
+                                                       <span className="inv-avatar-name">
+                                                            {inv.user?.name || inv.invited_mobile}
+                                                       </span>
+
+                                                       {/* نمایش سکه برای جوایز */}
+                                                       {inv.is_rewarded && (
+                                                            <div className="inv-avatar-coin">
+                                                                 <img src="/assets/coin_15.png" alt="coin" width={12} height={12} />
+                                                                 <span>۲۰</span>
                                                             </div>
                                                        )}
                                                   </div>
+                                             ))
+                                        )}
+                                   </div>
 
-                                                  {/* نمایش شماره یا نام */}
-                                                  <span className="inv-avatar-name">
-                                                       {inv.user?.name || inv.invited_mobile}
-                                                  </span>
-
-                                                  {/* نمایش سکه برای جوایز */}
-                                                  {inv.is_rewarded && (
-                                                       <div className="inv-avatar-coin">
-                                                            <img src="/assets/coin_15.png" alt="coin" width={12} height={12} />
-                                                            <span>۲۰</span>
-                                                       </div>
-                                                  )}
-                                             </div>
-                                        ))
-                                   )}
+                                   <p className="inv-hint">
+                                        بعد از تایید مدارک شغلی همکاران معرفی شده، ۲۰ امتیاز به حساب شما واریز می‌شود.
+                                   </p>
                               </div>
 
-                              <p className="inv-hint">
-                                   بعد از تایید مدارک شغلی همکاران معرفی شده، ۲۰ امتیاز به حساب شما واریز می‌شود.
-                              </p>
-                         </div>
 
 
-
-                         {/* ✅ کد معرف */}
-                         <div className="inv-code-box">
-                              <span className="inv-code-label">کد معرف:</span>
-                              <div className="inv-code-value" onClick={handleCopyCode}>
-                                   <span style={{ direction: "ltr" }}>{referralCode}</span>
-                                   <MyImage src={ICONS.copy} width={22} />
+                              {/* ✅ کد معرف */}
+                              <div className="inv-code-box">
+                                   <span className="inv-code-label">کد معرف:</span>
+                                   <div className="inv-code-value" onClick={handleCopyCode}>
+                                        <span style={{ direction: "ltr" }}>{referralCode}</span>
+                                        <MyImage src={ICONS.copy} width={22} />
+                                   </div>
                               </div>
-                         </div>
 
+                         </div>
 
                          {/* ✅ دکمه ارسال پیامک */}
                          {inviteMessage && (
                               <a
-                                   className="auth-btn mt-3 d-flex align-items-center justify-content-center"
+                                   className="auth-btn mt-3 d-flex align-items-center justify-content-center display-grid-end-section"
                                    href={smsLink}
                                    onClick={() => {
                                         void navigator.clipboard?.writeText(inviteMessage).catch(() => undefined);
@@ -157,7 +159,6 @@ export default function InvitationsScreen() {
                                    ارسال پیامک دعوت
                               </a>
                          )}
-
                     </div>
                </div>
           </>

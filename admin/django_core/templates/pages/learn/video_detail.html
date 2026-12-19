@@ -1,0 +1,23 @@
+{% extends "pages/learn/video_base.html" %}
+{% block learn_heading %}{{ item.title }}{% endblock %}
+{% block learn_content %}
+<div class="card custom-card"><div class="card-body">
+  <p>دسته: {{ item.category|default_if_none:"—" }}</p>
+  {% if item.video %}
+    <video src="{{ item.video.url }}" controls playsinline preload="metadata" class="w-100 rounded" style="max-width:720px"></video>
+  {% else %}<p>برای این رکورد قدیمی هنوز ویدیو بارگذاری نشده است.</p>{% endif %}
+  <div class="d-flex flex-wrap mt-3">
+    {% if 'LearnUpdate' in adminAccess %}
+      <a class="btn btn-primary ml-2" href="{% url 'app_learn:learn_update' item.pk %}">ویرایش</a>
+      <form method="post" class="ml-2" action="{% url 'app_learn:learn_toggle_active' item.pk %}">{% csrf_token %}
+        <button class="btn btn-outline-secondary" type="submit">{% if item.is_active %}غیرفعال کردن{% else %}فعال کردن{% endif %}</button>
+      </form>
+    {% endif %}
+    {% if 'LearnDelete' in adminAccess %}
+      <form method="post" action="{% url 'app_learn:learn_delete' item.pk %}" onsubmit="return confirm('این آموزش حذف شود؟')">{% csrf_token %}
+        <button class="btn btn-outline-danger" type="submit">حذف</button>
+      </form>
+    {% endif %}
+  </div>
+</div></div>
+{% endblock %}

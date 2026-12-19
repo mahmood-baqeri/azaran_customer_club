@@ -61,7 +61,7 @@ export default function GalleryDetailScreen() {
                               <span>{gallery.user?.name || "کاربر"}</span>
                               <span className="g-loc de">
                                    <MyImage src={ICONS.location_2} width={22} />
-                                   {gallery.location || "نامشخص"}
+                                   {gallery.province?.name ?? (gallery.location || "نامشخص")}
                               </span>
                          </div>
 

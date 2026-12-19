@@ -56,9 +56,9 @@
                         {% else %}
                           <span class="text-muted small">بدون کپشن</span>
                         {% endif %}
-                        {% if g.location %}
+                        {% if g.location_display %}
                           <br />
-                          <small class="text-muted"><i class="fe fe-map-pin mr-1"></i>{{ g.location|truncatechars:30 }}</small>
+                          <small class="text-muted"><i class="fe fe-map-pin mr-1"></i>{{ g.location_display|truncatechars:30 }}</small>
                         {% endif %}
                       </td>
                       <td>

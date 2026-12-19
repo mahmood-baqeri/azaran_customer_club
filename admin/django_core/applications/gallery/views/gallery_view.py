@@ -38,7 +38,7 @@ logger = logging.getLogger(__name__)
 def _filtered_galleries_qs(request):
     qs = (
         Gallery.objects
-        .select_related("user")
+        .select_related("user", "province")
         .annotate(like_count=Count("likes", distinct=True))
     )
 
@@ -46,7 +46,7 @@ def _filtered_galleries_qs(request):
     if q:
         cond = (
             Q(caption__icontains=q)
-            | Q(location__icontains=q)
+            | Q(location__icontains=q) | Q(province__name__icontains=q)
             | Q(user__first_name__icontains=q)
             | Q(user__last_name__icontains=q)
             | Q(user__mobile__icontains=q)
@@ -146,7 +146,7 @@ def gallery_export(request):
             g.user.full_name if g.user else "",
             g.user.mobile if g.user else "",
             g.caption or "",
-            g.location or "",
+            g.location_display or "",
             g.like_count,
             g.get_status_display(),
             g.created_at.strftime("%Y-%m-%d %H:%M") if g.created_at else "",
@@ -264,14 +264,14 @@ def gallery_update(request, id):
 def gallery_detail(request, id):
     RequiredAccess(request, "GalleryRead")
     g = get_object_or_404(
-        Gallery.objects.select_related("user"),
+        Gallery.objects.select_related("user", "province"),
         id=id,
     )
 
     likes = (
         GalleryLike.objects
         .filter(gallery=g)
-        .select_related("user")
+        .select_related("user", "province")
         .order_by("-created_at")
     )
 

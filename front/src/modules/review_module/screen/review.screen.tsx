@@ -11,14 +11,15 @@ import "../../../shared/styles/review.css";
 import MyImage from "../../../shared/components/image-show";
 import { ICONS } from "../../../shared/constants/icons";
 import { useLayout } from "../../../app/contexts/layout-context";
+import { BsCaretLeftFill } from "react-icons/bs";
 
 // تعریف گزینه‌های نظرسنجی
 const OPTIONS: { value: AnswerValue; label: string; background: string; svg: React.ReactNode }[] = [
-     { value: "very_little", label: "خیلی ناراضی", background: "#ff8080", svg: <MyImage src={ICONS.emoji_png_001} className="w__30 faq-replay-icon" /> },
-     { value: "little", label: "ناراضی", background: "#F8BCBC", svg: <MyImage src={ICONS.emoji_png_002} className="w__30 faq-replay-icon" /> },
-     { value: "average", label: "متوسط", background: "#feea8b", svg: <MyImage src={ICONS.emoji_png_003} className="w__30 faq-replay-icon" /> },
-     { value: "a_lot", label: "راضی", background: "#CFF9F6", svg: <MyImage src={ICONS.emoji_png_004} className="w__30 faq-replay-icon" /> },
-     { value: "very_much", label: "خیلی راضی", background: "#8ceae3", svg: <MyImage src={ICONS.emoji_svg_005} className="w__30 faq-replay-icon" /> },
+     { value: "very_little", label: "خیلی ناراضی", background: "#ff8080", svg: <MyImage src={ICONS.emoji_png_001} className="w__30 review-replay-icon" /> },
+     { value: "little", label: "ناراضی", background: "#F8BCBC", svg: <MyImage src={ICONS.emoji_png_002} className="w__30 review-replay-icon" /> },
+     { value: "average", label: "متوسط", background: "#feea8b", svg: <MyImage src={ICONS.emoji_png_003} className="w__30 review-replay-icon" /> },
+     { value: "a_lot", label: "راضی", background: "#CFF9F6", svg: <MyImage src={ICONS.emoji_png_004} className="w__30 review-replay-icon" /> },
+     { value: "very_much", label: "خیلی راضی", background: "#8ceae3", svg: <MyImage src={ICONS.emoji_svg_005} className="w__30 review-replay-icon" /> },
 ];
 
 const QUESTIONS_PER_PAGE = 3;
@@ -151,7 +152,7 @@ export default function ReviewScreen() {
                               return (
                                    <div key={q.id} className="review-card">
                                         <div className="review-question-header">
-                                             <span className="rq-arrow">◀</span>
+                                             <BsCaretLeftFill className="rq-arrow" />
                                              <h3 className="rq-text">{q.question}</h3>
                                         </div>
 

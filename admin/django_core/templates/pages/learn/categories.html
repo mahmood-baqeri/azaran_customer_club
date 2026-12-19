@@ -1,0 +1,14 @@
+{% extends "pages/learn/video_base.html" %}
+{% block learn_heading %}دسته‌بندی آموزش{% endblock %}
+{% block learn_content %}
+<div class="card custom-card"><div class="card-body">
+  {% if 'LearnCreate' in adminAccess %}<a class="btn btn-primary mb-3" href="{% url 'app_learn:category_create' %}">افزودن دسته</a>{% endif %}
+  <div class="table-responsive"><table class="table table-striped">
+    <thead><tr><th>عنوان</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+    <tbody>{% for item in categories %}
+      <tr><td>{{ item.title }}</td><td>{% if item.is_active %}فعال{% else %}غیرفعال{% endif %}</td>
+      <td>{% if 'LearnUpdate' in adminAccess %}<a href="{% url 'app_learn:category_update' item.pk %}">ویرایش</a>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="3">دسته‌ای ثبت نشده است.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div></div>
+{% endblock %}
