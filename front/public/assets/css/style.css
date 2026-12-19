@@ -48,6 +48,11 @@ html {
   padding-right: 0 !important;
   background: #f4f3f8;
   background: #fff;
+  height: 100%;
+}
+
+#root {
+  height: 100%;
 }
 
 button,
@@ -133,11 +138,11 @@ img {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  height: calc(100vh - 100px);
+  height: 100%;
 }
 
 .page-content-wrapper {
-  /* height: 100vh; */
+  height: 100%;
   /* یا 100% اگر والد آن ارتفاع دارد */
   display: flex;
   /* flex-direction: column;
@@ -236,6 +241,33 @@ img {
   height: calc(100vh - 150px)
 }
 
+.min__h_50 {
+  min-height: 50px;
+}
+
+.min__h_60 {
+  min-height: 60px;
+}
+
+.min__h_70 {
+  min-height: 70px;
+}
+
+.min__h_80 {
+  min-height: 80px;
+}
+
+.min__h_100 {
+  min-height: 100px;
+}
+
+.min__h_120 {
+  min-height: 120px;
+}
+
+.min__h_150 {
+  min-height: 150px;
+}
 
 input:required,
 textarea:required {

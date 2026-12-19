@@ -1,4 +1,4 @@
-import { createPortal } from "react-dom";
+// import { createPortal } from "react-dom";
 // src/app/layouts/header.tsx
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -13,6 +13,7 @@ import "../../shared/styles/header.css";
 import { ICONS } from "../../shared/constants/icons";
 import { SCORE_ROUTES } from "../../modules/score_module/routes";
 import { useLevel } from "../../modules/user_module/hooks/use-level";
+import { BsChevronRight } from "react-icons/bs";
 
 
 type MenuBg = "white" | "transparent" | "gray";
@@ -38,8 +39,26 @@ interface HeaderProps {
      action?: React.ReactNode;
 }
 
-function HeaderPosition({ children, size = "big" }: { children: ReactNode; size?: string }) {
+// function HeaderPosition({ children, size = "big" }: { children: ReactNode; size?: string }) {
+//      const [mobile, setMobile] = useState(() => window.matchMedia("(max-width: 767px)").matches);
+//      useEffect(() => {
+//           const query = window.matchMedia("(max-width: 767px)");
+//           const update = () => setMobile(query.matches);
+//           query.addEventListener("change", update);
+//           update();
+//           return () => query.removeEventListener("change", update);
+//      }, []);
+//      if (!mobile) return children;
+//      return <>
+//           <div className={`header-mobile-spacer header-area-height--${size}`} aria-hidden="true" />
+//           {createPortal(<div className="header-mobile-fixed" dir="rtl">{children}</div>, document.body)}
+//      </>;
+// }
+
+
+function HeaderPosition({ children, size = "big" }: { children: ReactNode; size?: string; }) {
      const [mobile, setMobile] = useState(() => window.matchMedia("(max-width: 767px)").matches);
+
      useEffect(() => {
           const query = window.matchMedia("(max-width: 767px)");
           const update = () => setMobile(query.matches);
@@ -47,12 +66,19 @@ function HeaderPosition({ children, size = "big" }: { children: ReactNode; size?
           update();
           return () => query.removeEventListener("change", update);
      }, []);
+
      if (!mobile) return children;
-     return <>
-          <div className={`header-mobile-spacer header-area-height--${size}`} aria-hidden="true" />
-          {createPortal(<div className="header-mobile-fixed" dir="rtl">{children}</div>, document.body)}
-     </>;
+
+     return (
+          <>
+               <div className={`header-mobile-spacer header-area-height--${size}`} aria-hidden="true" />
+               <div className="header-mobile-fixed" dir="rtl">
+                    {children}
+               </div>
+          </>
+     );
 }
+
 
 export default function Header({
      title,
@@ -131,7 +157,9 @@ export default function Header({
                                         onClick={handleBack}
                                         aria-label="بازگشت"
                                    >
-                                        <i className="icon-arrow-right-3 fw-900"></i>
+                                        {/* <i className="icon-arrow-right-3 fw-900"></i> */}
+
+                                        <BsChevronRight />
                                    </button>
                               ) : (
                                    <div className="menu-btn">

@@ -76,9 +76,9 @@ export default function ProjectForm({ initialData, onChange }: Props) {
           const errors: FormValidationErrors = {};
 
           if (address.trim().length <= 3) {
-               errors.address = "آدرس محل اجرا را وارد کنید (حداقل ۴ کاراکتر)";
+               errors.address = "آدرس محل اجرا را وارد کنید (حداقل 20 کاراکتر)";
           } else if (!adressValid) {
-               errors.address = "آدرس باید بین ۱۰ تا ۲۰۰ کاراکتر باشد";
+               errors.address = "آدرس باید بین 20 تا ۲۰۰ کاراکتر باشد";
           }
 
           if (!completionDate) {
@@ -167,6 +167,7 @@ export default function ProjectForm({ initialData, onChange }: Props) {
                               errorMessage="لطفاً یک عدد معتبر وارد کنید"
                               className="proj-input"
                               onValidityChange={setUnitValid}
+                              required
                               max={100}
                          />
                     </div>
@@ -176,13 +177,13 @@ export default function ProjectForm({ initialData, onChange }: Props) {
                <TextInput
                     value={address}
                     onChange={setAddress}
-                    minLength={10}
+                    minLength={20}
                     maxLength={200}
                     className="proj-input"
                     onValidityChange={setAddressValid}
                     required
                     placeholder="استان، شهر، خیایان، کوچه، پلاک"
-                    errorMessage="آدرس باید بین 10 تا 200 کاراکتر باشد"
+                    errorMessage="آدرس باید بین 20 تا 200 کاراکتر باشد"
                />
 
                <label className="proj-label mt-1">تلفن مالک/پیمانکار</label>
@@ -191,6 +192,7 @@ export default function ProjectForm({ initialData, onChange }: Props) {
                     className="proj-input"
                     onValidityChange={setValidMobile}
                     onChange={(raw) => setOwnerMobile(raw)}
+                    required
                     errorMessage="شماره باید با ۰۹ شروع شده و ۱۱ رقم باشد"
                />
 

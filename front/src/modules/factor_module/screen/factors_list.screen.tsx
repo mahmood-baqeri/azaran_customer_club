@@ -46,7 +46,7 @@ export default function FactorsListScreen() {
                     btnBg="lightBlue"
                     action={
                          <a href={FACTOR_ROUTES.create} className="header-action-btn">
-                              <span className="color-primary fs-16 fw-400 me-1"><span className="fw-700 fs-25"> +</span>ثبت فاکتور</span>
+                              <span className="color-primary fs-16 fw-400"><span className="fw-700 fs-25 ms-2"> +</span>ثبت فاکتور</span>
                          </a>
                     }
                />

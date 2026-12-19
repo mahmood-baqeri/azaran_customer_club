@@ -157,37 +157,39 @@ export default function CreateProjectScreen() {
                     btnBg="lightBlue"
                />
 
-               <div className="body-section pt-0">
-                    {savedProjectId && (
-                         <div className="proj-body" style={{ paddingBottom: 0 }}>
-                              <div className="proj-success-banner bg-9 color-primary mt-3">
-                                   ✅ اطلاعات ذخیره شده است. می‌توانید ویرایش کنید یا تصاویر را بارگذاری نمایید.
+               <div className="pt-0 px-2 display-grid">
+                    <div className="div">
+                         {savedProjectId && (
+                              <div className="proj-body" style={{ paddingBottom: 0 }}>
+                                   <div className="proj-success-banner bg-9 color-primary mt-3">
+                                        ✅ اطلاعات ذخیره شده است. می‌توانید ویرایش کنید یا تصاویر را بارگذاری نمایید.
+                                   </div>
                               </div>
-                         </div>
-                    )}
+                         )}
 
-                    <ProjectForm initialData={initialData} onChange={handleFormChange} />
+                         <ProjectForm initialData={initialData} onChange={handleFormChange} />
 
-                    <div className="proj-body mb-5">
-                         <p className="fs-12 mb-2">همکاران این پروژه (اختیاری)</p>
-                         <button
-                              type="button"
-                              aria-disabled={!savedProjectId}
-                              className="proj-add-colleague-btn mb-3"
-                              onClick={() => {
-                                   if (!savedProjectId) {
-                                        setShowSaveReminder(true);
-                                        return;
-                                   }
-                                   setShowColleagues(true);
-                              }}
-                              style={{ border: "1.5px dashed #14306b", color: "#14306b" }}
-                         >
-                              <MyImage src={ICONS.user_add} className="w__20 " />
-                              <span className="mt-1"> افزودن همکاران</span>
-                         </button>
-                         <div className="proj-save-reminder" role="status">
-                              {!savedProjectId && showSaveReminder && "برای افزودن همکار، ابتدا پروژه را ثبت کنید."}
+                         <div className="proj-body mb-5">
+                              <p className="fs-12 mb-2">همکاران این پروژه (اختیاری)</p>
+                              <button
+                                   type="button"
+                                   aria-disabled={!savedProjectId}
+                                   className="proj-add-colleague-btn mb-3"
+                                   onClick={() => {
+                                        if (!savedProjectId) {
+                                             setShowSaveReminder(true);
+                                             return;
+                                        }
+                                        setShowColleagues(true);
+                                   }}
+                                   style={{ border: "1.5px dashed #14306b", color: "#14306b" }}
+                              >
+                                   <MyImage src={ICONS.user_add} className="w__20 " />
+                                   <span className="mt-1"> افزودن همکاران</span>
+                              </button>
+                              <div className="proj-save-reminder" role="status">
+                                   {!savedProjectId && showSaveReminder && "برای افزودن همکار، ابتدا پروژه را ثبت کنید."}
+                              </div>
                          </div>
                     </div>
 

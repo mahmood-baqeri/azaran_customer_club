@@ -163,6 +163,12 @@
      font-size: 1.5rem;
 }
 
+.back-button svg {
+     stroke-width: 3px;
+     height: .8rem;
+     width: .8rem;
+}
+
 /* ===== امتیاز کاربر ===== */
 .my-scores {
      display: flex;
@@ -373,7 +379,7 @@
 
 .header-action-btn {
      margin-right: auto;
-     padding: 7px 18px;
+     padding: 3px 18px;
      border-radius: 11px;
      background: #dce8fa;
      font-size: 13px;
@@ -391,16 +397,24 @@
           z-index: 1030;
           padding-top: env(safe-area-inset-top, 0px);
           background: #fff;
-     }
-
-     .header-mobile-fixed .header-area {
-          /* position: relative;
-          inset: auto;
-          z-index: auto; */
+          width: 100%;
      }
 
      .header-mobile-spacer {
+          height: 85px;
           padding-top: env(safe-area-inset-top, 0px);
           box-sizing: content-box;
+     }
+
+     .header-mobile-spacer.header-area-height--small {
+          height: 65px;
+     }
+
+     .header-mobile-spacer.header-area-height--big {
+          height: 85px;
+     }
+
+     .transparent-header-page .header-mobile-spacer {
+          height: 0;
      }
 }

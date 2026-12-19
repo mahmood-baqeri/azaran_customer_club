@@ -31,7 +31,17 @@
      color: var(--primary-color);
 }
 
+.home-page-element {
+     position: relative;
+     top: 80px;
+     padding: 12px;
+}
+
 /* ################################################# */
 /* ################################################# */
 /* ################################################# */
-@media (min-width:768px) {}
+@media (min-width:768px) {
+     .home-page-element {
+          top: 0px;
+     }
+}

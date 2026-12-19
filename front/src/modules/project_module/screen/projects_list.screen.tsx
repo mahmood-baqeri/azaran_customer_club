@@ -57,7 +57,7 @@ export default function ProjectsListScreen() {
                <Header title="پروژه‌های من" showBack showLogo={false}
                     action={
                          <a href={PROJECT_ROUTES.create} className="header-action-btn">
-                              <span className="color-primary fs-16 fw-400 me-1"><span className="fw-700 fs-25"> +</span> ثبت پروژه</span>
+                              <span className="color-primary fs-16 fw-400"><span className="fw-700 fs-25 ms-2"> +</span> ثبت پروژه</span>
                          </a>
                     }
                />
@@ -88,7 +88,11 @@ export default function ProjectsListScreen() {
                          </div>
                     </div>
 
-                    <h3 className="proj-section-title">لیست پروژه ها</h3>
+
+                    {projects.length > 0 && <div className="proj-history-card bg-4">
+                         <h3 className="proj-section-title">تاریخچه پروژه‌ها</h3></div>
+                    }
+
 
                     <div className="proj-history-list">
                          {projects.map(p => {

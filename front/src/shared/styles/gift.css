@@ -11,7 +11,7 @@
      background: #e8eefc;
      border: none;
      border-radius: 5px;
-     padding: 8px;
+     padding: 10px;
      display: flex;
      flex-direction: column;
      align-items: center;
@@ -19,6 +19,7 @@
      cursor: pointer;
      transition: transform 0.15s ease;
      overflow: hidden;
+     height: 260px;
 }
 
 .gift-card:active {
@@ -26,42 +27,41 @@
 }
 
 .gift-card-price {
-     position: absolute;
-     top: 20px;
-     left: 12px;
      display: flex;
      align-items: center;
-     gap: 4px;
-     font-size: 12px;
+     gap: 6px;
+     font-size: 15px;
      font-weight: 800;
      color: var(--primary-color);
      flex-direction: row-reverse;
+     justify-content: flex-start;
+     width: 100%;
+     margin-top: 6px;
 }
 
 .gift-card-price img {
-     width: 16px;
-     height: 16px;
+     width: 25px;
+     height: 25px;
 }
 
 .gift-card-image {
-     width: 90px;
-     height: 90px;
-     margin: 25px 0 10px;
+     width: 100%;
+     height: 140px;
+     margin: 12px 0 20px;
      display: flex;
      align-items: center;
      justify-content: center;
 }
 
 .gift-card-image img {
-     max-width: 100%;
-     max-height: 100%;
-     object-fit: contain;
+     width: 100%;
+     height: 100%;
      mix-blend-mode: multiply;
      /* حذف پس‌زمینه سفید عکس‌ها */
 }
 
 .gift-card-title {
-     font-size: 12px;
+     font-size: 15px;
      font-weight: 700;
      color: var(--primary-color);
      text-align: center;
@@ -88,6 +88,7 @@
      width: 70%;
      height: 70%;
      object-fit: contain;
+     mix-blend-mode: multiply;
 }
 
 .gift-thumbnails {
@@ -224,12 +225,12 @@
 .gift-detail-section {
      width: 100%;
      max-width: 430px;
-     min-height: 100vh;
      background: #ffffff;
      display: flex;
      flex-direction: column;
      position: relative;
      overflow: hidden;
+     height: 100%;
 }
 
 .gift-body {
@@ -329,14 +330,15 @@
    نوار پیشرفت بالای کارت هدیه
    ========================================================= */
 .gift-card-topbar {
-     position: absolute;
-     top: 0;
-     left: 10%;
+     /* position: absolute;
+     top: 10px;
+     left: 10%; */
+     width: 100%;
      right: 10%;
-     height: 5px;
+     height: 7px;
      background: #fff;
      /* رنگ پس‌زمینه نوار (خالی) */
-     border-radius: 2px;
+     border-radius: 10px;
      overflow: hidden;
      /* برای اینکه داخل گوشه‌های گرد بماند */
 }

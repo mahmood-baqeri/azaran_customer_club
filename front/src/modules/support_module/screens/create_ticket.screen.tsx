@@ -95,7 +95,7 @@ export default function CreateTicketScreen() {
     <>
       <Header title="پشتیبانی" showBack showLogo={false} btnBg="lightBlue" />
 
-      <div className="display-grid body-section h__calc_140 pt-1">
+      <div className="display-grid body-section pt-1">
 
         <div className="support-body">
           <h2 className="support-title">چگونه می‌توانیم به شما کمک کنیم؟</h2>

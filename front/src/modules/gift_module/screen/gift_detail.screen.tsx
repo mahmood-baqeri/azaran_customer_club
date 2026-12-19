@@ -11,7 +11,7 @@ import { GIFT_ROUTES } from "../routes";
 import OrderCertificateModal from "../../../shared/components/modal/order/certificate-modal";
 import OrderCheckoutModal from "../../../shared/components/modal/order/checkout-modal";
 import "../../../shared/styles/gift.css";
-import "../../../shared/styles/gift-detail.css";
+
 import { USER_ROUTES } from "../../user_module/routes";
 import { useLayout } from "../../../app/contexts/layout-context";
 
