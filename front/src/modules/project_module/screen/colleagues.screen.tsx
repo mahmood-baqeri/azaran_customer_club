@@ -35,10 +35,17 @@ export default function ColleaguesScreen() {
 
      const colleagues = project.colleagues || [];
      const isLocked = project.status !== "pending";
-     const totalPercent = colleagues
+     // const totalPercent = colleagues
+     //      .filter((c) => c.is_active)
+     //      .reduce((sum, c) => sum + c.percent, 0);
+     // const remainingPercent = Math.max(0, 100 - totalPercent);
+
+
+     const usedPercent = colleagues
           .filter((c) => c.is_active)
           .reduce((sum, c) => sum + c.percent, 0);
-     const remainingPercent = Math.max(0, 100 - totalPercent);
+     const totalPercent = Math.max(0, 100 - usedPercent); // معکوس
+     const remainingPercent = usedPercent;
 
      const handleToggle = async (colleagueId: number) => {
           try {
@@ -59,6 +66,7 @@ export default function ColleaguesScreen() {
                MyNotification("خطا", extractErrorMessage(err, "خطا در حذف"), "error");
           }
      };
+
 
      return (
           <>

@@ -39,22 +39,6 @@ interface HeaderProps {
      action?: React.ReactNode;
 }
 
-// function HeaderPosition({ children, size = "big" }: { children: ReactNode; size?: string }) {
-//      const [mobile, setMobile] = useState(() => window.matchMedia("(max-width: 767px)").matches);
-//      useEffect(() => {
-//           const query = window.matchMedia("(max-width: 767px)");
-//           const update = () => setMobile(query.matches);
-//           query.addEventListener("change", update);
-//           update();
-//           return () => query.removeEventListener("change", update);
-//      }, []);
-//      if (!mobile) return children;
-//      return <>
-//           <div className={`header-mobile-spacer header-area-height--${size}`} aria-hidden="true" />
-//           {createPortal(<div className="header-mobile-fixed" dir="rtl">{children}</div>, document.body)}
-//      </>;
-// }
-
 
 function HeaderPosition({ children, size = "big" }: { children: ReactNode; size?: string; }) {
      const [mobile, setMobile] = useState(() => window.matchMedia("(max-width: 767px)").matches);
@@ -80,27 +64,15 @@ function HeaderPosition({ children, size = "big" }: { children: ReactNode; size?
 }
 
 
-export default function Header({
-     title,
-     showBack = false,
-     backTo,
-     showLogo = true,
-     menuBg = "white",
-     btnBg = "gray",
-     menuHi = "small",
-     action,
-}: HeaderProps) {
+export default function Header({ title, showBack = false, backTo, showLogo = true, menuBg = "white", btnBg = "gray", menuHi = "small", action }: HeaderProps) {
      const navigate = useNavigate();
      const { settings } = useSettings();
      const { user } = useUser();
      const { logout } = useAuth();
      const { isOstadkar, isAminTojar, nature } = useLevel();
-
      const menuButton = useRef<HTMLButtonElement>(null);
      const [isMenuOpen, setIsMenuOpen] = useState(false);
-
      const closeMenu = () => setIsMenuOpen(false);
-
      const handleLogout = () => {
           setIsMenuOpen(false);
           setTimeout(() => logout(), 280);
@@ -116,126 +88,124 @@ export default function Header({
 
      const displayName = user?.name || "کاربر عزیز";
 
-     // const avatarRaw = user?.avatar ?? null;
-     // const displayAvatar: string | undefined =
-     //      typeof avatarRaw === "string" && avatarRaw.length > 0
-     //           ? avatarRaw.startsWith("http")
-     //                ? avatarRaw
-     //                : `${DOMAIN}${avatarRaw}`
-     //           : undefined;
-
      const displayScore: string | number = user?.score && typeof user.score === "object" ? user.score.current_balance ?? 0 : 0;
 
      const logo = settings?.Logo;
 
      if (!user && !settings) {
           return (
-               <HeaderPosition><div className="header-area">
-                    <div className="container header-inner">
-                         <div className="header-side header-side--start">
-                              <div className="skeleton-avatar" />
-                         </div>
-                         <div className="header-center" />
-                         <div className="header-side header-side--end">
-                              <div className="skeleton-logo" />
+               <HeaderPosition>
+                    <div className="header-area">
+                         <div className="container header-inner">
+                              <div className="header-side header-side--start">
+                                   <div className="skeleton-avatar" />
+                              </div>
+                              <div className="header-center" />
+                              <div className="header-side header-side--end">
+                                   <div className="skeleton-logo" />
+                              </div>
                          </div>
                     </div>
-               </div></HeaderPosition>
+               </HeaderPosition>
           );
      }
 
      return (
           <>
-               <HeaderPosition size={menuHi}><div className={`header-area header-area--${menuBg} header-area-height--${menuHi}`}>
-                    <div className={`container header-inner ${!showBack ? "header-inner-grid" : ""}`}>
-                         {/* سمت راست: دکمه بازگشت یا منو/آواتار */}
-                         <div className="header-side header-side--start">
-                              {showBack ? (
-                                   <button
-                                        type="button"
-                                        className={`back-button header-back-btn--${btnBg}`}
-                                        onClick={handleBack}
-                                        aria-label="بازگشت"
-                                   >
-                                        {/* <i className="icon-arrow-right-3 fw-900"></i> */}
-
-                                        <BsChevronRight />
-                                   </button>
-                              ) : (
-                                   <div className="menu-btn">
+               <HeaderPosition size={menuHi}>
+                    <div className={`header-area header-area--${menuBg} header-area-height--${menuHi}`}>
+                         <div className={`container header-inner ${!showBack ? "header-inner-grid" : ""}`}>
+                              {/* سمت راست: دکمه بازگشت یا منو/آواتار */}
+                              <div className="header-side header-side--start">
+                                   {showBack ? (
                                         <button
                                              type="button"
-                                             className="menu-toggle"
-                                             ref={menuButton}
-                                             onClick={() => setIsMenuOpen(open => !open)}
-                                             aria-label="باز کردن منو"
-                                             aria-expanded={isMenuOpen}
+                                             className={`back-button header-back-btn--${btnBg}`}
+                                             onClick={handleBack}
+                                             aria-label="بازگشت"
                                         >
-                                             {/* <MyImage
+                                             {/* <i className="icon-arrow-right-3 fw-900"></i> */}
+
+                                             <BsChevronRight />
+                                        </button>
+                                   ) : (
+                                        <div className="menu-btn">
+                                             <button
+                                                  type="button"
+                                                  className="menu-toggle"
+                                                  ref={menuButton}
+                                                  onClick={() => setIsMenuOpen(open => !open)}
+                                                  aria-label="باز کردن منو"
+                                                  aria-expanded={isMenuOpen}
+                                             >
+                                                  {/* <MyImage
                                                   src={displayAvatar}
                                                   className="rounded-100 user-avatar"
                                                   def="/assets/avatar.png"
                                                   alt="avatar"
                                              /> */}
-                                             {nature == "executive" ?
-                                                  <>
-                                                       {isOstadkar
-                                                            ? <MyImage src={ICONS.ostadkar_2} className="rounded-100 user-avatar" def="/assets/avatar.png" />
-                                                            : <MyImage src={ICONS.ostadkar_1} className="rounded-100 user-avatar" def="/assets/avatar.png" />}
-                                                  </> : <>
-                                                       {isAminTojar
-                                                            ? <MyImage src={ICONS.bazargan_2} className="rounded-100 user-avatar" def="/assets/avatar.png" />
-                                                            : <MyImage src={ICONS.bazargan_1} className="rounded-100 user-avatar" def="/assets/avatar.png" />}
-                                                  </>
-                                             }
+                                                  {nature == "executive" ?
+                                                       <>
+                                                            {isOstadkar
+                                                                 ? <MyImage src={ICONS.ostadkar_2} className="rounded-100 user-avatar" def="/assets/avatar.png" />
+                                                                 : <MyImage src={ICONS.ostadkar_1} className="rounded-100 user-avatar" def="/assets/avatar.png" />}
+                                                       </> : <>
+                                                            {isAminTojar
+                                                                 ? <MyImage src={ICONS.bazargan_2} className="rounded-100 user-avatar" def="/assets/avatar.png" />
+                                                                 : <MyImage src={ICONS.bazargan_1} className="rounded-100 user-avatar" def="/assets/avatar.png" />}
+                                                       </>
+                                                  }
 
-                                        </button>
+                                             </button>
 
-                                        <div className="user-info">
-                                             <h1>{user?.name}</h1>
-                                             <div>
-                                                  <span className="job">{user?.level?.current_level_display}</span>
-                                                  <a href={SCORE_ROUTES.history} className="score">{user?.score?.current_balance?.toLocaleString() || "۰"}</a>
-                                                  <img src={ICONS.coin_15} alt="coin" className="w__18" />
+                                             <div className="user-info">
+                                                  <h1>{user?.name}</h1>
+                                                  <div>
+                                                       <span className="job">{user?.level?.current_level_display}</span>
+                                                       <a href={SCORE_ROUTES.history} className="score">{user?.score?.current_balance?.toLocaleString() || "۰"}</a>
+                                                       <img src={ICONS.coin_15} alt="coin" className="w__18" />
+                                                  </div>
+
                                              </div>
+                                        </div>
+                                   )}
+                              </div>
 
+                              {/* وسط: تایتل */}
+                              <div className="header-center">
+                                   {title ? (
+                                        <h1 className="header-title color-primary" title={title}>
+                                             {title}
+                                        </h1>
+                                   ) : null}
+                              </div>
+
+                              {/* سمت چپ: لوگو */}
+                              {showLogo ? <>
+                                   <div className="header-side header-side--end">
+                                        <div className="logo-wrapper">
+                                             <a href="/" aria-label="خانه">
+                                                  {logo && <img src={DOMAIN + logo} alt="logo" />}
+                                             </a>
                                         </div>
                                    </div>
-                              )}
+                              </> : (action ? action : "")
+                              }
                          </div>
-
-                         {/* وسط: تایتل */}
-                         <div className="header-center">
-                              {title ? (
-                                   <h1 className="header-title color-primary" title={title}>
-                                        {title}
-                                   </h1>
-                              ) : null}
-                         </div>
-
-                         {/* سمت چپ: لوگو */}
-                         {showLogo ? <>
-                              <div className="header-side header-side--end">
-                                   <div className="logo-wrapper">
-                                        <a href="/" aria-label="خانه">
-                                             {logo && <img src={DOMAIN + logo} alt="logo" />}
-                                        </a>
-                                   </div>
-                              </div>
-                         </> : (action ? action : "")
-                         }
                     </div>
-               </div></HeaderPosition>
 
-               <SidebarMenu
-                    anchorRef={menuButton}
-                    isOpen={isMenuOpen}
-                    onClose={closeMenu}
-                    displayName={displayName}
-                    displayScore={displayScore}
-                    onLogout={handleLogout}
-               // onNavigate={handleNavigate}
-               />
+                    <SidebarMenu
+                         anchorRef={menuButton}
+                         isOpen={isMenuOpen}
+                         onClose={closeMenu}
+                         displayName={displayName}
+                         displayScore={displayScore}
+                         onLogout={handleLogout}
+                    />
+
+               </HeaderPosition>
+
+
           </>
      );
 }

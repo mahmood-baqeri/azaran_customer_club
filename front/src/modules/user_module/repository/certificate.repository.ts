@@ -6,7 +6,10 @@ import type { JobCertificate, JobCertificateType } from "../interface/user.types
 export const certificateRepository = {
   async list(): Promise<JobCertificate[]> {
     const res = await certificateApi.list();
-    return res.data;
+    const data: unknown = res.data;
+    if (Array.isArray(data)) return data;
+    if (data && typeof data === "object" && Object.keys(data).length === 0) return [];
+    throw new Error("پاسخ فهرست مدارک معتبر نیست.");
   },
 
   async upload(input: UploadJobCertificateInput): Promise<JobCertificate> {

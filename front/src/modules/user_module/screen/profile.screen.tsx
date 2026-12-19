@@ -1,3 +1,4 @@
+import ChangePasswordForm from "../components/ChangePasswordForm";
 /* eslint-disable react-hooks/exhaustive-deps */
 // src/modules/profile_module/screens/profile.screen.tsx
 
@@ -13,22 +14,21 @@ import "../../../shared/styles/AuthTemplate.css";
 import "../../../shared/styles/react-select.css";
 import { convertToJalaliDate } from "../../../shared/utils/date";
 import { getErrorMessage } from "../../../shared/api/errors";
+import "../../../shared/styles/profile.css"
 
 // ------- Types & constants -------
 interface FormState {
      firstname: string;
      lastname: string;
-     gender: "male" | "female" | "";
      mobile: string;
      birth_day: Date | null;
-     national_code: string;
      address: string;
      post_code: string;
 }
 
 const EMPTY: FormState = {
-     firstname: "", lastname: "", gender: "", mobile: "",
-     birth_day: null, national_code: "", address: "", post_code: "",
+     firstname: "", lastname: "", mobile: "",
+     birth_day: null, address: "", post_code: "",
 };
 
 // ------- Helpers -------
@@ -124,10 +124,8 @@ export default function ProfileScreen() {
           setForm({
                firstname: user.firstname ?? "",
                lastname: user.lastname ?? "",
-               gender: user.profile?.gender ?? "",
                mobile: user.mobile ?? "",
                birth_day: parseBirthDate(user.profile?.birth_date),
-               national_code: user.profile?.national_code ?? "",
                address: user.profile?.address ?? "",
                post_code: user.profile?.post_code ?? "",
           });
@@ -150,10 +148,8 @@ export default function ProfileScreen() {
                const updated = await userRepository.updateProfile({
                     firstname: form.firstname,
                     lastname: form.lastname,
-                    gender: form.gender || undefined,
                     mobile: form.mobile || undefined,
                     birth_day: toIsoDateString(form.birth_day),
-                    national_code: form.national_code || undefined,
                     address: form.address || undefined,
                     post_code: form.post_code || undefined,
                     province_id: selectedProvince ? Number(selectedProvince.value) : null,
@@ -177,10 +173,8 @@ export default function ProfileScreen() {
                setForm({
                     firstname: user.firstname ?? "",
                     lastname: user.lastname ?? "",
-                    gender: user.profile?.gender ?? "",
                     mobile: user.mobile ?? "",
                     birth_day: parseBirthDate(user.profile?.birth_date),
-                    national_code: user.profile?.national_code ?? "",
                     address: user.profile?.address ?? "",
                     post_code: user.profile?.post_code ?? "",
                });
@@ -274,20 +268,9 @@ export default function ProfileScreen() {
                                              <EditInput label="نام خانوادگی" value={form.lastname} onChange={(v) => update("lastname", v)} />
                                         </div>
                                         <div className="auth-form-row cols-2">
-                                             <EditInput label="کد ملی" value={form.national_code} onChange={(v) => update("national_code", v)} ltr />
                                              <div style={{ marginBottom: 10 }}>
                                                   <div className="auth-label" style={{ fontSize: 12 }}>تاریخ تولد</div>
                                                   <PersianDatePicker value={form.birth_day} onChange={(d) => update("birth_day", d)} placeholder="انتخاب تاریخ تولد" />
-                                             </div>
-                                        </div>
-                                        <div style={{ marginBottom: 10 }}>
-                                             <div className="auth-label" style={{ fontSize: 12 }}>جنسیت</div>
-                                             <div className="auth-select">
-                                                  <select value={form.gender} onChange={(e) => update("gender", e.target.value as FormState["gender"])}>
-                                                       <option value="">انتخاب کنید</option>
-                                                       <option value="male">مرد</option>
-                                                       <option value="female">زن</option>
-                                                  </select>
                                              </div>
                                         </div>
                                    </>
@@ -298,10 +281,8 @@ export default function ProfileScreen() {
                                              <ViewField label="نام خانوادگی" value={user.lastname} />
                                         </div>
                                         <div className="auth-form-row cols-2">
-                                             <ViewField label="کد ملی" value={user.profile?.national_code} ltr />
                                              <ViewField label="تاریخ تولد" value={user.profile?.birth_date ? convertToJalaliDate(user.profile?.birth_date?.split("T")[0]) : "-"} ltr />
                                         </div>
-                                        <ViewField label="جنسیت" value={user.profile?.gender_display} />
                                    </>
                               )}
 
@@ -349,6 +330,7 @@ export default function ProfileScreen() {
                                         </button>
                                    </div>
                               )}
+                              <ChangePasswordForm />
                          </div>
                     </div>
                </div>

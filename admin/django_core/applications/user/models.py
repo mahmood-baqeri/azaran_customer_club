@@ -284,6 +284,14 @@ class JobCertificate(BaseModel):
     is_verified = models.BooleanField(default=False, verbose_name="تایید شده")
     verified_at = models.DateTimeField(null=True, blank=True, verbose_name="زمان تایید")
 
+    rejection_reason = models.CharField(max_length=500, blank=True, default="", verbose_name="علت رد")
+
+    @property
+    def review_status(self):
+        if self.is_verified:
+            return "approved"
+        return "rejected" if self.rejection_reason else "pending"
+
     class Meta:
         db_table = 'user_job_certificate'
         unique_together = ('user', 'type')

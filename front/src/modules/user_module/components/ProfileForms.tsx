@@ -1,17 +1,18 @@
 /* eslint-disable react-refresh/only-export-components */
 // front/src/modules/profile_module/components/ProfileForms.tsx
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useCities, useProvinces } from "../../settings_module/hooks/use-locations";
 import SelectElement, { type Option } from "../../../shared/tools/select";
 import { PersianDatePicker } from "../../../shared/utils/persianDatePicker";
-import { MyNotification } from "../../../shared/utils/notification";
-import type { JobCertificateType, UserMe } from "../../user_module/interface/user.types";
+
+import type { JobCertificate, JobCertificateType } from "../interface/user.types";
 import { FaFileAlt, FaFileImage, FaFilePdf, FaFileWord } from "react-icons/fa";
 import { getErrorMessage } from "../../../shared/api/errors";
 import { certificateRepository } from "../repository/certificate.repository";
 import MyImage from "../../../shared/components/image-show";
 import { ICONS } from "../../../shared/constants/icons";
+import { MyNotification } from "../../../shared/utils/notification";
 
 // ============================================================
 // Types
@@ -91,34 +92,6 @@ export const EditInput = ({ label, value, onChange, ltr, type = "text", placehol
 // ============================================================
 // 1. Personal Form
 // ============================================================
-export const PersonalForm = ({ form, update }: { form: ProfileFormState, update: <K extends keyof ProfileFormState>(k: K, v: ProfileFormState[K]) => void }) => {
-     return (
-          <>
-               <div className="auth-form-row cols-2">
-                    <EditInput label="نام" value={form.firstname} onChange={(v) => update("firstname", v)} />
-                    <EditInput label="نام خانوادگی" value={form.lastname} onChange={(v) => update("lastname", v)} />
-               </div>
-               <div className="auth-form-row cols-2">
-                    <EditInput label="کد ملی" value={form.national_code} onChange={(v) => update("national_code", v)} ltr />
-
-                    <div style={{ marginBottom: 10 }}>
-                         <div className="auth-label" style={{ fontSize: 12 }}>جنسیت</div>
-                         <div className="auth-select">
-                              <select value={form.gender} onChange={(e) => update("gender", e.target.value as ProfileFormState["gender"])}>
-                                   <option value="">انتخاب کنید</option>
-                                   <option value="male">مرد</option>
-                                   <option value="female">زن</option>
-                              </select>
-                         </div>
-                    </div>
-               </div>
-          </>
-     );
-};
-
-// ============================================================
-// 2. Birth Day Form
-// ============================================================
 export const BirthDayForm = ({ form, update }: { form: ProfileFormState, update: <K extends keyof ProfileFormState>(k: K, v: ProfileFormState[K]) => void }) => {
      return (
           <>
@@ -197,11 +170,22 @@ export const AddressForm = ({ form, update }: { form: ProfileFormState, update: 
           </>
      );
 };
-// ============================================================
-// 4. Job Certificates Form (جدید - طبق تصویر)
-// ============================================================
-export const JobCertificatesForm = ({ user, onUserUpdate }: { user: UserMe, onUserUpdate: (u: UserMe) => void }) => {
+
+export const JobCertificatesForm = () => {
      const [uploadingType, setUploadingType] = useState<string | null>(null);
+     const [items, setItems] = useState<JobCertificate[]>();
+     const [error, setError] = useState("");
+
+     useEffect(() => {
+          let active = true;
+          certificateRepository.list().then(data => {
+               if (active) setItems(data);
+          }).catch(err => {
+               if (active) setError(getErrorMessage(err, "دریافت مدارک ناموفق بود."));
+          });
+          return () => { active = false; };
+     }, []);
+
      const fileInputRefs = {
           valid_business_license: useRef<HTMLInputElement>(null),
           technical_professional_certificate: useRef<HTMLInputElement>(null),
@@ -221,10 +205,7 @@ export const JobCertificatesForm = ({ user, onUserUpdate }: { user: UserMe, onUs
           try {
                const updatedCert = await certificateRepository.upload({ type, file });
                if (updatedCert) {
-                    // 🆕 آپدیت لیست مدارک
-                    const currentCerts = user.job_certificates || [];
-                    const newCerts = currentCerts.filter(c => c.type !== type).concat(updatedCert);
-                    onUserUpdate({ ...user, job_certificates: newCerts });
+                    setItems(current => [...(current ?? []).filter(c => c.type !== type), updatedCert]);
                     MyNotification("", "مدرک با موفقیت آپلود شد.", "success");
                }
           } catch (err) {
@@ -240,10 +221,7 @@ export const JobCertificatesForm = ({ user, onUserUpdate }: { user: UserMe, onUs
           if (!window.confirm("آیا از حذف این مدرک مطمئن هستید؟")) return;
           try {
                await certificateRepository.delete(type);
-               // 🆕 حذف از لیست
-               const currentCerts = user.job_certificates || [];
-               const newCerts = currentCerts.filter(c => c.type !== type);
-               onUserUpdate({ ...user, job_certificates: newCerts });
+               setItems(current => current?.filter(c => c.type !== type));
                MyNotification("", "مدرک حذف شد.", "success");
           } catch (err) {
                console.error("[job-cert] delete failed:", err);
@@ -269,9 +247,11 @@ export const JobCertificatesForm = ({ user, onUserUpdate }: { user: UserMe, onUs
 
      const renderUploadBox = (type: JobCertificateType, title: string) => {
           // 🆕 پیدا کردن مدرک از لیست بر اساس نوع
-          const currentCert = user.job_certificates?.find(c => c.type === type);
+          const currentCert = items?.find(c => c.type === type);
           const isUploading = uploadingType === type;
           const isLocked = currentCert?.is_verified;
+          const status = currentCert?.status === "approved" ? "تأیید شده"
+               : currentCert?.status === "rejected" ? "رد شده" : "در انتظار تأیید";
 
           if (currentCert) {
                return (
@@ -285,20 +265,17 @@ export const JobCertificatesForm = ({ user, onUserUpdate }: { user: UserMe, onUs
                                    <div className="fs-11 text-muted">
                                         {formatSize(currentCert.file_size)}
                                    </div>
+                                   {currentCert.status === "rejected" && (
+                                        <p className="small text-danger mb-0">علت رد: {currentCert.rejection_reason}</p>
+                                   )}
                               </div>
                          </div>
 
                          <div className="d-flex align-items-center gap-2">
-                              {isLocked ? (
-                                   <span className="badge rounded-5 bg-9 bg-opacity-10 text-dark px-3 py-2 fs-14">تایید شده</span>
-                              ) : (
-                                   <button
-                                        type="button"
-                                        className="btn btn-sm bg-8 rounded-5 pt-1 fs-13"
-                                        onClick={() => handleDelete(type)}
-                                   >
-                                        حذف
-                                   </button>
+                              <span className="badge rounded-5 bg-9 bg-opacity-10 text-dark px-3 py-2 fs-14">{status}</span>
+                              {!isLocked && currentCert.status === "rejected" && (
+                                   <button type="button" className="btn btn-sm bg-8 rounded-5 pt-1 fs-13"
+                                        onClick={() => void handleDelete(type)}>حذف</button>
                               )}
                          </div>
                     </div>
@@ -319,7 +296,7 @@ export const JobCertificatesForm = ({ user, onUserUpdate }: { user: UserMe, onUs
                          type="button"
                          className="btn w-100 rounded-4 d-flex align-items-center justify-content-center gap-2 py-3 btn-select-file"
                          onClick={() => fileInputRefs[type].current?.click()}
-                         disabled={isUploading}
+                         disabled={!items || uploadingType !== null}
                     >
                          {isUploading ? "در حال آپلود..." : "آپلود فایل"}
                          <MyImage src={ICONS.upload_1} className="w__30" />
@@ -330,19 +307,11 @@ export const JobCertificatesForm = ({ user, onUserUpdate }: { user: UserMe, onUs
 
      return (
           <div>
-               {/* <p className="fs-12 text-end mb-4" style={{ color: "#4b5563" }}>
-                    بارگذاری حداقل یکی از مدارک زیر الزامی است
-               </p> */}
-
+               {error && <p role="alert" className="text-danger">{error}</p>}
                {renderUploadBox("valid_business_license", "جواز کسب معتبر")}
                {renderUploadBox("technical_professional_certificate", "مدرک فنی و حرفه ای")}
                {renderUploadBox("letter_of_introduction", "معرفی‌نامه از نمایندگی آذر")}
 
-               {/* {(!user.job_certificates || user.job_certificates.length === 0) && (
-                    <div className="alert alert-warning py-2 fs-11 text-end mt-3 mb-0">
-                         برای ثبت، حداقل یکی از مدارک بالا را آپلود کنید.
-                    </div>
-               )} */}
           </div>
      );
 };

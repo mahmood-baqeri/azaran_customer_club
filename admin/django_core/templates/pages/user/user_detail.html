@@ -147,14 +147,18 @@
                             <td>
                               {% if cert.is_verified %}
                                 <span class="badge badge-success"><i class="fe fe-check mr-1"></i>تایید شده</span>
+                              {% elif cert.rejection_reason %}
+                                <span class="badge badge-danger">رد شده</span>
+                                <div class="small mt-1">{{ cert.rejection_reason }}</div>
                               {% else %}
-                                <span class="badge badge-warning"><i class="fe fe-clock mr-1"></i>در انتظار</span>
+                                <span class="badge badge-warning"><i class="fe fe-clock mr-1"></i>در انتظار تأیید</span>
                               {% endif %}
                             </td>
                             <td class="text-right">
                               {% if not cert.is_verified %}
                                 <button type="button" class="btn btn-sm btn-success" data-toggle="modal" data-target="#approveCertModal{{ cert.id }}"><i class="fe fe-check mr-1"></i> تایید</button>
-                              {% else %}
+                              {% endif %}
+                              {% if not cert.rejection_reason %}
                                 <button type="button" class="btn btn-sm btn-outline-danger" data-toggle="modal" data-target="#rejectCertModal{{ cert.id }}"><i class="fe fe-x mr-1"></i> رد</button>
                               {% endif %}
                             </td>
@@ -433,7 +437,8 @@
           </div>
         </div>
       </div>
-    {% else %}
+    {% endif %}
+    {% if not cert.rejection_reason %}
       <div class="modal fade" id="rejectCertModal{{ cert.id }}" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
           <div class="modal-content">
@@ -453,6 +458,9 @@
             <div class="modal-footer border-0">
               <form method="post" action="{% url 'app_user:user_certificate_reject' user.id cert.id %}" class="w-100">
                 {% csrf_token %}
+                <label for="cert-reason-{{ cert.pk }}">علت رد</label>
+                <textarea id="cert-reason-{{ cert.pk }}" name="reason" class="form-control mb-3"
+                          required maxlength="500" rows="3"></textarea>
                 <div class="d-flex">
                   <button type="button" class="btn btn-light flex-fill mr-1" data-dismiss="modal">انصراف</button>
                   <button type="submit" class="btn btn-danger flex-fill ml-1"><i class="fe fe-x mr-1"></i> بله، رد کن</button>

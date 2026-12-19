@@ -35,7 +35,7 @@ export default function ColleaguesModal({ isOpen, onClose, projectId }: Props) {
 
      // فرم
      const [mobile, setMobile] = useState("");
-     const [percent, setPercent] = useState<number | null>(10);
+     const [percent, setPercent] = useState<number | null>(null);
 
      // اعتبار هر فیلد (از onValidityChange کامپوننت‌ها)
      const [mobileValid, setMobileValid] = useState(false);
@@ -98,7 +98,7 @@ export default function ColleaguesModal({ isOpen, onClose, projectId }: Props) {
                     percent as number
                );
                setMobile("");
-               setPercent(10);
+               setPercent(null);
                MyNotification("", "همکار با موفقیت اضافه شد", "success");
                refresh();
           } catch (err) {
@@ -141,7 +141,7 @@ export default function ColleaguesModal({ isOpen, onClose, projectId }: Props) {
      return (
           <GlobalModal isOpen={isOpen} onClose={onClose}>
                <div className="proj-modal-header">
-                    <h2>همکاران من در پروژه</h2>
+                    <h2>افزودن همکار</h2>
                     <button className="close-btn" onClick={onClose}>
                          &times;
                     </button>
@@ -171,9 +171,11 @@ export default function ColleaguesModal({ isOpen, onClose, projectId }: Props) {
                                                   gap: 6,
                                                   direction: "rtl",
                                                   width: "100%",
+                                                  flexDirection: "row",
+                                                  justifyContent: "space-between"
                                              }}
                                         >
-                                             <div className="w-50">
+                                             <div className="w__170">
                                                   <MobileNumberInput
                                                        value={mobile}
                                                        className="colleague-input-mobile w_100 h__40"
@@ -188,27 +190,35 @@ export default function ColleaguesModal({ isOpen, onClose, projectId }: Props) {
                                                   />
                                              </div>
 
-                                             <NumberInput
-                                                  value={percent}
-                                                  onChange={(v) => setPercent(v)}
-                                                  onValidityChange={setPercentValid}
-                                                  placeholder="0"
-                                                  min={1}
-                                                  max={Math.max(1, remainingPercent)}
-                                                  disabled={isFull}
-                                                  textAlign="center"
-                                                  errorMessage={
-                                                       isFull
-                                                            ? "سقف ۱۰۰٪ تکمیل است"
-                                                            : `درصد باید بین ۱ تا ${remainingPercent} باشد`
-                                                  }
-                                                  className="colleague-input-percent"
-                                                  style={{
-                                                       flex: "0 0 70px",
-                                                       width: 70,
-                                                       boxSizing: "border-box",
-                                                  }}
-                                             />
+
+                                             <div dir="ltr" style={{ position: "relative", flex: "0 0 120px", width: 120 }}>
+                                                  <NumberInput
+                                                       value={percent}
+                                                       onChange={(v) => setPercent(v)}
+                                                       onValidityChange={setPercentValid}
+                                                       placeholder="درصد همکاری"
+                                                       aria-label="درصد سهم همکار"
+                                                       min={1}
+                                                       max={Math.max(1, remainingPercent)}
+                                                       disabled={isFull}
+                                                       textAlign="left"
+                                                       errorMessage={
+                                                            isFull
+                                                                 ? "سقف ۱۰۰٪ تکمیل است"
+                                                                 : `درصد باید بین ۱ تا ${remainingPercent} باشد`
+                                                       }
+                                                       className="colleague-input-percent pe-5"
+                                                       style={{
+                                                            width: "100%",
+                                                            paddingRight: 22,
+                                                            boxSizing: "border-box",
+                                                       }}
+                                                  />
+                                                  <span aria-hidden="true" style={{
+                                                       position: "absolute", top: 1, right: 8, height: 40, fontSize: 15,
+                                                       display: "flex", alignItems: "center", pointerEvents: "none",
+                                                  }}>%</span>
+                                             </div>
 
                                              <button
                                                   className="colleague-add-btn"
@@ -355,6 +365,9 @@ export default function ColleaguesModal({ isOpen, onClose, projectId }: Props) {
                               </div>
                          </>
                     )}
+                    <button type="button" className="project-btn w-100 mt-3" onClick={onClose}>
+                         ثبت نهایی
+                    </button>
                </div>
           </GlobalModal>
      );

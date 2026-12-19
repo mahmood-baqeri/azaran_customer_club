@@ -208,6 +208,9 @@ def async_create_promotion_order(user_id: int, form: dict, idem: Optional[str]):
             )
             if not user:
                 return {"error": "کاربر یافت نشد"}
+            if not user.user_job_certificates.filter(is_verified=True).exists():
+                return {"error": "برای ثبت سفارش، تأیید یک مدرک شغلی لازم است"}
+
 
             promotion = (
                 Promotion.objects

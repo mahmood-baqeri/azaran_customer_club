@@ -11,20 +11,18 @@ import "../../../shared/styles/promotion.css";
 import OrderCheckoutModal from "../../../shared/components/modal/order/checkout-modal";
 import { ICONS } from "../../../shared/constants/icons";
 import MyImage from "../../../shared/components/image-show";
-import { USER_ROUTES } from "../../user_module/routes";
-import OrderCertificateModal from "../../../shared/components/modal/order/certificate-modal";
-import { useUser } from "../../user_module/hooks/use-user";
+import JobCertificateModal from "../../user_module/components/JobCertificateModal";
+import { useOrderCertificate } from "../../user_module/hooks/use-order-certificate";
 import { PROMOTION_ROUTES } from "../routes";
 
 export default function PromotionsScreen() {
-     const { user } = useUser();
      const navigate = useNavigate();
      const { promotions, loading } = usePromotions();
      const { buy, submitting } = useBuyPromotion();
 
      const [selectedId, setSelectedId] = useState<number | null>(null);
      const [showCheckout, setShowCheckout] = useState(false);
-     const [showCertModal, setShowCertModal] = useState(false);
+     const { showCertModal, setShowCertModal, withApprovedCertificate } = useOrderCertificate();
 
      const full = (p: string | null | undefined) => p ? (p.startsWith("http") ? p : p.startsWith("/") ? `${DOMAIN}${p}` : `${DOMAIN}/media/${p}`) : undefined;
 
@@ -54,15 +52,7 @@ export default function PromotionsScreen() {
      const handleBuyClick = () => {
           if (isDisabled) return;
 
-          const hasJobInfo = !!(user?.job_certificates && user.job_certificates.length === 3);
-
-          if (!hasJobInfo) {
-               setShowCertModal(true);
-               return;
-          }
-
-          // ✅ باز کردن مودال ارسال به جای خرید مستقیم
-          setShowCheckout(true);
+          void withApprovedCertificate(() => setShowCheckout(true));
      };
 
      return (
@@ -137,13 +127,9 @@ export default function PromotionsScreen() {
                     </button>
                </div>
 
-               <OrderCertificateModal
+               <JobCertificateModal
                     isOpen={showCertModal}
                     onClose={() => setShowCertModal(false)}
-                    onUpload={() => {
-                         setShowCertModal(false);
-                         navigate(USER_ROUTES.completion);
-                    }}
                />
 
                {/* مودال ارسال */}

@@ -5,6 +5,7 @@ from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_safe
 
+from django_core.applications.core.requiredAccess import RequiredAccess
 from applications.core.decorators import is_admin_required
 
 from .forms import ChallengeForm, WeeklyRewardForm
@@ -13,8 +14,8 @@ from .models import Attempt, Challenge, WeeklyReward
 
 @require_safe
 @is_admin_required
-# @permission_required("challenge.view_challenge", raise_exception=True)
 def index(request):
+    RequiredAccess(request, "ChallengeRead")
     return render(request, "pages/challenge/index.html", {
         "challenges": Challenge.objects.all(),
         "reward": WeeklyReward.objects.filter(pk=1).first(),
@@ -24,9 +25,7 @@ def index(request):
 @require_http_methods(["GET", "POST"])
 @is_admin_required
 def edit(request, pk=None):
-    # permission = "challenge.change_challenge" if pk is not None else "challenge.add_challenge"
-    # if not request.user.has_perm(permission):
-    #     raise PermissionDenied
+    RequiredAccess(request, "ChallengeUpdate")
     challenge = get_object_or_404(Challenge, pk=pk) if pk is not None else None
     submitted = request.method == "POST"
     form = ChallengeForm(request.POST if submitted else None, request.FILES if submitted else None, instance=challenge)
@@ -46,8 +45,8 @@ def edit(request, pk=None):
 
 @require_http_methods(["GET", "POST"])
 @is_admin_required
-# @permission_required("challenge.change_weeklyreward", raise_exception=True)
 def reward(request):
+    RequiredAccess(request, "ChallengeUpdate")
     instance = WeeklyReward.objects.filter(pk=1).first()
     form = WeeklyRewardForm(request.POST if request.method == "POST" else None, instance=instance)
     if request.method == "POST" and form.is_valid():
@@ -70,8 +69,8 @@ class AttemptFilter(forms.Form):
 
 @require_safe
 @is_admin_required
-# @permission_required("challenge.view_attempt", raise_exception=True)
 def attempts(request):
+    RequiredAccess(request, "ChallengeUpdate")
     form = AttemptFilter(request.GET)
     records = Attempt.objects.select_related("user").defer("snapshot", "state").order_by("-day", "-pk")
     if form.is_valid():

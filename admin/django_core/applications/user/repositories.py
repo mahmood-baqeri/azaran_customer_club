@@ -107,22 +107,25 @@ def user__toggle_active(user):
 # CERTIFICATE — Approve / Reject
 # ═══════════════════════════════════════════════════════════
 def certificate__approve(cert: JobCertificate):
-    """تایید مدرک — سیگنال post_save امتیاز می‌دهد (idempotent بر اساس reference)."""
-    if cert.is_verified:
-        return False
-    cert.is_verified = True
-    cert.verified_at = timezone.now()
-    cert.save(update_fields=["is_verified", "verified_at", "updated_at"])
-    return True
+    return _review_certificate(cert, approved=True, reason="")
 
 
-def certificate__reject(cert: JobCertificate):
-    """رد مدرک — امتیاز قبلی استرداد نمی‌شود (طبق طراحی)."""
-    if not cert.is_verified:
+def certificate__reject(cert: JobCertificate, reason: str):
+    reason = reason.strip()
+    if not reason or len(reason) > 500:
+        raise ValueError("علت رد باید بین ۱ تا ۵۰۰ نویسه باشد")
+    return _review_certificate(cert, approved=False, reason=reason)
+
+
+@transaction.atomic
+def _review_certificate(cert, *, approved, reason):
+    current = JobCertificate.objects.select_for_update().filter(pk=cert.pk).first()
+    if current is None or (current.is_verified == approved and current.rejection_reason == reason):
         return False
-    cert.is_verified = False
-    cert.verified_at = None
-    cert.save(update_fields=["is_verified", "verified_at", "updated_at"])
+    current.is_verified = approved
+    current.rejection_reason = reason
+    current.verified_at = timezone.now() if approved else None
+    current.save(update_fields=["is_verified", "rejection_reason", "verified_at", "updated_at"])
     return True
 
 

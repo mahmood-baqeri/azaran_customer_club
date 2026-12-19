@@ -28,3 +28,66 @@
 /* ################################################# */
 /* ################################################# */
 @media (min-width:768px) {}
+.profile-password {
+     margin-top: 24px;
+     padding: 18px;
+     background: #fff;
+     border: 1px solid #e4ebf6;
+     border-radius: 16px;
+     box-shadow: 0 6px 18px rgba(20, 48, 107, .08);
+}
+
+.profile-password__title {
+     color: #14306b;
+     font-size: 16px;
+     font-weight: 700;
+     margin: 0 0 14px;
+}
+
+.profile-password__form,
+.profile-password__field {
+     display: grid;
+     gap: 8px;
+}
+
+.profile-password__form { gap: 12px; }
+
+.profile-password__field {
+     color: #253650;
+     font-size: 13px;
+     font-weight: 600;
+}
+
+.profile-password input.profile-password__input[type="password"] {
+     width: 100%;
+     min-height: 44px;
+     padding: 8px 12px;
+     border: 1px solid #9aacc8;
+     border-radius: 10px;
+     background: #f1f5fb;
+     color: #182b47;
+}
+
+.profile-password__input:focus-visible,
+.profile-password__submit:focus-visible {
+     outline: 2px solid #4d78bd;
+     outline-offset: 2px;
+}
+
+.profile-password__error {
+     margin: 0;
+     color: #b42318;
+     font-size: 13px;
+}
+
+.profile-password__submit {
+     min-height: 44px;
+     padding: 8px 16px;
+     border: 0;
+     border-radius: 10px;
+     background: #14306b;
+     color: #fff;
+     font-weight: 700;
+}
+
+.profile-password__submit:disabled { opacity: .6; }

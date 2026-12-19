@@ -501,7 +501,7 @@
      height: 39px !important;
      border: 1.5px solid #dfe4ee;
      border-radius: 10px;
-     padding: 0 12px !important;
+     padding: 0 0 0 20px !important;
      font-family: inherit;
      border-radius: 12px !important;
      text-align: center;
@@ -577,6 +577,10 @@
      background: #e8eefc;
      border-radius: 4px;
      overflow: hidden;
+     display: flex;
+     /* <--- اضافه شد */
+     justify-content: flex-end;
+     /* <--- اضافه شد */
 }
 
 .progress-fill {

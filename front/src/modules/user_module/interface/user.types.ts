@@ -57,6 +57,8 @@ export interface JobCertificate {
   type: JobCertificateType;
   type_display: string;
   file: string | null;
+  status: "pending" | "approved" | "rejected";
+  rejection_reason: string;
   file_size: number;
   file_type: string;
   is_verified: boolean;

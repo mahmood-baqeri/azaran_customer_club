@@ -13,13 +13,12 @@ import { MyNotification } from "../../../shared/utils/notification";
 import { USER_ROUTES } from "../routes";
 import "../../../shared/styles/profile.css"
 import {
-     ProfileFormState, EMPTY_FORM, PersonalForm, AddressForm,
-     JobCertificatesForm, mapFormToApiPayload, BirthDayForm,
+     ProfileFormState, EMPTY_FORM, AddressForm,
+     mapFormToApiPayload, BirthDayForm, JobCertificatesForm,
 } from "../components/ProfileForms";
 import { getErrorMessage } from "../../../shared/api/errors";
-// import { GIFT_ROUTES } from "../../gift_module/routes";
 
-type ModalType = "personal" | "documents" | "address" | "birth_day" | null;
+type ModalType = "documents" | "address" | "birth_day" | null;
 
 export default function CompletionScreen() {
      const { user, setUser } = useUser();
@@ -51,25 +50,23 @@ export default function CompletionScreen() {
      if (!user) return null;
 
      // بررسی وضعیت تکمیل
-     const isPersonalComplete = !!(user.profile?.national_code && user.profile?.birth_date && user.firstname);
      const isBirthDayComplete = !!(user.profile?.birth_date);
-     const isDocsComplete = !!(user.job_certificates && user.job_certificates.length === 3);
+     const isDocsComplete = !!user.job_certificates?.some(cert => cert.status === "approved");
      const isAddressComplete = !!(user.profile?.address && user.profile?.province && user.profile?.city);
      const isFavoriteQuestionsComplete = user.has_answered_all_favorites;
-     const isFullComplete = isPersonalComplete && isBirthDayComplete && isDocsComplete && isAddressComplete && isFavoriteQuestionsComplete;
+     const isFullComplete = isBirthDayComplete && isDocsComplete && isAddressComplete && isFavoriteQuestionsComplete;
 
      // بررسی وضعیت تکمیل
      const checks = {
-          personal: !!(user.profile?.national_code && user.profile?.birth_date && user.firstname),
           birthDate: !!user.profile?.birth_date,
-          docs: user.job_certificates?.length === 3,
+          docs: isDocsComplete,
           address: !!(user.profile?.address && user.profile?.province && user.profile?.city),
           favorites: !!user.has_answered_all_favorites,
      };
 
      const completionStatus = Object.values(checks);
      const fullCompleteCount = completionStatus.filter(Boolean).length;
-     const fullCompleteText = `${5 - fullCompleteCount} مورد مانده تا دریافت هدیه `;
+     const fullCompleteText = `${completionStatus.length - fullCompleteCount} مورد مانده تا دریافت هدیه `;
 
      const copyReferral = async () => {
           if (!user?.referral_code) return;
@@ -126,14 +123,14 @@ export default function CompletionScreen() {
      return (
           <>
                <Header
-                    title="پروفایل من"
+                    title="اطلاعات کاربری"
                     showBack={true}
                     showLogo={false}
                     menuHi="small"
                     action={
-                         <a href={USER_ROUTES.profile} className="header-action-btn">
+                         <a href={USER_ROUTES.profile} className="header-action-btn py-2">
                               <MyImage src={ICONS.lock_2} def="/assets/none.png" alt="settings" className="img20_20" />
-                              <span className="color-primary fw-400 me-1">تنظیمات حساب</span>
+                              <span className="color-primary fw-400 me-2">تنظیمات حساب</span>
                          </a>
                     }
                />
@@ -170,7 +167,6 @@ export default function CompletionScreen() {
 
                     <h6 className="fw-bold fs-15 mb-3 color-primary text-end">اطلاعات من</h6>
                     <div className="d-flex flex-column gap-2 mb-4">
-                         <CompletionCard title="مشخصات فردی" status={isPersonalComplete ? "ویرایش" : "تکمیل نشده"} isComplete={isPersonalComplete} onClick={() => handleOpenModal("personal")} />
                          <CompletionCard title="تاریخ تولد" status={isBirthDayComplete ? "ویرایش" : "تکمیل نشده"} isComplete={isBirthDayComplete} onClick={() => handleOpenModal("birth_day")} />
                          <CompletionCard title="مدارک شغلی" status={isDocsComplete ? "ویرایش" : "تکمیل نشده"} isComplete={isDocsComplete} onClick={() => handleOpenModal("documents")} />
                          <CompletionCard title="آدرس و موقعیت" status={isAddressComplete ? "ویرایش" : "تکمیل نشده"} isComplete={isAddressComplete} onClick={() => handleOpenModal("address")} />
@@ -213,28 +209,29 @@ export default function CompletionScreen() {
                                    <div className="modal-content rounded-4 border-0 overflow-unset">
                                         <div className="modal-header border-bottom-0 pb-0">
                                              <h5 className="modal-title fw-bold fs-15 color-primary">
-                                                  {activeModal === "personal" && "ویرایش مشخصات فردی"}
-                                                  {activeModal === "documents" && "مدارک شغلی"}
+                                                  {activeModal === "documents" && <h2 className="fw-bold fs-15 color-primary">مدارک شغلی <small className="fs-12 text-end">(بارگذاری یک مدرک کافی است.)</small></h2>}
                                                   {activeModal === "address" && "ویرایش آدرس و موقعیت"}
                                                   {activeModal === "birth_day" && "ویرایش تاریخ تولد"}
                                              </h5>
                                              <button type="button" className="btn-close" onClick={() => setActiveModal(null)} aria-label="بستن">x</button>
                                         </div>
                                         <div className="modal-body py-4 overflow-unset">
-                                             {activeModal === "personal" && <PersonalForm form={form} update={updateForm} />}
                                              {activeModal === "documents" && (
-                                                  <JobCertificatesForm user={user} onUserUpdate={(newUser) => setUser(newUser)} />
+                                                  <>
+                                                       <JobCertificatesForm />
+                                                       <button type="button" className="auth-btn w-100 mt-3" onClick={() => setActiveModal(null)}>
+                                                            ثبت مدارک
+                                                       </button>
+                                                  </>
                                              )}
                                              {activeModal === "address" && <AddressForm form={form} update={updateForm} />}
                                              {activeModal === "birth_day" && <BirthDayForm form={form} update={updateForm} />}
                                         </div>
-                                        <div className="modal-footer border-top-0 pt-0">
-                                             {activeModal !== "documents" && (
-                                                  <button type="button" className="btn bg-primary rounded-3 fs-13" onClick={handleSaveModal} disabled={saving || loadingFull}>
-                                                       {saving ? "در حال ذخیره..." : "ذخیره تغییرات"}
-                                                  </button>
-                                             )}
-                                        </div>
+                                        {activeModal !== "documents" && <div className="modal-footer border-top-0 pt-0">
+                                             <button type="button" className="btn bg-primary rounded-3 fs-13" onClick={handleSaveModal} disabled={saving || loadingFull}>
+                                                  {saving ? "در حال ذخیره..." : "ذخیره تغییرات"}
+                                             </button>
+                                        </div>}
                                    </div>
                               </div>
                          </div>

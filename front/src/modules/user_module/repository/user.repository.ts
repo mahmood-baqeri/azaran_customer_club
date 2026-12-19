@@ -25,6 +25,10 @@ export const userRepository = {
     return (await userApi.setRole(nature)).data;
   },
 
+  async changePassword(fields: FormData): Promise<void> {
+    await userApi.changePassword(fields);
+  },
+
   async uploadAvatar(file: File): Promise<UserMe> {
     const res = await userApi.uploadAvatar(file);
     return res.data;

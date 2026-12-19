@@ -8,11 +8,11 @@ import { useBuyGift } from "../hooks/use-buy-gift";
 import { useUser } from "../../user_module/hooks/use-user";
 import { DOMAIN } from "../../../shared/constants/env";
 import { GIFT_ROUTES } from "../routes";
-import OrderCertificateModal from "../../../shared/components/modal/order/certificate-modal";
+import JobCertificateModal from "../../user_module/components/JobCertificateModal";
+import { useOrderCertificate } from "../../user_module/hooks/use-order-certificate";
 import OrderCheckoutModal from "../../../shared/components/modal/order/checkout-modal";
 import "../../../shared/styles/gift.css";
 
-import { USER_ROUTES } from "../../user_module/routes";
 import { useLayout } from "../../../app/contexts/layout-context";
 
 export default function GiftDetailScreen() {
@@ -37,7 +37,7 @@ export default function GiftDetailScreen() {
      const [activeImage, setActiveImage] = useState<string | null>(null);
 
      // مودال‌ها
-     const [showCertModal, setShowCertModal] = useState(false);
+     const { showCertModal, setShowCertModal, withApprovedCertificate } = useOrderCertificate();
      const [showCheckout, setShowCheckout] = useState(false); // ✅ استیت مودال ارسال
 
      const full = (p: string | null | undefined) =>
@@ -78,15 +78,7 @@ export default function GiftDetailScreen() {
      const handleBuyClick = () => {
           if (!canBuy) return;
 
-          const hasJobInfo = !!(user?.job_certificates && user.job_certificates.length === 3);
-
-          if (!hasJobInfo) {
-               setShowCertModal(true);
-               return;
-          }
-
-          // ✅ باز کردن مودال ارسال به جای خرید مستقیم
-          setShowCheckout(true);
+          void withApprovedCertificate(() => setShowCheckout(true));
      };
 
      const handleCheckoutConfirm = async (data: {
@@ -179,13 +171,9 @@ export default function GiftDetailScreen() {
                     </div>
                </div>
 
-               <OrderCertificateModal
+               <JobCertificateModal
                     isOpen={showCertModal}
                     onClose={() => setShowCertModal(false)}
-                    onUpload={() => {
-                         setShowCertModal(false);
-                         navigate(USER_ROUTES.completion);
-                    }}
                />
 
                {/* ✅ مودال ثبت اطلاعات ارسال */}

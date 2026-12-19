@@ -267,6 +267,7 @@ def Applications():
         ('Review', 'Review'),
         ('Support', 'Support'),
         ('Visit', 'Visit'),
+        ('Challenge', 'Challenge'),
     )
 
 

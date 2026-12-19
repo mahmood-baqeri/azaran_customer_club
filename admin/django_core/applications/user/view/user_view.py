@@ -549,7 +549,11 @@ def user_certificate_reject(request, id, cert_id):
         return redirect("app_user:user_detail", id=id)
 
     cert = get_object_or_404(JobCertificate, id=cert_id, user_id=id)
-    changed = certificate__reject(cert)
+    try:
+        changed = certificate__reject(cert, request.POST.get("reason", ""))
+    except ValueError as error:
+        response_msg(request, messages.ERROR, str(error))
+        return redirect("app_user:user_detail", id=id)
     response_msg(
         request,
         messages.SUCCESS if changed else messages.INFO,

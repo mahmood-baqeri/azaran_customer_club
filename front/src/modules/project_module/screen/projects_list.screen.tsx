@@ -62,15 +62,15 @@ export default function ProjectsListScreen() {
                     }
                />
 
-               <div className="body-section">
+               <div className="body-section pt-0">
                     {allColleagues.length > 0 && (
                          <div className="proj-summary-card bg-4">
                               <h3>همکاران من</h3>
                               <div className="avatars-row">
                                    {allColleagues.slice(0, 5).map(c => (
                                         <div key={c.user_uuid} className="avatar-item">
-                                             <div className="avatar-circle">
-                                                  <MyImage src={c.avatar} alt="user" def={ICONS.user_2} className="w__100" />
+                                             <div className="avatar-circle rounded-circle">
+                                                  <MyImage src={c.avatar} alt="user" def={ICONS.user_2} className="w__100 rounded-circle" />
                                              </div>
                                              <span>{c.user_name}</span>
                                         </div>
@@ -88,11 +88,7 @@ export default function ProjectsListScreen() {
                          </div>
                     </div>
 
-
-                    {projects.length > 0 && <div className="proj-history-card bg-4">
-                         <h3 className="proj-section-title">تاریخچه پروژه‌ها</h3></div>
-                    }
-
+                    {projects.length > 0 && <h3 className="proj-section-title">تاریخچه پروژه‌ها</h3>}
 
                     <div className="proj-history-list">
                          {projects.map(p => {

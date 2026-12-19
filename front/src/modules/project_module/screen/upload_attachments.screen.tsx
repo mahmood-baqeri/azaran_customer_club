@@ -174,7 +174,7 @@ export default function UploadAttachmentsScreen() {
           <>
                <Header title="تصاویر پروژه" showBack showLogo={false} />
 
-               <div className="body-section pt-0">
+               <div className="body-section pt-0 display-grid-wrapper">
                     <div className="display-grid">
                          <div className="proj-body">
                               <p className={`proj-error-title ${hasAllRequired ? "color-primary" : ""}`}>
@@ -290,7 +290,7 @@ export default function UploadAttachmentsScreen() {
                               })()}
                          </div>
 
-                         <div>
+                         <div className="display-grid-end-section">
                               <label
                                    className="proj-checkbox-row"
                                    style={{

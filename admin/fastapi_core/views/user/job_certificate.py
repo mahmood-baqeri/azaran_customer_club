@@ -5,7 +5,11 @@
 from asgiref.sync import sync_to_async
 from channels.db import database_sync_to_async
 from fastapi import APIRouter, Depends
-import mimetypes
+from fastapi.responses import JSONResponse
+from django.db import transaction
+from uuid import uuid4
+from starlette.datastructures import UploadFile
+from PIL import Image, UnidentifiedImageError
 
 from fastapi_core.views.user.helper import get_current_user
 from applications.user.models import User, JobCertificate
@@ -32,6 +36,8 @@ def job_certificate_serialize(cert):
         "file_size": cert.file_size,
         "file_type": cert.file_type,
         "is_verified": cert.is_verified,
+        "status": cert.review_status,
+        "rejection_reason": cert.rejection_reason,
         "verified_at": cert.verified_at.isoformat() if cert.verified_at else None,
         "can_edit": not cert.is_verified,
         "created_at": cert.created_at.isoformat() if cert.created_at else None,
@@ -44,10 +50,8 @@ def job_certificate_serialize(cert):
 @router.get("/profile/job-certificates/") # تغییر نام به جمع
 async def get_job_certificates(user: User = Depends(get_current_user)):
     certs = await async_get_job_certificates(user)
-    return success_response(
-        "مدارک شغلی",
-        await database_sync_to_async(lambda: [job_certificate_serialize(c) for c in certs])(),
-    )
+    data = await database_sync_to_async(lambda: [job_certificate_serialize(c) for c in certs])()
+    return JSONResponse({"status": "Success", "message": "مدارک شغلی", "data": data, "help_data": {}})
 
 
 # =========================================================
@@ -61,21 +65,18 @@ async def upload_job_certificate(
     cert_type = form.get("type")
     file = form.get("file")
 
-    if not file:
+    if not isinstance(file, UploadFile):
         return error_response("فایل الزامی است", status_code=400)
-
-    valid_types = [c[0] for c in JobCertificate.FileType.choices]
-    if cert_type not in valid_types:
-        return error_response("نوع فایل معتبر نیست", status_code=400)
-
+    if cert_type not in JobCertificate.FileType.values:
+        return error_response("نوع مدرک معتبر نیست", status_code=400)
     file_size = get_file_size(file)
-    if file_size > MAX_FILE_SIZE:
-        return error_response("حجم فایل باید کمتر از 10 مگابایت باشد", status_code=400)
+    if not 0 < file_size <= MAX_FILE_SIZE:
+        return error_response("حجم فایل باید حداکثر ۱۰ مگابایت باشد", status_code=400)
 
-    # تشخیص نوع فایل
-    mime_type = getattr(file, "content_type", None) or mimetypes.guess_type(file.filename)[0] or "application/octet-stream"
-
-    cert, err = await async_upsert_job_certificate(user, cert_type, file, file_size, mime_type)
+    try:
+        cert, err = await async_upsert_job_certificate(user, cert_type, file, file_size)
+    except (ValueError, OSError, Image.DecompressionBombError):
+        return error_response("فایل باید تصویر معتبر یا PDF باشد", status_code=400)
     if err:
         return error_response(err, status_code=403)
 
@@ -107,19 +108,32 @@ def async_get_job_certificates(user):
 
 
 @sync_to_async
-def async_upsert_job_certificate(user, cert_type, file, file_size, mime_type):
-    # فقط مدرک با همین نوع را جستجو می‌کنیم
-    cert = JobCertificate.objects.filter(user=user, type=cert_type).first()
+@transaction.atomic
+def async_upsert_job_certificate(user, cert_type, file, file_size):
+    User.objects.select_for_update().only("id").get(pk=user.pk)
+    cert = JobCertificate.objects.select_for_update().filter(user=user, type=cert_type).first()
+    if cert:
+        return None, "برای این نوع، قبلاً مدرک ثبت شده است"
 
-    if cert and cert.is_verified:
-        return None, "این مدرک قبلاً تأیید شده است؛ قابل جایگزینی نیست"
+    if file.file.read(5) == b"%PDF-":
+        file.filename = f"{uuid4().hex}.pdf"
+        mime_type = "application/pdf"
+    else:
+        file.file.seek(0)
+        try:
+            image = Image.open(file.file)
+            image.verify()
+        except UnidentifiedImageError as exc:
+            raise ValueError("Invalid image") from exc
+        file.filename = f"{uuid4().hex}.png"
+        mime_type = "image/webp"
+    file.file.seek(0)
 
-    if not cert:
-        cert = JobCertificate(user=user, type=cert_type)
-
+    cert = JobCertificate(user=user, type=cert_type)
     cert.file.name = handle_save_file(file)
     cert.file_size = file_size
     cert.file_type = mime_type
+    cert.rejection_reason = ""
     cert.is_verified = False
     cert.verified_at = None
     cert.save()
@@ -127,8 +141,9 @@ def async_upsert_job_certificate(user, cert_type, file, file_size, mime_type):
 
 
 @sync_to_async
+@transaction.atomic
 def async_delete_job_certificate(user, cert_type):
-    cert = JobCertificate.objects.filter(user=user, type=cert_type).first()
+    cert = JobCertificate.objects.select_for_update().filter(user=user, type=cert_type).first()
     if not cert:
         return False, None
     if cert.is_verified:

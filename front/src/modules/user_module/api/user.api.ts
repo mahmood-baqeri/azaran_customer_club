@@ -53,6 +53,9 @@ export const userApi = {
     return apiPOST(`${BASE_URL}user/profile/uploadavatar/`, fd, true);
   },
 
+  changePassword: (fields: FormData): Promise<SimpleResponse> =>
+    apiPOST(`${BASE_URL}user/changepass/`, fields, true),
+
   setInitialPassword: (password: string): Promise<SimpleResponse> =>
     apiPOST(`${BASE_URL}user/profile/set-password/`, { password }, true),
 };

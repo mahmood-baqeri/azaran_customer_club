@@ -134,6 +134,9 @@ def async_create_order(user_id: int, form: dict, idem: Optional[str]):
 
     try:
         with transaction.atomic():
+            if not user.user_job_certificates.filter(is_verified=True).exists():
+                return {"error": "برای ثبت سفارش، تأیید یک مدرک شغلی لازم است"}
+
             # ----------------------------------------------------
             # 🔒 قفل اول: Gift
             # ----------------------------------------------------
@@ -246,7 +249,10 @@ def async_create_order(user_id: int, form: dict, idem: Optional[str]):
             # ----------------------------------------------------
             UserScoreLog.objects.create(
                 user=user,
-                transaction_type=UserScoreLog.TransactionType.SPENT,
+                transaction_code=UserScoreLog.TransactionCode.GIFT_REDEEM,
+                direction=UserScoreLog.Direction.SPENT,
+                balance_before=score.current_balance + total,
+                reference_type="gift_order",
                 amount=total,
                 reason=f"سفارش هدیه #{order.id}",
                 reference_id=str(order.id),
@@ -335,7 +341,10 @@ def async_cancel_order(order_id: int, user_id: int, form: dict):
 
                 UserScoreLog.objects.create(
                     user_id=user_id,
-                    transaction_type=UserScoreLog.TransactionType.EARNED,
+                    transaction_code=UserScoreLog.TransactionCode.GIFT_REFUND,
+                    direction=UserScoreLog.Direction.EARNED,
+                    balance_before=score.current_balance - refund,
+                    reference_type="gift_order",
                     amount=refund,
                     reason=f"برگشت وجه سفارش #{o.id}",
                     reference_id=str(o.id),

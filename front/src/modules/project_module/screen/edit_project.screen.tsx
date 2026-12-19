@@ -59,7 +59,7 @@ export default function EditProjectScreen() {
 
                await projectRepository.update(projectId, payload);
                MyNotification("", "تغییرات با موفقیت ذخیره شد", "success");
-               navigate(PROJECT_ROUTES.detail(projectId));
+               navigate(PROJECT_ROUTES.list, { replace: true });
           } catch (err: unknown) {
                let msg = "خطا در ویرایش اطلاعات";
                if (axios.isAxiosError(err) && err.response?.data?.message) {
@@ -77,13 +77,16 @@ export default function EditProjectScreen() {
           <>
                <Header title="ویرایش پروژه" showBack showLogo={false} />
 
-               <div className="body-section pt-0">
-                    <ProjectForm initialData={initialData} onChange={handleFormChange} />
+               <div className="body-section pt-0 display-grid-wrapper">
 
-                    <div className="proj-sticky-bottom mt-5 mb-4">
-                         <button className="auth-btn" onClick={handleSave} disabled={submitting || !isValid}>
-                              {submitting ? "در حال ذخیره..." : "ذخیره تغییرات"}
-                         </button>
+                    <div className="display-grid">
+                         <ProjectForm initialData={initialData} onChange={handleFormChange} />
+
+                         <div className="display-grid-end-section">
+                              <button className="auth-btn" onClick={handleSave} disabled={submitting || !isValid}>
+                                   {submitting ? "در حال ذخیره..." : "ذخیره تغییرات"}
+                              </button>
+                         </div>
                     </div>
                </div>
           </>

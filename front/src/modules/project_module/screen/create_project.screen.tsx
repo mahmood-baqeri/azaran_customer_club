@@ -8,7 +8,7 @@ import { projectRepository } from "../repository/project.repository";
 import { MyNotification } from "../../../shared/utils/notification";
 import ColleaguesModal from "../components/ColleaguesModal";
 import { PROJECT_ROUTES } from "../routes";
-import { getCookie, setCookie } from "../../../shared/hooks/use-cookie";
+import { deleteCookie, getCookie, setCookie } from "../../../shared/hooks/use-cookie";
 import ProjectForm, {
      type ProjectFormData,
      type FormValidationErrors,
@@ -42,12 +42,17 @@ export default function CreateProjectScreen() {
           if (cookieVal) {
                const id = Number(cookieVal);
                if (!isNaN(id)) {
-                    setSavedProjectId(id);
                     projectRepository
                          .detail(id)
                          .then((p) => {
-                              if (p) setInitialData(p);
+                              if (p) {
+                                   setInitialData(p);
+                                   setSavedProjectId(id);
+                              } else {
+                                   deleteCookie(COOKIE_NAME);
+                              }
                          })
+                         .catch(() => deleteCookie(COOKIE_NAME))
                          .finally(() => setLoading(false));
                     return;
                }
@@ -83,6 +88,7 @@ export default function CreateProjectScreen() {
      }, [validationErrors]);
 
      const handleSave = async () => {
+          if (savedProjectId || submitting) return;
           if (!formData || !isValid) {
                showValidationReasons();
                return;
@@ -114,21 +120,11 @@ export default function CreateProjectScreen() {
                     completion_at: formData.completion_at,
                };
 
-               if (savedProjectId) {
-                    await projectRepository.update(savedProjectId, payload);
-                    MyNotification("", "تغییرات با موفقیت ذخیره شد", "success");
-               } else {
-                    const project = await projectRepository.create(payload);
-                    if (project) {
-                         setSavedProjectId(project.id);
-                         setCookie(COOKIE_NAME, String(project.id), 5);
-                         MyNotification(
-                              "",
-                              "پروژه ثبت شد. اکنون می‌توانید همکار اضافه کنید یا تصاویر را بارگذاری نمایید.",
-                              "success"
-                         );
-                    }
-               }
+               const project = await projectRepository.create(payload);
+               if (!project) return;
+               setSavedProjectId(project.id);
+               setCookie(COOKIE_NAME, String(project.id), 5);
+               MyNotification("", "پروژه با موفقیت ثبت شد", "success");
           } catch (err: unknown) {
                let msg = "خطا در ثبت اطلاعات";
                if (axios.isAxiosError(err) && err.response?.data?.message) {
@@ -151,55 +147,59 @@ export default function CreateProjectScreen() {
      return (
           <>
                <Header
-                    title={savedProjectId ? "ویرایش پروژه" : "ثبت پروژه"}
+                    title="ثبت پروژه"
                     showBack
                     showLogo={false}
                     btnBg="lightBlue"
                />
 
-               <div className="pt-0 px-2 display-grid">
-                    <div className="div">
-                         {savedProjectId && (
-                              <div className="proj-body" style={{ paddingBottom: 0 }}>
-                                   <div className="proj-success-banner bg-9 color-primary mt-3">
-                                        ✅ اطلاعات ذخیره شده است. می‌توانید ویرایش کنید یا تصاویر را بارگذاری نمایید.
+               <div className="pt-0 px-3 pb-3 display-grid-wrapper">
+                    <div className="display-grid">
+                         <div className="div">
+                              {savedProjectId && (
+                                   <div className="proj-body" style={{ paddingBottom: 0 }}>
+                                        <div className="proj-success-banner bg-9 color-primary">
+                                             پروژه ثبت شد. می‌توانید همکار اضافه کنید یا تصاویر را بارگذاری کنید.
+                                        </div>
+                                   </div>
+                              )}
+
+                              <ProjectForm initialData={initialData} onChange={handleFormChange} />
+
+                              <div className="proj-body mb-4">
+                                   <p className="fs-12 mb-2">همکاران این پروژه (اختیاری)</p>
+                                   <button
+                                        type="button"
+                                        aria-disabled={!savedProjectId}
+                                        className="proj-add-colleague-btn mb-3"
+                                        onClick={() => {
+                                             if (!savedProjectId) {
+                                                  setShowSaveReminder(true);
+                                                  return;
+                                             }
+                                             setShowColleagues(true);
+                                        }}
+                                        style={{ border: "1.5px dashed #14306b", color: "#14306b" }}
+                                   >
+                                        <MyImage src={ICONS.user_add} className="w__20 " />
+                                        <span className="mt-1"> افزودن همکاران</span>
+                                   </button>
+                                   <div className="proj-save-reminder" role="status">
+                                        {!savedProjectId && showSaveReminder && "برای افزودن همکار، ابتدا پروژه را ثبت کنید."}
                                    </div>
                               </div>
-                         )}
-
-                         <ProjectForm initialData={initialData} onChange={handleFormChange} />
-
-                         <div className="proj-body mb-5">
-                              <p className="fs-12 mb-2">همکاران این پروژه (اختیاری)</p>
-                              <button
-                                   type="button"
-                                   aria-disabled={!savedProjectId}
-                                   className="proj-add-colleague-btn mb-3"
-                                   onClick={() => {
-                                        if (!savedProjectId) {
-                                             setShowSaveReminder(true);
-                                             return;
-                                        }
-                                        setShowColleagues(true);
-                                   }}
-                                   style={{ border: "1.5px dashed #14306b", color: "#14306b" }}
-                              >
-                                   <MyImage src={ICONS.user_add} className="w__20 " />
-                                   <span className="mt-1"> افزودن همکاران</span>
-                              </button>
-                              <div className="proj-save-reminder" role="status">
-                                   {!savedProjectId && showSaveReminder && "برای افزودن همکار، ابتدا پروژه را ثبت کنید."}
-                              </div>
                          </div>
-                    </div>
 
-                    <div
-                         className="proj-sticky-bottom mb-4"
-                         style={{ display: "flex", flexDirection: "column", gap: 8 }}
-                    >
-                         {savedProjectId ? (
-                              <>
-                                   {/* ✅ دکمه ذخیره تغییرات - هوشمند */}
+                         <div className="display-grid-end-section" style={{ display: "flex", flexDirection: "column", gap: 8 }} >
+                              {savedProjectId ? (
+                                   <button
+                                        className="project-btn"
+                                        onClick={() => navigate(PROJECT_ROUTES.upload(savedProjectId))}
+                                   >
+                                        بارگذاری تصاویر
+                                   </button>
+                              ) : (
+                                   /* ✅ دکمه ثبت پروژه - هوشمند */
                                    <button
                                         className="project-btn"
                                         onClick={() => {
@@ -211,60 +211,13 @@ export default function CreateProjectScreen() {
                                         }}
                                         disabled={submitting}
                                         aria-disabled={!isValid || submitting}
-                                        style={{
-                                             background: "#fff",
-                                             color: "#14306b",
-                                             border: "1.5px solid #14306b",
-                                             ...disabledStyle,
-                                        }}
+                                        style={disabledStyle}
                                    >
-                                        {submitting ? "در حال ذخیره..." : "ذخیره تغییرات"}
+                                        {submitting ? "در حال ثبت..." : "ثبت پروژه"}
                                    </button>
+                              )}
+                         </div>
 
-                                   <button
-                                        className="project-btn"
-                                        onClick={() => navigate(PROJECT_ROUTES.upload(savedProjectId))}
-                                   >
-                                        بارگذاری تصاویر
-                                   </button>
-                              </>
-                         ) : (
-                              /* ✅ دکمه ثبت پروژه - هوشمند */
-                              <button
-                                   className="project-btn"
-                                   onClick={() => {
-                                        if (!isValid) {
-                                             showValidationReasons();
-                                             return;
-                                        }
-                                        handleSave();
-                                   }}
-                                   disabled={submitting}
-                                   aria-disabled={!isValid || submitting}
-                                   style={disabledStyle}
-                              >
-                                   {submitting ? "در حال ثبت..." : "ثبت پروژه"}
-                              </button>
-                         )}
-
-                         {/* ✅ نمایش inline دلایل عدم اعتبار زیر دکمه‌ها
-                         {!isValid && !submitting && (
-                              <ul
-                                   className="proj-validation-list"
-                                   style={{
-                                        color: "#d32f2f",
-                                        fontSize: 12,
-                                        margin: 0,
-                                        paddingRight: 16,
-                                   }}
-                              >
-                                   {Object.values(validationErrors)
-                                        .filter((m): m is string => Boolean(m))
-                                        .map((msg, i) => (
-                                             <li key={i}>{msg}</li>
-                                        ))}
-                              </ul>
-                         )} */}
                     </div>
 
                     {savedProjectId && (

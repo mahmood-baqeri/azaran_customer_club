@@ -57,21 +57,13 @@ export default function ProjectForm({ initialData, onChange }: Props) {
                setAddress(initialData.address || "");
                setOwnerMobile(initialData.owner_mobile || "");
                setCompletionDate(initialData.completion_at ? new Date(initialData.completion_at) : null);
-               setWaterTaps(initialData.meterage?.number_water_taps || 0);
-               setGasTaps(initialData.meterage?.number_gas_taps || 0);
-               setConnections(initialData.meterage?.number_connections || 0);
-               setPipeLength(initialData.meterage?.pipe_length || 0);
+               setWaterTaps(initialData.meterage?.number_water_taps ?? null);
+               setGasTaps(initialData.meterage?.number_gas_taps ?? null);
+               setConnections(initialData.meterage?.number_connections ?? null);
+               setPipeLength(initialData.meterage?.pipe_length ?? null);
           }
      }, [initialData]);
 
-     const isValid =
-          address.trim().length > 3 &&
-          !!completionDate &&
-          validMobile &&
-          unitValid &&
-          adressValid;
-
-     // ✅ محاسبه دلایل عدم اعتبار با useMemo
      const validationErrors = useMemo<FormValidationErrors>(() => {
           const errors: FormValidationErrors = {};
 
@@ -95,6 +87,8 @@ export default function ProjectForm({ initialData, onChange }: Props) {
 
           return errors;
      }, [address, adressValid, completionDate, validMobile, unitValid]);
+
+     const isValid = Object.keys(validationErrors).length === 0;
 
      // ارسال تغییرات به کامپوننت والد
      useEffect(() => {
@@ -177,6 +171,9 @@ export default function ProjectForm({ initialData, onChange }: Props) {
                <TextInput
                     value={address}
                     onChange={setAddress}
+                    allowedChars={/[آابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهیءأإؤئۀةيك0-9۰-۹٠-٩ ]/u}
+                    pattern={/^[آابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهیءأإؤئۀةيك0-9۰-۹٠-٩ ]+$/u}
+                    patternMessage="آدرس فقط می‌تواند شامل حروف فارسی، عدد و فاصله باشد"
                     minLength={20}
                     maxLength={200}
                     className="proj-input"

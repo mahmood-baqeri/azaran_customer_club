@@ -34,25 +34,71 @@
 }
 
 
-* {
+/* * {
   margin: 0;
   padding: 0;
+} */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  font-family: Yekan Bakh FaNum, Yekan Bakh !important;
+  color: #000;
+  background: #fff;
+  overflow-x: hidden;
 }
 
-body,
-html {
-  font-family: Yekan Bakh FaNum, Yekan Bakh !important;
-  color: #000000;
-  overflow-x: hidden;
-  scrollbar-width: thin;
-  padding-right: 0 !important;
-  background: #f4f3f8;
-  background: #fff;
-  height: 100%;
+body {
+  min-height: 100vh;
 }
 
 #root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.page-content-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0;
+}
+
+.display-grid-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.display-grid-wrapper>.display-grid {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 0;
+}
+
+.display-grid-wrapper .display-grid-end-section {
+  margin-top: auto;
+}
+
+/* .display-grid {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   height: 100%;
+} */
+
+.body-section {
+  padding: 15px;
+  background-color: var(--color-1);
 }
 
 button,
@@ -134,32 +180,7 @@ img {
 }
 
 
-.display-grid {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  height: 100%;
-}
 
-.page-content-wrapper {
-  height: 100%;
-  /* یا 100% اگر والد آن ارتفاع دارد */
-  display: flex;
-  /* flex-direction: column;
-  overflow: hidden;
-  /* جلوگیری از اسکرول کل صفحه 
-  position: relative; */
-  padding: 0;
-  flex-direction: column;
-}
-
-.body-section {
-  padding: 15px;
-  /* overflow-x: hidden;
-  overflow-y: scroll;
-  height: 95%; */
-  background-color: var(--color-1);
-}
 
 .h__calc_40 {
   height: calc(100vh - 40px);
@@ -2133,6 +2154,11 @@ p.verifyText {
 
 .max_185 {
   max-width: 185px;
+}
+
+
+.btn:hover {
+  border-color: unset;
 }
 
 /* ################################################# */

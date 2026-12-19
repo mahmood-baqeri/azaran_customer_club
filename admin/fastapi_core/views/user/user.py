@@ -10,6 +10,7 @@ from datetime import datetime, timedelta, timezone
 from asgiref.sync import sync_to_async
 from channels.db import database_sync_to_async
 from django.contrib.auth.hashers import make_password
+from django.db import transaction
 from fastapi import APIRouter, HTTPException, Depends, Body, Request, Form
 
 from applications.core.validators import is_valid_iranian_national_code
@@ -135,19 +136,10 @@ def _profile_serialize(profile):
 
 
 def _job_certificates_serialize(user):
-    if not hasattr(user, "user_job_certificates"):
-        return []
-    return [{
-        "id": cert.id,
-        "type": cert.type,
-        "type_display": cert.get_type_display(),
-        "file": get_file_url(cert.file),
-        "file_size": cert.file_size,
-        "file_type": cert.file_type,
-        "is_verified": cert.is_verified,
-        "verified_at": cert.verified_at.isoformat() if cert.verified_at else None,
-        "can_edit": not cert.is_verified,
-    } for cert in user.user_job_certificates.all()]
+    from .job_certificate import job_certificate_serialize
+
+    return [job_certificate_serialize(cert) for cert in user.user_job_certificates.all()]
+
 
 
 
@@ -592,21 +584,25 @@ async def changePassword(
     if not confirmPassword:
         return error_response("تکرار رمز عبور الزامی است", status_code=400)
 
-    if user.check_password(currentPassword) is False:
-        return error_response("رمز عبور فعلی اشتباه است", status_code=400)
-
     if confirmPassword != newPassword:
         return error_response("تکرار رمز عبور مطابقت ندارد", status_code=400)
 
-    await async_changePassword(user, newPassword)
+    if not await async_changePassword(user.pk, currentPassword, newPassword):
+        return error_response("رمز عبور فعلی اشتباه است", status_code=400)
     return success_response("رمز عبور تغییر کرد")
 
 
-@sync_to_async
-def async_changePassword(user, newPassword):
-    user.password = make_password(str(newPassword))
+@database_sync_to_async
+@transaction.atomic
+def async_changePassword(user_id, current_password, new_password):
+    user = User.objects.select_for_update().get(pk=user_id)
+    if not user.check_password(current_password):
+        return False
+
+    user.set_password(new_password)
     user.password_changed_at = timezone.now()
     user.save(update_fields=["password", "password_changed_at"])
+    return True
 
 
 #############################################################################################
