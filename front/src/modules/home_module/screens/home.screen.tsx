@@ -116,10 +116,10 @@ const EarnPointsSection = () => {
                     <div className="row g-3">
                          {items.map((item, index) => (
                               <Link className="col-6" key={index} to={item.href}>
-                                   <div className={`d-flex align-items-center justify-content-between1 pe-3 py-3 rounded-15 bg-6 h__60`} style={{ gap: 12 }}>
+                                   <div className={`d-flex align-items-center justify-content-between1 pe-3 py-3 rounded-15 bg-6 h__60`}>
                                         <MyImage src={item.icon} def="/assets/none.png" alt="photo" width={item.width} />
 
-                                        <span className="fs-14 fw-600 color-primary ps-0">{item.title}</span>
+                                        <span className="fs-14 fw-600 color-primary ps-0 me-2">{item.title}</span>
                                    </div>
                               </Link>
                          ))}

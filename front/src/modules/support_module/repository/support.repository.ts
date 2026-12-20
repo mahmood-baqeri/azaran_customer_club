@@ -10,6 +10,15 @@ export const supportRepository = {
     return res.data ?? null;
   },
 
+  async sendMessage(id: number, data: FormData) {
+    return (await supportApi.sendMessage(id, data)).data;
+  },
+
+  async getTicket(id: number): Promise<SupportTicket> {
+    const res = await supportApi.getTicket(id);
+    return res.data;
+  },
+
   async listTickets(): Promise<SupportTicket[]> {
     const res = await supportApi.listTickets();
     return Array.isArray(res.data) ? res.data : [];

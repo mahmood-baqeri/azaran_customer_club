@@ -64,6 +64,7 @@
 
 .header-side--end {
      justify-content: flex-end;
+     margin-right: auto;
 }
 
 .header-center {

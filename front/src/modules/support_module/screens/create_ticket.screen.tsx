@@ -1,6 +1,8 @@
 // src/modules/support_module/screen/create_ticket.screen.tsx
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { FaHistory } from "react-icons/fa";
 // import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import Header from "../../../app/layouts/header";
@@ -10,6 +12,7 @@ import { MyNotification } from "../../../shared/utils/notification";
 import type { SupportCategory } from "../interface/support.types";
 import "../../../shared/styles/support.css";
 import Textarea from "../../../shared/components/inputs/Textarea";
+import { SUPPORT_ROUTES } from "../routes";
 
 const CATEGORIES: { key: SupportCategory; label: string }[] = [
   { key: "site_issue", label: "مشکلات سایت" },
@@ -21,44 +24,45 @@ const CATEGORIES: { key: SupportCategory; label: string }[] = [
 ];
 
 export default function CreateTicketScreen() {
+  const [unreadCount, setUnreadCount] = useState(0);
+  useEffect(() => {
+    let active = true;
+    supportRepository.listTickets().then(tickets => {
+      if (active) setUnreadCount(tickets.filter(ticket => ticket.has_unread_reply).length);
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
+
   // const navigate = useNavigate();
   const [category, setCategory] = useState<SupportCategory>("site_issue");
   const [text, setText] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const isValid = text.trim().length > 10;
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selected = e.target.files?.[0];
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const input = event.currentTarget;
+    const selected = input.files?.[0];
     if (!selected) return;
 
-    const MAX_SIZE = 5 * 1024 * 1024; // 5MB
-    const ALLOWED = ["image/*", "application/pdf"];
+    let error = "";
+    if (selected.size === 0) error = "فایل انتخاب‌شده خالی است.";
+    else if (selected.size > 5 * 1024 * 1024) error = "حجم پیوست باید حداکثر ۵ مگابایت باشد.";
+    else if (!/\.(jpe?g|png|gif|webp|pdf)$/i.test(selected.name))
+      error = "فقط تصویر JPG، PNG، GIF، WebP یا فایل PDF قابل ارسال است.";
 
-    const isAllowed = (type: string) =>
-      ALLOWED.some((allowed) =>
-        allowed.endsWith("/*")
-          ? type.startsWith(allowed.slice(0, -1)) // "image/*" → "image/"
-          : type === allowed
-      );
-
-    if (selected.size > MAX_SIZE) {
-      MyNotification("خطا", "حجم فایل نباید بیشتر از ۵ مگابایت باشد.", "error");
+    if (error) {
+      input.value = "";
+      setFile(null);
+      MyNotification("خطا", error, "error");
       return;
     }
-
-    if (!isAllowed(selected.type)) {
-      MyNotification("خطا", "فقط تصویر یا PDF مجاز است.", "error");
-      return;
-    }
-
     setFile(selected);
   };
 
   const handleSubmit = async () => {
-    if (!isValid) {
-      MyNotification("خطا", "لطفاً موضوع را با جزئیات بیشتری شرح دهید (حداقل ۱۰ کاراکتر).", "error");
+    if (submitting) return;
+    if (!text.trim()) {
+      MyNotification("خطا", "لطفاً متن پیام را وارد کنید.", "error");
       return;
     }
 
@@ -93,65 +97,80 @@ export default function CreateTicketScreen() {
 
   return (
     <>
-      <Header title="پشتیبانی" showBack showLogo={false} btnBg="lightBlue" />
+      <Header title="پیام به پشتیبانی" showBack showLogo={false} btnBg="lightBlue"
+        action={
+          <Link to={SUPPORT_ROUTES.list} className="header-action-btn support-history-link">
+            <FaHistory aria-hidden="true" />
+            <span>سوابق</span>
+            {unreadCount > 0 && (
+              <span className="support-history-link__badge" aria-label={`${unreadCount} تیکت با پاسخ خوانده‌نشده`}>
+                {unreadCount.toLocaleString("fa-IR")}
+              </span>
+            )}
+          </Link>
+        }
+      />
 
-      <div className="display-grid body-section pt-1">
+      <div className="display-grid body-section pt-1 display-grid-wrapper">
 
-        <div className="support-body">
-          <h2 className="support-title">چگونه می‌توانیم به شما کمک کنیم؟</h2>
-          <p className="support-subtitle">موضوع درخواست خود را انتخاب و توضیحات را وارد کنید</p>
+        <div className="support-body display-grid">
+          <div>
+            <h2 className="support-title">چگونه می‌توانیم به شما کمک کنیم؟</h2>
+            <p className="support-subtitle">موضوع درخواست خود را انتخاب و توضیحات را وارد کنید</p>
 
-          <h3 className="support-section-title">موضوع درخواست</h3>
+            <h3 className="support-section-title">موضوع درخواست</h3>
 
-          <div className="support-categories">
-            {CATEGORIES.map((c) => (
-              <button
-                key={c.key}
-                type="button"
-                className={`support-pill ${category === c.key ? "active" : ""}`}
-                onClick={() => setCategory(c.key)}
-              >
-                {c.label}
-              </button>
-            ))}
-          </div>
-
-          <h3 className="support-section-title mt-4">لطفا موضوع را شرح دهید</h3>
-
-          <Textarea
-            value={text}
-            onChange={setText}
-            minLength={10}
-            maxLength={1000}
-            required
-            showCounter
-            className="support-textarea"
-            placeholder="نوع مشکل و صفحه‌ای که در آن رخ داده را بنویسید"
-            errorMessage="نظر باید بین ۱۰ تا ۱۰۰۰ کاراکتر باشد"
-          />
-
-
-
-          <label className="support-file-upload">
-            <input type="file" accept="image/*, .pdf" onChange={handleFileChange} hidden />
-            <div className="support-file-content">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14306b" strokeWidth="2">
-                <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
-              </svg>
-              <div className="support-file-text me-3">
-                <strong>پیوست فایل</strong>
-                <span>تصویر یا PDF، اختیاری</span>
-              </div>
+            <div className="support-categories">
+              {CATEGORIES.map((c) => (
+                <button
+                  key={c.key}
+                  type="button"
+                  className={`support-pill ${category === c.key ? "active" : ""}`}
+                  onClick={() => setCategory(c.key)}
+                >
+                  {c.label}
+                </button>
+              ))}
             </div>
-            {file && <span className="support-file-name">{file.name}</span>}
-          </label>
 
+            <h3 className="support-section-title mt-4">لطفا موضوع را شرح دهید</h3>
+
+            <Textarea
+              value={text}
+              onChange={setText}
+              minLength={10}
+              maxLength={1000}
+              required
+              showCounter
+              className="support-textarea"
+              placeholder="نوع مشکل و صفحه‌ای که در آن رخ داده را بنویسید"
+              errorMessage="نظر باید بین ۱۰ تا ۱۰۰۰ کاراکتر باشد"
+            />
+
+
+
+            <label className="support-file-upload">
+              <input type="file" accept=".jpg,.jpeg,.png,.gif,.webp,.pdf" onChange={handleFileChange} hidden />
+              <div className="support-file-content">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14306b" strokeWidth="2">
+                  <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                </svg>
+                <div className="support-file-text me-3">
+                  <strong>پیوست فایل</strong>
+                  <span>تصویر یا PDF، اختیاری</span>
+                </div>
+              </div>
+              {file && <span className="support-file-name">{file.name}</span>}
+            </label>
+
+          </div>
         </div>
 
+
         <button
-          className="support-submit-btn"
+          className="support-submit-btn mt-auto"
           onClick={handleSubmit}
-          disabled={!isValid || submitting}
+          disabled={submitting}
         >
           {submitting ? "در حال ارسال..." : "ارسال درخواست"}
         </button>

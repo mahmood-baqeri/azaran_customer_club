@@ -123,7 +123,7 @@ export default function ProjectsListScreen() {
                                              {isEditable && (
                                                   <button
                                                        type="button"
-                                                       className="ph-btn ph-btn-edit bg-7"
+                                                       className="ph-btn ph-btn-edit bg-6"
                                                        onClick={(e) => {
                                                             e.stopPropagation();
                                                             navigate(PROJECT_ROUTES.edit(p.id));
@@ -136,7 +136,7 @@ export default function ProjectsListScreen() {
                                              {isDeletable && (
                                                   <button
                                                        type="button"
-                                                       className="ph-btn ph-btn-delete bg-8"
+                                                       className="ph-btn ph-btn-delete bg-6"
                                                        disabled={isDeleting}
                                                        onClick={(e) => {
                                                             e.stopPropagation();

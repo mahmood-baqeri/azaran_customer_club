@@ -3,9 +3,15 @@
 # fastapi_core/views/support/support.py
 
 import logging
+from uuid import uuid4
+
+import filetype
+from PIL import Image
 
 from asgiref.sync import sync_to_async
 from fastapi import APIRouter, Depends, File, UploadFile
+from fastapi.responses import JSONResponse
+from django.db.models import Exists, OuterRef
 from django.db import transaction
 
 from applications.support.models import Support, SupportMessage
@@ -16,7 +22,7 @@ from applications.support.services import (
 )
 from applications.user.models import User
 from fastapi_core.conf.dependencyRequest import DependencyDataRequest
-from fastapi_core.conf.fileManager import get_file_url, handle_save_file
+from fastapi_core.conf.fileManager import get_file_size, get_file_url, handle_save_file
 from fastapi_core.conf.response import error_response, success_response
 from fastapi_core.views.user.helper import get_current_user
 
@@ -66,27 +72,59 @@ def _serialize_ticket(t: Support, *, full: bool = False) -> dict:
 # ═══════════════════════════════════════════════════════════
 # ۱. ایجاد تیکت (همراه با پیام اول)
 # ═══════════════════════════════════════════════════════════
+def _save_support_attachment(file):
+    if file is None:
+        return None
+
+    size = get_file_size(file)
+    if size <= 0:
+        raise SupportError("فایل انتخاب‌شده خالی است")
+    if size > 5 * 1024 * 1024:
+        raise SupportError("حجم پیوست باید حداکثر ۵ مگابایت باشد")
+    kind = filetype.guess(file.file.read(4096))
+    file.file.seek(0)
+    extensions = {
+        "image/jpeg": "jpg", "image/png": "png", "image/gif": "gif",
+        "image/webp": "webp", "application/pdf": "pdf",
+    }
+    extension = extensions.get(kind.mime) if kind else None
+    if extension is None:
+        raise SupportError("فقط تصویر یا فایل PDF قابل ارسال است")
+    if extension != "pdf":
+        try:
+            with Image.open(file.file) as image:
+                image.verify()
+        except (OSError, ValueError, Image.DecompressionBombError):
+            raise SupportError("تصویر پیوست خراب یا نامعتبر است")
+        finally:
+            file.file.seek(0)
+    file.filename = f"{uuid4().hex}.{extension}"
+    try:
+        file_name = handle_save_file(file)
+    except (OSError, ValueError, Image.DecompressionBombError):
+        logger.exception("support attachment save failed")
+        raise SupportError("فایل پیوست قابل ذخیره نیست. فایل دیگری انتخاب کنید")
+    return file_name
+
+
 @router.post("/create/")
 async def create_ticket_endpoint(
     form: dict = Depends(DependencyDataRequest),
     file: UploadFile = File(None),
     user: User = Depends(get_current_user),
 ):
-    saved_name = None
-    if file:
-        try:
-            saved_name = await sync_to_async(handle_save_file)(file)
-        except Exception:
-            logger.exception("file save failed")
-            return error_response("خطا در ذخیره فایل")
+    text = form.get("text")
+    if not isinstance(text, str) or not text.strip():
+        return error_response("لطفاً متن پیام را وارد کنید", status_code=400)
 
     try:
+        saved_name = await sync_to_async(_save_support_attachment)(file)
         # سرویس create_ticket باید به‌روزرسانی شده باشد تا اولین پیام را هم بسازد
         ticket = await sync_to_async(create_ticket)(
             user,
             category=form.get("category", "other"),
             subject=form.get("subject"),
-            text=form.get("text"),
+            text=text.strip(),
             file_name=saved_name,
             priority=form.get("priority", "normal"),
         )
@@ -112,8 +150,8 @@ async def list_my_tickets(
     status: str = None,
     user: User = Depends(get_current_user),
 ):
-    data = await sync_to_async(_list)(user.id, status)
-    return success_response("تیکت‌های من", data)
+    data = await _list(user.id, status)
+    return JSONResponse({"status": "Success", "message": "تیکت‌های من", "data": data, "help_data": {}})
 
 
 @sync_to_async
@@ -121,11 +159,14 @@ def _list(user_id, status):
     qs = (
         Support.objects
         .filter(user_id=user_id)
+        .annotate(has_unread_reply=Exists(SupportMessage.objects.filter(
+            ticket_id=OuterRef("pk"), is_admin_reply=True, is_read=False,
+        )))
         .order_by("-last_message_at") # مرتب‌سازی بر اساس آخرین پیام
     )
     if status and status in Support.Status.values:
         qs = qs.filter(status=status)
-    return [_serialize_ticket(t) for t in qs]
+    return [{**_serialize_ticket(t), "has_unread_reply": t.has_unread_reply} for t in qs]
 
 
 # ═══════════════════════════════════════════════════════════
@@ -138,7 +179,10 @@ async def get_ticket(ticket_id: int, user: User = Depends(get_current_user)):
         return error_response("تیکت یافت نشد", status_code=404)
         
     # آپدیت وضعیت خوانده شدن پیام‌های ادمین (اختیاری)
-    await _mark_messages_as_read(ticket_id)
+    unread_ids = [message["id"] for message in data["messages"]
+                  if message["is_admin_reply"] and not message["is_read"]]
+    if unread_ids:
+        await _mark_messages_as_read(ticket_id, unread_ids)
     
     return success_response("جزئیات تیکت", data)
 
@@ -155,9 +199,11 @@ def _get_one(ticket_id, user_id):
 
 
 @sync_to_async
-def _mark_messages_as_read(ticket_id):
+def _mark_messages_as_read(ticket_id, unread_ids):
     # وقتی کاربر وارد صفحه تیکت می‌شود، پیام‌های ادمین را خوانده شده علامت می‌زنیم
-    SupportMessage.objects.filter(ticket_id=ticket_id, is_admin_reply=True, is_read=False).update(is_read=True)
+    SupportMessage.objects.filter(
+        ticket_id=ticket_id, pk__in=unread_ids, is_admin_reply=True, is_read=False,
+    ).update(is_read=True)
 
 
 # ═══════════════════════════════════════════════════════════
@@ -170,16 +216,14 @@ async def send_message_endpoint(
     file: UploadFile = File(None),
     user: User = Depends(get_current_user),
 ):
-    saved_name = None
-    if file:
-        try:
-            saved_name = await sync_to_async(handle_save_file)(file)
-        except Exception:
-            logger.exception("file save failed")
-            return error_response("خطا در ذخیره فایل")
+    text = form.get("text", "")
+    if not isinstance(text, str):
+        return error_response("متن پیام معتبر نیست", status_code=400)
+    if len(text.strip().encode("utf-16-le")) // 2 > 1000:
+        return error_response("متن پیام باید حداکثر ۱۰۰۰ نویسه باشد", status_code=400)
 
     try:
-        msg = await _send_message_db(ticket_id, user.id, form.get("text"), saved_name)
+        msg = await _send_message_db(ticket_id, user.id, text.strip(), file)
         if msg.get("error"):
             return error_response(msg["error"], status_code=400)
             
@@ -190,9 +234,9 @@ async def send_message_endpoint(
 
 
 @sync_to_async
-def _send_message_db(ticket_id, user_id, text, file_name):
-    if not text and not file_name:
-        return {"error": "متن پیام یا فایل الزامی است"}
+def _send_message_db(ticket_id, user_id, text, file):
+    if not text.strip():
+        return {"error": "لطفاً متن پیام را وارد کنید"}
 
     with transaction.atomic():
         t = Support.objects.select_for_update().filter(id=ticket_id, user_id=user_id).first()
@@ -200,6 +244,11 @@ def _send_message_db(ticket_id, user_id, text, file_name):
             return {"error": "تیکت یافت نشد"}
         if t.status == Support.Status.CLOSED:
             return {"error": "این تیکت بسته شده است و امکان ارسال پیام وجود ندارد"}
+
+        try:
+            file_name = _save_support_attachment(file)
+        except SupportError as error:
+            return {"error": str(error)}
 
         m = SupportMessage.objects.create(
             ticket=t,

@@ -8,10 +8,15 @@ export const useTickets = () => {
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const [error, setError] = useState("");
+
   const refresh = useCallback(async () => {
     setLoading(true);
+    setError("");
     try {
       setTickets(await supportRepository.listTickets());
+    } catch {
+      setError("دریافت سوابق پیام‌ها ناموفق بود.");
     } finally {
       setLoading(false);
     }
@@ -21,5 +26,5 @@ export const useTickets = () => {
     refresh();
   }, [refresh]);
 
-  return { tickets, loading, refresh };
+  return { tickets, loading, error, refresh };
 };

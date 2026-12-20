@@ -22,6 +22,16 @@ pip install -r admin/requirements.txt
 
 
 ####################################
+##            تغییر مالکیت جداول پرسگرس                ##
+#################################### 
+((venv) ) [root@AZARAN-HOST django_core]# sudo -u postgres psql -d server_club_customer
+psql (18.7)
+Type "help" for help.
+
+ALTER TABLE public.learn_learn OWNER TO clubuser;
+
+
+####################################
 ##            Venv                ##
 #################################### 
 python -m venv .venv  # ایجاد مجدد محیط مجازی

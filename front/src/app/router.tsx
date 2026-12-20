@@ -63,6 +63,7 @@ const EditFactorScreen = lazy(() => import("../modules/factor_module/screen/edit
 const FactorsListScreen = lazy(() => import("../modules/factor_module/screen/factors_list.screen"));
 
 const CreateTicketScreen = lazy(() => import("../modules/support_module/screens/create_ticket.screen"));
+const TicketDetailScreen = lazy(() => import("../modules/support_module/screens/ticket_detail.screen"));
 const TicketsListScreen = lazy(() => import("../modules/support_module/screens/tickets_list.screen"));
 
 const GalleriesListScreen = lazy(() => import("../modules/gallery_module/screen/galleries_list.screen"));
@@ -150,6 +151,7 @@ export default function AppRouter() {
 
                                    {/* Support */}
                                    <Route path={SUPPORT_ROUTES.list} element={<TicketsListScreen />} />
+                                   <Route path={SUPPORT_ROUTES.detail(":id")} element={<TicketDetailScreen />} />
                                    <Route path={SUPPORT_ROUTES.create} element={<CreateTicketScreen />} />
 
                                    {/* Gallery */}

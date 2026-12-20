@@ -36,5 +36,6 @@ export interface SupportTicket {
   last_message_at: string | null;
   closed_at: string | null;
   close_reason: string | null;
+  has_unread_reply?: boolean;
   messages?: SupportMessage[];
 }
