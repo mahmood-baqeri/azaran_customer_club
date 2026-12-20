@@ -1,6 +1,7 @@
 // src/modules/gallery_module/screen/gallery_detail.screen.tsx
 
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
+import { useUser } from "../../user_module/hooks/use-user";
 import Header from "../../../app/layouts/header";
 import { useGalleryDetail } from "../hooks/use-gallery-detail";
 import { useLikeGallery } from "../hooks/use-like-gallery";
@@ -11,6 +12,8 @@ import { ICONS } from "../../../shared/constants/icons";
 
 export default function GalleryDetailScreen() {
      const { id } = useParams<{ id: string }>();
+     const { user } = useUser();
+     const { state } = useLocation();
      const galleryId = id ? Number(id) : null;
      const { gallery, loading, setGallery } = useGalleryDetail(galleryId);
      const { toggleLike, loadingId } = useLikeGallery();
@@ -36,7 +39,11 @@ export default function GalleryDetailScreen() {
      const full = (p: string | null | undefined) =>
           p ? (p.startsWith("http") ? p : `${DOMAIN}${p}`) : undefined;
 
+     const canLike = gallery.status === "approved" && !state?.fromMyPhotos
+          && !(user?.mobile && user.mobile === gallery.user?.mobile);
+
      const handleLike = async () => {
+          if (!canLike) return;
           const res = await toggleLike(gallery.id);
           if (res) {
                setGallery((prev) =>
@@ -65,7 +72,7 @@ export default function GalleryDetailScreen() {
                               </span>
                          </div>
 
-                         <button className="gallery-like-btn" onClick={handleLike} disabled={loadingId === gallery.id} >
+                         {canLike && <button type="button" className="gallery-like-btn" onClick={handleLike} disabled={loadingId === gallery.id} >
                               <span className="color-primary">
                                    {gallery.likes_count.toLocaleString("fa-IR")}
                               </span>
@@ -73,7 +80,7 @@ export default function GalleryDetailScreen() {
                               <svg width="24" height="24" viewBox="0 0 24 24" fill={gallery.is_liked_by_me ? "#f44336" : "none"} stroke={gallery.is_liked_by_me ? "#f44336" : "#14306b"} strokeWidth="2">
                                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
                               </svg>
-                         </button>
+                         </button>}
                     </div>
                </div>
           </>

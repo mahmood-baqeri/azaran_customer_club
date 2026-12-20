@@ -1,90 +1,129 @@
-// src/modules/gallery_module/screen/galleries_list.screen.tsx
-
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import Header from "../../../app/layouts/header";
+import { Link } from "react-router-dom";
+import { BsCamera, BsCheck2, BsClock, BsHeart, BsHeartFill, BsX } from "react-icons/bs";
+import { useUser } from "../../user_module/hooks/use-user";
 import { useGalleries } from "../hooks/use-galleries";
+import { useLikeGallery } from "../hooks/use-like-gallery";
+import type { GalleryStatus } from "../interface/gallery.types";
 import { GALLERY_ROUTES } from "../routes";
 import { DOMAIN } from "../../../shared/constants/env";
-import "../../../shared/styles/gallery.css";
 import MyImage from "../../../shared/components/image-show";
-import { ICONS } from "../../../shared/constants/icons";
+import "../../../shared/styles/gallery.css";
+import Header from "../../../app/layouts/header";
 
 const FILTERS = [
-     { key: "popular", label: "محبوب‌ترین" },
-     { key: "newest", label: "جدیدترین" },
+     { key: "popular", label: "گالری مجریان" },
      { key: "mine", label: "عکس‌های من" },
 ] as const;
 
-export default function GalleriesListScreen() {
-     const navigate = useNavigate();
-     const [filter, setFilter] = useState<"popular" | "newest" | "mine">("popular");
-     const { galleries, loading } = useGalleries(filter);
+type GalleryFilter = (typeof FILTERS)[number]["key"];
 
-     const full = (p: string | null | undefined) =>
-          p ? (p.startsWith("http") ? p : `${DOMAIN}${p}`) : undefined;
+const STATUSES = {
+     pending: { label: "در انتظار تأیید", Icon: BsClock },
+     approved: { label: "منتشر شده", Icon: BsCheck2 },
+     rejected: { label: "رد شده", Icon: BsX },
+};
+
+const dateFormatter = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+     day: "numeric", month: "long", timeZone: "Asia/Tehran",
+});
+
+function galleryDate(value: string | null) {
+     const date = value ? new Date(value) : null;
+     return date && !Number.isNaN(date.getTime()) ? dateFormatter.format(date) : "";
+}
+
+function mediaUrl(path: string | null | undefined) {
+     if (!path) return undefined;
+     return /^https?:\/\//i.test(path) ? path : `${DOMAIN}/${path.replace(/^\/+/, "")}`;
+}
+
+function GalleryStatusBadge({ status }: { status: GalleryStatus }) {
+     const { label, Icon } = STATUSES[status];
+     return <span className={`gallery-status gallery-status--${status}`}><Icon aria-hidden="true" />{label}</span>;
+}
+
+function GalleryResults({ filter }: { filter: GalleryFilter }) {
+     const { user } = useUser();
+     const { galleries, loading, error, setGalleries } = useGalleries(filter);
+     const { toggleLike, loadingId } = useLikeGallery();
+     const mine = filter === "mine";
+
+     const handleLike = async (id: number) => {
+          const result = await toggleLike(id);
+          if (result) {
+               setGalleries(items => items.map(item => item.id === id
+                    ? { ...item, likes_count: result.likes_count, is_liked_by_me: result.is_liked }
+                    : item));
+          }
+     };
+
+     if (loading) return <p className="gallery-list-message" role="status">در حال بارگذاری…</p>;
+     if (error) return <p className="gallery-list-message" role="alert">{error}</p>;
+     if (!galleries.length) return <p className="gallery-list-message">تصویری برای نمایش وجود ندارد.</p>;
 
      return (
-          <>
-               <Header title="گالری مجریان" showBack showLogo={false} btnBg="lightBlue" />
+          <div className={`gallery-grid${mine ? " gallery-grid--mine" : ""}`}>
+               {galleries.map(item => {
+                    const ownPhoto = mine || Boolean(user?.mobile && user.mobile === item.user?.mobile);
+                    const title = mine ? item.caption?.trim() || "عکس نصب" : item.user?.name || "کاربر";
+                    const location = item.province?.name ?? item.location;
+                    const metadata = [mine ? galleryDate(item.created_at) : "", location].filter(Boolean).join(" · ");
+                    const Heart = item.is_liked_by_me ? BsHeartFill : BsHeart;
 
-               <section className="body-section pt-3">
-
-                    <button className="btn___main h__50 mb-3" onClick={() => navigate(GALLERY_ROUTES.create)} >
-                         <MyImage src={ICONS.camera_2} width={30} />
-                         افزودن عکس
-                    </button>
-
-                    <p className="fs-14 text-center mb-5 mt-2">
-                         عکس بهترین نصب هفته جایزه می‌گیرد
-                    </p>
-
-                    <div className="gallery-tabs">
-                         {FILTERS.map((f) => (
-                              <button
-                                   key={f.key}
-                                   className={`gallery-tab ${filter === f.key ? "active" : ""}`}
-                                   onClick={() => setFilter(f.key)}
-                              >
-                                   {f.label}
-                              </button>
-                         ))}
-                    </div>
-
-                    {loading && galleries.length === 0 && (
-                         <p className="text-center text-muted mt-4 fs-14">در حال بارگذاری...</p>
-                    )}
-
-                    {!loading && galleries.length === 0 && (
-                         <p className="text-center text-muted mt-4 fs-14">تصویری برای نمایش وجود ندارد.</p>
-                    )}
-
-                    <div className="gallery-grid">
-                         {galleries.map((g) => (
-                              <div key={g.id} className="gallery-card" onClick={() => navigate(GALLERY_ROUTES.detail(g.id))} >
-                                   <div className="gallery-img-wrapper">
-                                        {g.photo && <img src={full(g.photo)} alt="gallery" loading="lazy" className="gallery" />}
-                                        <div className="gallery-card-overlay">
-                                             <div className="gallery-user-info">
-                                                  <span className="g-name">{g.user?.name || "کاربر"}</span>
-                                                  {(g.province?.name ?? g.location) ?
-                                                       <span className="g-loc">
-                                                            <MyImage src={ICONS.location} className="w__10" />
-                                                            {g.province?.name ?? g.location}
-                                                       </span>
-                                                       : ""}
-                                             </div>
-                                             <div className="gallery-like-badge">
-                                                  <svg width="14" height="14" viewBox="0 0 24 24" fill={g.is_liked_by_me ? "#f44336" : "#fff"} stroke={g.is_liked_by_me ? "#f44336" : "currentColor"} strokeWidth="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" /></svg>
-                                                  <span>{g.likes_count}</span>
-                                             </div>
-                                        </div>
+                    return (
+                         <article key={item.id} className="gallery-card">
+                              <Link className="gallery-card-link" to={GALLERY_ROUTES.detail(item.id)}
+                                   state={mine ? { fromMyPhotos: true } : undefined}>
+                                   <div className="gallery-card-photo">
+                                        <MyImage src={mediaUrl(item.photo)} loading="lazy" decoding="async" />
+                                        {mine && <GalleryStatusBadge status={item.status} />}
                                    </div>
-                              </div>
-                         ))}
-                    </div>
+                                   <div className={`gallery-card-info${ownPhoto ? "" : " gallery-card-info--liked"}`}>
+                                        <h2>{title}</h2>
+                                        {metadata && <p>{metadata}</p>}
+                                   </div>
+                              </Link>
+                              {!ownPhoto && (
+                                   <button type="button" className="gallery-card-like"
+                                        aria-label={item.is_liked_by_me ? "برداشتن پسند" : "پسندیدن عکس"}
+                                        aria-pressed={item.is_liked_by_me} disabled={loadingId !== null}
+                                        onClick={() => void handleLike(item.id)}>
+                                        <Heart aria-hidden="true" />
+                                        <span>{item.likes_count.toLocaleString("fa-IR")}</span>
+                                   </button>
+                              )}
+                         </article>
+                    );
+               })}
+          </div>
+     );
+}
 
-               </section>
-          </>
+export default function GalleriesListScreen() {
+     const [filter, setFilter] = useState<GalleryFilter>("popular");
+
+     return (
+          <section className="gallery-list-page" aria-labelledby="gallery-title">
+
+               <Header title="گالری مجریان" showBack showLogo={true} />
+
+               <Link className="gallery-create-link" to={GALLERY_ROUTES.create}>
+                    <BsCamera aria-hidden="true" /> افزودن عکس
+               </Link>
+               <p className="gallery-list-intro">عکس نصب با بیشترین لایک، برندهٔ جایزهٔ هفته می‌شود.</p>
+
+               <div className="gallery-tabs" role="group" aria-label="نمای گالری">
+                    {FILTERS.map(tab => (
+                         <button key={tab.key} type="button"
+                              className={`gallery-tab${filter === tab.key ? " active" : ""}`}
+                              aria-pressed={filter === tab.key} onClick={() => setFilter(tab.key)}>
+                              {tab.label}
+                         </button>
+                    ))}
+               </div>
+
+               <GalleryResults key={filter} filter={filter} />
+          </section>
      );
 }

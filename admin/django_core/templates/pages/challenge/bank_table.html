@@ -1,0 +1,45 @@
+<table class="table table-striped align-middle mb-0">
+  <thead>
+    <tr>
+      <th scope="col">ترتیب</th>
+      <th scope="col">عنوان</th>
+      <th scope="col">امتیاز</th>
+      <th scope="col">وضعیت</th>
+      {% if 'ChallengeUpdate' in adminAccess %}<th scope="col">عملیات</th>{% endif %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for item in bank %}
+      <tr>
+        <td>{{ item.position }}</td>
+        <td>{{ item.title }}</td>
+        <td>{{ item.reward }}</td>
+        <td>{% include "pages/challenge/status_badge.html" with item=item %}</td>
+        {% if 'ChallengeUpdate' in adminAccess %}
+          <td>
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+              <form action="{% url 'app_challenge:bank_item_action' item.pk %}" method="post"
+                    class="d-flex flex-wrap gap-2" data-bank-actions data-item-id="{{ item.pk }}">
+                {% csrf_token %}
+                <div class="btn-group btn-group-sm" role="group" aria-label="تغییر ترتیب {{ item.title }}">
+                  <button class="btn btn-outline-secondary" type="submit" name="operation" value="up"
+                          aria-label="بالا بردن {{ item.title }}" title="بالا بردن"{% if forloop.first %} disabled{% endif %}>↑</button>
+                  <button class="btn btn-outline-secondary" type="submit" name="operation" value="down"
+                          aria-label="پایین بردن {{ item.title }}" title="پایین بردن"{% if forloop.last %} disabled{% endif %}>↓</button>
+                </div>
+                {% if item.enabled %}
+                  <button class="btn btn-sm btn-outline-secondary" type="submit" name="operation" value="disable"
+                          aria-label="غیرفعال کردن {{ item.title }}">غیرفعال‌کردن</button>
+                {% else %}
+                  <button class="btn btn-sm btn-outline-success" type="submit" name="operation" value="enable"
+                          aria-label="فعال کردن {{ item.title }}">فعال‌کردن</button>
+                {% endif %}
+              </form>
+              <a class="btn btn-sm btn-outline-primary" href="{% url 'app_challenge:edit' item.pk %}">ویرایش محتوا</a>
+            </div>
+          </td>
+        {% endif %}
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>

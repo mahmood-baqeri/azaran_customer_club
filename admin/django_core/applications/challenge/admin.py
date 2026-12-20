@@ -6,8 +6,8 @@ from .models import Attempt, Challenge, WeeklyReward
 
 @admin.register(Challenge)
 class ChallengeAdmin(admin.ModelAdmin):
-    list_display = ("weekday", "title", "game", "reward", "enabled")
-    list_filter = ("enabled", "game")
+    list_display = ("weekday", "position", "title", "game", "reward", "enabled")
+    list_filter = ("weekday", "enabled", "game")
 
     form = ChallengeForm
 
@@ -32,7 +32,7 @@ class AttemptAdmin(admin.ModelAdmin):
     list_filter = ("game", "day")
     search_fields = ("user__username",)
     exclude = ("snapshot", "state")
-    readonly_fields = ("user", "day", "game", "deadline", "result")
+    readonly_fields = ("user", "day", "challenge", "game", "deadline", "result")
 
     def has_add_permission(self, request):
         return False

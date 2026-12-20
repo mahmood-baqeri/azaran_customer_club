@@ -1,53 +1,131 @@
 {% extends 'pages/challenge/base.html' %}
 {% block challenge_actions %}
-  <div class="d-flex flex-wrap gap-2">
-    <a class="btn btn-primary" href="{% url 'app_challenge:create' %}">افزودن چالش</a>
-    <a class="btn btn-outline-primary" href="{% url 'app_challenge:reward' %}">ویرایش پاداش هفته</a>
-    <a class="btn btn-outline-primary" href="{% url 'app_challenge:attempts' %}">سوابق شرکت</a>
-  </div>
+  {% if 'ChallengeUpdate' in adminAccess %}
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-primary" href="{% url 'app_challenge:create' %}">تعریف چالش روز</a>
+      <a class="btn btn-outline-primary" href="{% url 'app_challenge:reward' %}">پاداش هفته</a>
+      <a class="btn btn-outline-primary" href="{% url 'app_challenge:attempts' %}">سوابق شرکت</a>
+    </div>
+  {% endif %}
 {% endblock %}
 {% block challenge_content %}
-  <div class="card custom-card">
-    <div class="card-body">
-      <p>پاداش هفت روز متوالی: {{ reward.points|default_if_none:'۰' }} امتیاز</p>
-      <div class="table-responsive">
-        <table class="table table-striped align-middle">
-          <thead>
-            <tr>
-              <th>روز</th>
-              <th>عنوان</th>
-              <th>بازی</th>
-              <th>امتیاز</th>
-              <th>انتشار</th>
-              <th>عملیات</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for challenge in challenges %}
-              <tr>
-                <td>{{ challenge.get_weekday_display }}</td>
-                <td>{{ challenge.title }}</td>
-                <td>{{ challenge.get_game_display }}</td>
-                <td>{{ challenge.reward }}</td>
-                <td>
-                  {% if challenge.enabled %}
-                    <span class="badge bg-success">منتشر شده</span>
-                  {% else %}
-                    <span class="badge bg-secondary">پیش‌نویس</span>
-                  {% endif %}
-                </td>
-                <td>
-                  <a class="btn btn-sm btn-outline-primary" href="{% url 'app_challenge:edit' challenge.pk %}">ویرایش</a>
-                </td>
-              </tr>
-            {% empty %}
-              <tr>
-                <td colspan="6">چالشی ثبت نشده است.</td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+  {% url 'app_challenge:index' as challenge_index %}
+  {% if editor %}
+    <section class="card custom-card border border-primary" id="challenge-editor" aria-labelledby="challenge-editor-title">
+      <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <h5 id="challenge-editor-title" class="mb-0">افزودن {{ editor_plan.get_game_display }} · {{ editor_plan.get_weekday_display }}</h5>
+          <a class="btn btn-sm btn-outline-secondary" href="{{ challenge_index }}#challenge-day-{{ editor_plan.weekday }}">انصراف</a>
+        </div>
+        {% include 'pages/challenge/form.html' with form=editor form_action=editor_action %}
       </div>
+    </section>
+  {% endif %}
+  <div class="card custom-card">
+    <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <p class="mb-0 text-muted">نوع چالش هر روز مشخص است. آیتم‌های سؤال و پازل به ترتیب عدد نمایش داده می‌شوند.</p>
+      <span class="badge rounded-pill btn-primary">پاداش هفته: {{ reward.points|default_if_none:'۰' }} امتیاز</span>
     </div>
   </div>
+  {% for entry in days %}
+    <section class="card custom-card" id="challenge-day-{{ entry.day.value }}" aria-labelledby="challenge-heading-{{ entry.day.value }}">
+      <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <h5 id="challenge-heading-{{ entry.day.value }}" class="mb-0">{{ entry.day.label }}</h5>
+            {% if entry.plan %}
+              <span class="badge rounded-pill bg-light text-dark">{{ entry.plan.get_game_display }}</span>
+            {% endif %}
+          </div>
+          {% if 'ChallengeUpdate' in adminAccess and entry.plan %}
+            <div class="d-flex flex-wrap gap-2">
+              <a class="btn btn-sm btn-outline-secondary" href="{% url 'app_challenge:edit' entry.plan.pk %}">ویرایش چالش روز</a>
+              {% if entry.plan.has_item_bank %}
+                <a class="btn btn-sm btn-primary" href="{{ challenge_index }}?bank={{ entry.day.value }}#challenge-editor">افزودن {{ entry.plan.get_game_display }}</a>
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+        {% if entry.plan.has_item_bank %}
+          <div class="mt-3" data-challenge-bank>
+            <div class="table-responsive" data-bank-rows>
+              {% include 'pages/challenge/bank_table.html' with bank=entry.bank %}
+            </div>
+            {% if 'ChallengeUpdate' in adminAccess %}
+              <p class="form-text mb-0" data-bank-message role="status" aria-live="polite"></p>
+            {% endif %}
+          </div>
+        {% elif entry.plan %}
+          <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+            <span class="fw-semibold">{{ entry.plan.title }}</span>
+            {% include 'pages/challenge/status_badge.html' with item=entry.plan %}
+          </div>
+        {% else %}
+          <p class="text-muted mt-3 mb-0">نوع چالش این روز هنوز تعریف نشده است.</p>
+        {% endif %}
+        {% if entry.archived %}
+          <details class="mt-3">
+            <summary class="text-muted">آیتم‌های قبلی خارج از برنامهٔ این روز ({{ entry.archived|length }})</summary>
+            <ul class="mb-0">
+              {% for item in entry.archived %}
+                <li>{{ item.title }} · {{ item.get_game_display }}</li>
+              {% endfor %}
+            </ul>
+          </details>
+        {% endif %}
+      </div>
+    </section>
+  {% endfor %}
+  {% if 'ChallengeUpdate' in adminAccess %}
+    <script>
+      document.addEventListener('submit', async (event) => {
+        const form = event.target
+        const button = event.submitter
+        if (!form.matches('[data-bank-actions]') || !button || !window.fetch) return
+      
+        event.preventDefault()
+        const bank = form.closest('[data-challenge-bank]')
+        if (bank.getAttribute('aria-busy') === 'true') return
+        const data = new FormData(form)
+        data.set('operation', button.value)
+        const rows = bank.querySelector('[data-bank-rows]')
+        const feedback = bank.querySelector('[data-bank-message]')
+        const itemId = form.dataset.itemId
+        const buttons = Array.from(rows.querySelectorAll('button:not(:disabled)'))
+        bank.setAttribute('aria-busy', 'true')
+        buttons.forEach((control) => {
+          control.disabled = true
+        })
+        feedback.textContent = 'در حال ذخیره…'
+        feedback.classList.remove('text-danger')
+      
+        try {
+          const response = await fetch(form.action, {
+            method: 'POST',
+            body: data,
+            headers: { Accept: 'application/json' }
+          })
+          if (response.redirected) {
+            window.location.assign(response.url)
+            return
+          }
+          const result = await response.json()
+          if (!response.ok) throw new Error(result.message || 'ذخیره انجام نشد.')
+          rows.innerHTML = result.html
+          feedback.textContent = result.message
+          const updated = rows.querySelector(`[data-item-id="${itemId}"]`)
+          const matching = updated?.querySelector(`button[value="${button.value}"]:not(:disabled)`)
+          ;(matching || updated?.querySelector('button:not(:disabled)'))?.focus()
+        } catch (error) {
+          feedback.textContent = error instanceof SyntaxError ? 'ذخیره انجام نشد. دوباره تلاش کنید.' : error.message || 'ذخیره انجام نشد.'
+          feedback.classList.add('text-danger')
+        } finally {
+          bank.removeAttribute('aria-busy')
+          buttons.forEach((control) => {
+            control.disabled = false
+          })
+        }
+      })
+    </script>
+  {% endif %}
 {% endblock %}

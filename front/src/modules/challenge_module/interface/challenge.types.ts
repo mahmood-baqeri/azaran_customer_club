@@ -8,7 +8,7 @@ export type Week = {
   date: string; server_time: string; streak: number;
   calendar: { label: string; date: string; title: string | null; game: Game | null;
     completed: boolean; today: boolean }[];
-  today: { title: string; description: string; game: Game; attendance?: number;
+  today: { title: string; description: string; game: Game; attendance?: number; challenge_id: number | null;
     game_data: GameData | null; deadline: string | null; result: Result | null } | null;
 };
 export type Operation = "start" | "play";

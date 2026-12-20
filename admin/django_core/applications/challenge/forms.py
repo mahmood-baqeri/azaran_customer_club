@@ -10,11 +10,20 @@ from .models import Challenge, WeeklyReward
 class ChallengeForm(forms.ModelForm):
     class Meta:
         model = Challenge
-        fields = ("weekday", "game", "title", "description", "reward", "enabled")
+        fields = ("weekday", "position", "game", "title", "description", "reward", "enabled")
         widgets = {"description": forms.Textarea(attrs={"rows": 2})}
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, bank_plan=None, **kwargs):
         super().__init__(*args, **kwargs)
+        if bank_plan is not None:
+            self.instance.is_day_plan = False
+            for name in ("weekday", "game"):
+                self.initial[name] = getattr(bank_plan, name)
+                self.fields[name].disabled = True
+        self.fields["position"].required = False
+        self.fields["position"].games = "quiz puzzle"
+        self.fields["position"].widget.attrs["data-challenge-games"] = "quiz puzzle"
+        self.fields["position"].help_text = "عدد کوچک‌تر زودتر نمایش داده می‌شود."
         config = self.instance.config or {}
         self.uploads = {}
         self.add_setting("question", forms.CharField(label="متن سؤال", max_length=400), "quiz", config.get("question"))
@@ -38,7 +47,7 @@ class ChallengeForm(forms.ModelForm):
         for field in self.fields.values():
             field.widget.attrs["class"] = "form-check-input" if isinstance(field.widget, forms.CheckboxInput) else "form-control"
         if self.is_bound:
-            game = self.data.get(self.add_prefix("game"))
+            game = self.initial["game"] if bank_plan else self.data.get(self.add_prefix("game"))
             for name, field in self.fields.items():
                 games = getattr(field, "games", None)
                 if games and game not in games.split():
@@ -71,6 +80,8 @@ class ChallengeForm(forms.ModelForm):
 
     def clean(self):
         data = super().clean()
+        if data.get("position") is None and "position" not in self.errors:
+            data["position"] = self.instance.position
         game = data.get("game")
         config = {}
         if game in {"wheel", "box"}:

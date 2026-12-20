@@ -5,6 +5,7 @@ import { Routes, Route, useNavigate } from "react-router-dom";
 import { setNavigator } from "../shared/auth/navigation";
 import MainLayout from "./layouts/main-layout";
 import { AUTH_ROUTES } from "../modules/auth_module/routes";
+import { PAGE_ROUTES } from "../modules/page_module/routes";
 import { MainPreloader } from "../shared/tools/loader";
 import GuestGuard from "../modules/auth_module/components/guest-guard";
 import AuthGuard from "../modules/auth_module/components/auth-guard";
@@ -46,6 +47,7 @@ const PromotionsScreen = lazy(() => import("../modules/promotion_module/screen/p
 const PromotionOrdersScreen = lazy(() => import("../modules/promotion_module/screen/promotion_orders.screen"));
 const PromotionOrderDetailScreen = lazy(() => import("../modules/promotion_module/screen/promotion_order_detail.screen"));
 
+const GuideScreen = lazy(() => import("../modules/page_module/screen/guide.screen"));
 const SuccessfulOrderScreen = lazy(() => import("../modules/page_module/screen/successful_order.screen"));
 
 const FaqListScreen = lazy(() => import("../modules/faq_module/screen/faq-list.screen"));
@@ -96,6 +98,7 @@ export default function AppRouter() {
           <ErrorBoundary>
                <Suspense fallback={<MainPreloader exiting={false} />}>
                     <Routes>
+                         <Route path={PAGE_ROUTES.guide} element={<GuideScreen />} />
                          <Route element={<GuestGuard />}>
                               <Route path={AUTH_ROUTES.login} element={<LoginScreen />} />
                               <Route path={AUTH_ROUTES.otp} element={<OtpScreen />} />

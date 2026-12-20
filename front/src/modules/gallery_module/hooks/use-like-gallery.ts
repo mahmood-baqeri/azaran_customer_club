@@ -1,16 +1,18 @@
 
 // src/modules/gallery_module/hooks/use-like-gallery.ts
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { galleryRepository } from "../repository/gallery.repository";
 import { MyNotification } from "../../../shared/utils/notification";
 import type { LikeResponse } from "../interface/gallery.types";
 
 export const useLikeGallery = () => {
+  const inProgress = useRef(false);
   const [loadingId, setLoadingId] = useState<number | null>(null);
 
   const toggleLike = async (id: number): Promise<LikeResponse | null> => {
-    if (loadingId === id) return null;
+    if (inProgress.current) return null;
+    inProgress.current = true;
     setLoadingId(id);
     try {
       return await galleryRepository.toggleLike(id);
@@ -20,6 +22,7 @@ export const useLikeGallery = () => {
       MyNotification("خطا", msg, "error");
       return null;
     } finally {
+      inProgress.current = false;
       setLoadingId(null);
     }
   };

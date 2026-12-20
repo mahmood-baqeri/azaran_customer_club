@@ -1,83 +1,164 @@
 /* src/shared/styles/gallery.css */
 
-/* .gallery-body { */
-/* padding: 16px 20px; */
-/* } */
+.gallery-list-page {
+     --gallery-blue: #113c7a;
+     --gallery-ink: #093663;
+     box-sizing: border-box;
+     padding: 8px 16px 24px;
+     background: #fff;
+     color: var(--gallery-ink);
+}
 
-/* --- تب‌های فیلتر --- */
-.gallery-tabs {
+.gallery-list-header {
      display: flex;
-     gap: 8px;
+     min-height: 34px;
+     align-items: center;
+     justify-content: space-between;
+     gap: 12px;
      margin-bottom: 16px;
 }
 
+.gallery-list-header h1 {
+     margin: 0;
+     font-size: 19px;
+     font-weight: 800;
+}
+
+.gallery-list-header img {
+     display: block;
+     width: 82px;
+     height: 32px;
+     object-fit: contain;
+}
+
+.gallery-create-link {
+     display: flex;
+     justify-content: center;
+     align-items: center;
+     gap: 10px;
+     min-height: 49px;
+     border-radius: 12px;
+     background: var(--gallery-blue);
+     color: #fff;
+     text-decoration: none;
+     font-weight: 800;
+}
+
+.gallery-create-link:hover { background: #0e3268; color: #fff; }
+.gallery-create-link svg { font-size: 18px; }
+
+.gallery-list-intro {
+     margin: 10px 0 20px;
+     text-align: center;
+     color: #365b80;
+     font-size: 12px;
+}
+
+.gallery-tabs {
+     display: grid;
+     grid-template-columns: repeat(2, minmax(0, 1fr));
+     gap: 4px;
+     padding: 4px;
+     margin-bottom: 16px;
+     border-radius: 14px;
+     background: #ebf1fa;
+}
+
 .gallery-tab {
-     flex: 1;
-     padding: 6px;
-     background: #fff;
-     border: 1px solid #dfe4ee;
-     border-radius: 10px;
+     min-height: 42px;
+     border: 0;
+     border-radius: 11px;
+     padding: 5px;
+     background: transparent;
+     color: #48698b;
+     font: inherit;
      font-size: 14px;
-     font-weight: 500;
-     color: #6b7794;
+     font-weight: 700;
      cursor: pointer;
-     transition: 0.2s;
-     font-family: inherit;
 }
 
 .gallery-tab.active {
-     background: var(--color-6);
-     color: var(--primary-color);
+     background: #fff;
+     color: var(--gallery-blue);
+     box-shadow: 0 2px 6px #12376a20;
 }
 
-/* --- گرید تصاویر --- */
+.gallery-list-message {
+     text-align: center;
+     margin: 24px 0;
+     color: #48698b;
+     font-size: 14px;
+}
+
 .gallery-grid {
      display: grid;
-     grid-template-columns: 1fr 1fr;
-     gap: 12px;
+     grid-template-columns: repeat(2, minmax(0, 1fr));
+     gap: 14px 12px;
 }
 
 .gallery-card {
-     cursor: pointer;
-     border-radius: 12px;
+     position: relative;
      overflow: hidden;
-     background: #e1ecfb;
+     border-radius: 15px;
+     background: #f0f5fc;
 }
 
-.gallery-img-wrapper {
+.gallery-card-link { display: block; color: inherit; text-decoration: none; }
+.gallery-card-link:hover { color: inherit; }
+.gallery-card-link:focus-visible { outline: 2px solid #2965a6; outline-offset: -2px; }
+.gallery-card-photo { position: relative; aspect-ratio: 10 / 11; background: #e6edf7; }
+.gallery-grid--mine .gallery-card-photo { aspect-ratio: 1; }
+
+.gallery-card-photo img {
+     display: block;
      width: 100%;
      height: 100%;
-     position: relative;
-}
-
-.gallery-img-wrapper img.gallery {
-     width: 100%;
-     height: 200px;
      object-fit: cover;
-     background: #e1ecfb;
-     border-radius: 10px;
-     padding: 4px;
 }
 
-.gallery-card-overlay {
-     display: flex;
-     flex-direction: row;
-     justify-content: space-between;
-     padding: 6px;
-     color: var(--primary-color);
-}
+.gallery-card-info { padding: 9px 10px 10px; min-height: 61px; }
+.gallery-card-info--liked { padding-inline-end: 56px; }
+.gallery-card-info h2 { font-size: 13px; font-weight: 800; margin: 0 0 4px; overflow-wrap: anywhere; }
+.gallery-card-info p { margin: 0; font-size: 11px; color: #496b8a; }
 
-.gallery-user-info {
-     display: flex;
-     flex-direction: column;
-     gap: 2px;
-     margin-bottom: 6px;
-}
-
-.g-name {
+.gallery-card-like {
+     position: absolute;
+     inset-inline-end: 5px;
+     inset-block-end: 8px;
+     min-width: 44px;
+     min-height: 44px;
+     padding: 0;
+     border: 0;
+     background: transparent;
+     color: var(--gallery-blue);
+     display: inline-flex;
+     align-items: center;
+     justify-content: center;
+     gap: 4px;
      font-size: 12px;
-     font-weight: 500;
 }
+
+.gallery-card-like svg { font-size: 17px; }
+.gallery-card-like[aria-pressed="true"] svg { color: #b52344; }
+
+.gallery-status {
+     position: absolute;
+     inset-inline-start: 8px;
+     inset-block-start: 8px;
+     display: inline-flex;
+     align-items: center;
+     gap: 5px;
+     max-width: calc(100% - 16px);
+     border-radius: 7px;
+     padding: 4px 7px;
+     font-size: 11px;
+     font-weight: 700;
+}
+
+.gallery-status svg { flex-shrink: 0; font-size: 13px; }
+.gallery-status--pending { background: #fff1cc; color: #704608; }
+.gallery-status--approved { background: #e0f7ec; color: #086449; }
+.gallery-status--rejected { background: #ffe6e8; color: #a51d32; }
 
 .g-loc {
      font-size: 12px;
@@ -87,17 +168,7 @@
      color: #b7b7b7;
 }
 
-.g-loc.de {
-     font-size: 17px;
-}
-
-.gallery-like-badge {
-     display: flex;
-     align-items: center;
-     gap: 4px;
-     font-size: 11px;
-     flex-direction: row-reverse;
-}
+.g-loc.de { font-size: 17px; }
 
 /* --- فرم آپلود --- */
 .gallery-upload-box {

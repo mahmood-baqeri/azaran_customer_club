@@ -1,0 +1,70 @@
+.club-guide {
+     width: min(100% - 24px, 920px);
+     margin-inline: auto;
+     padding: 18px 0 24px;
+     color: #123769;
+}
+
+.club-guide__header,
+.club-guide__heading,
+.guide-pdf__toolbar,
+.guide-pdf__controls,
+.club-guide__footer {
+     display: flex;
+     align-items: center;
+}
+
+.club-guide__header { justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.club-guide__heading { gap: 10px; min-width: 0; }
+.club-guide__heading h1 { margin: 0; font-size: clamp(17px, 4vw, 23px); font-weight: 800; }
+.club-guide__logo { width: clamp(52px, 18vw, 92px); height: 36px; object-fit: contain; }
+
+.club-guide__back, .guide-pdf__controls button {
+     display: inline-grid;
+     place-items: center;
+     min-width: 38px;
+     min-height: 38px;
+     border: 0;
+     border-radius: 9px;
+     color: #123769;
+     background: #e9f0fb;
+     flex-shrink: 0;
+}
+
+.guide-pdf { border: 1px solid #dce5f2; border-radius: 16px; overflow: hidden; background: #edf2f9; }
+.guide-pdf__toolbar {
+     justify-content: space-between;
+     flex-wrap: wrap;
+     gap: 8px;
+     min-height: 54px;
+     padding: 7px 10px;
+     background: #fff;
+     border-bottom: 1px solid #dce5f2;
+}
+
+.guide-pdf__label { font-size: 13px; font-weight: 800; }
+.guide-pdf__controls { gap: 4px; white-space: nowrap; font-size: 12px; }
+.guide-pdf__controls button:disabled { opacity: .48; }
+.guide-pdf__controls .guide-pdf__zoom-value { padding: 0 5px; background: transparent; opacity: 1; }
+.guide-pdf__viewport { max-height: min(72dvh, 1050px); min-height: 180px; overflow: auto; overscroll-behavior: contain; }
+.guide-pdf .react-pdf__Document { width: max-content; min-width: 100%; padding: 8px; }
+.guide-pdf .react-pdf__Page { width: fit-content; margin-inline: auto; box-shadow: 0 2px 12px #163a6120; }
+.guide-pdf__message { margin: 20px 10px; white-space: normal; max-width: 260px; color: #274c76; }
+
+.club-guide__footer { gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.club-guide__footer a {
+     min-height: 42px;
+     display: inline-flex;
+     flex: 1 1 126px;
+     align-items: center;
+     justify-content: center;
+     gap: 7px;
+     border: 1px solid #d7e2f0;
+     border-radius: 10px;
+     color: #123769;
+     background: #fff;
+     text-decoration: none;
+     font-size: 13px;
+     font-weight: 700;
+}
+.club-guide__footer a[download] { color: #fff; background: #143b75; border-color: #143b75; }

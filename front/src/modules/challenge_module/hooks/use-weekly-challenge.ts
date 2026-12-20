@@ -43,7 +43,7 @@ export function useWeeklyChallenge() {
     setBusy(true);
     setError("");
     try {
-      const data = await challengeRepository.action(week.date, operation, value);
+      const data = await challengeRepository.action(week.date, operation, value, week.today?.challenge_id);
       if (!mounted.current) return;
       const segment = data.today?.result?.segment;
       if (segment !== undefined) await revealWheel?.(segment);

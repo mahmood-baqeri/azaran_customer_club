@@ -3,6 +3,7 @@ from zoneinfo import ZoneInfo
 
 from django.contrib.auth import get_user_model
 from django.db import transaction
+from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
 
 from applications.score.models import UserScore, UserScoreLog
@@ -24,19 +25,48 @@ def current_streak(progress, today):
     return 0
 
 
+def available_challenges(user):
+    completed = Attempt.objects.filter(user=user, challenge_id=OuterRef("pk"), result__isnull=False)
+    matching_plan = Challenge.objects.filter(is_day_plan=True, weekday=OuterRef("weekday"), game=OuterRef("game"))
+    return Challenge.objects.filter(enabled=True).filter(
+        (Q(is_day_plan=True) & ~Q(game__in=Challenge.ORDERED_GAMES))
+        | (Q(game__in=Challenge.ORDERED_GAMES) & Exists(matching_plan) & ~Exists(completed)),
+    )
+
+
+def _show_current_quiz(attempt, challenge):
+    """Use the next question for an unanswered quiz without saving on a read."""
+    if not attempt or attempt.game != Challenge.Game.QUIZ or attempt.result is not None:
+        return attempt
+    if challenge is None:
+        return None
+    if challenge.game == Challenge.Game.QUIZ and attempt.challenge_id != challenge.pk:
+        attempt.challenge_id = challenge.pk
+        attempt.snapshot = {
+            **attempt.snapshot,
+            "title": challenge.title,
+            "description": challenge.description,
+            "config": challenge.config,
+            "reward": challenge.reward,
+        }
+    return attempt
+
+
 def status(user, *, preview_day: date | None = None):
     now = timezone.now()
     today = preview_day if preview_day is not None else day_for(now)
     
     weekday = (today.weekday() + 2) % 7
-    configured = {c.weekday: c for c in Challenge.objects.all()}
+    configured = {}
+    for item in available_challenges(user):
+        configured.setdefault(item.weekday, item)
     calendar_start = today - timedelta(days=weekday)
     records = {a.day: a for a in Attempt.objects.filter(
         user=user, day__range=(calendar_start, today),
-    ).only("day", "game", "snapshot", "state", "deadline", "result")}
+    ).only("day", "challenge_id", "game", "snapshot", "state", "deadline", "result")}
     progress = Progress.objects.filter(user=user).first()
-    attempt = records.get(today)
     challenge = configured.get(weekday)
+    attempt = _show_current_quiz(records.get(today), challenge)
     result = {
         "date": today.isoformat(),
         "streak": current_streak(progress, today),
@@ -47,7 +77,7 @@ def status(user, *, preview_day: date | None = None):
     for day, label in Challenge.Day.choices:
         date = calendar_start + timedelta(days=day)
         item = configured.get(day)
-        previous = records.get(date)
+        previous = attempt if date == today else records.get(date)
         result["calendar"].append({
             "label": label, "date": date.isoformat(),
             "title": previous.snapshot["title"] if previous else (item.title if item else None),
@@ -55,12 +85,13 @@ def status(user, *, preview_day: date | None = None):
             "completed": bool(previous and previous.result is not None),
             "today": date == today,
         })
-    if attempt or (challenge and challenge.enabled):
+    if attempt or challenge:
         title = attempt.snapshot["title"] if attempt else challenge.title
         description = attempt.snapshot["description"] if attempt else challenge.description
         game = attempt.game if attempt else challenge.game
         result["today"] = {
             "title": title, "description": description, "game": game,
+            "challenge_id": attempt.challenge_id if attempt else challenge.pk,
             "game_data": public_game(attempt) if attempt else None,
             "deadline": attempt.deadline.isoformat() if attempt and attempt.deadline else None,
             "result": attempt.result if attempt else None,
@@ -85,7 +116,7 @@ def status(user, *, preview_day: date | None = None):
 
 
 @transaction.atomic
-def action(user, day, operation, value, *, preview_day: date | None = None):
+def action(user, day, operation, value, *, challenge_id: int | None = None, preview_day: date | None = None):
     get_user_model().objects.select_for_update().only("id").get(pk=user.pk)
     now = timezone.now()
     today = preview_day if preview_day is not None else day_for(now)
@@ -98,13 +129,13 @@ def action(user, day, operation, value, *, preview_day: date | None = None):
     if operation == "start":
         if attempt:
             return
-        challenge = Challenge.objects.filter(weekday=(today.weekday() + 2) % 7, enabled=True).first()
+        challenge = available_challenges(user).filter(weekday=(today.weekday() + 2) % 7).first()
         if not challenge:
-            raise ValueError("چالشی برای امروز منتشر نشده است")
+            raise ValueError("چالش انجام‌نشده‌ای برای امروز در دسترس نیست")
         config = challenge.config
         policy = WeeklyReward.objects.filter(pk=1).first()
         attempt = Attempt.objects.create(
-            user=user, day=today, game=challenge.game,
+            user=user, day=today, challenge=challenge, game=challenge.game,
             snapshot={"title": challenge.title, "description": challenge.description,
                       "config": config, "reward": challenge.reward,
                       "weekly_reward": policy.points if policy else 0},
@@ -116,6 +147,16 @@ def action(user, day, operation, value, *, preview_day: date | None = None):
             return
     elif not attempt:
         raise ValueError("ابتدا چالش امروز را شروع کنید")
+
+    update_fields = ["state", "result"]
+    if attempt.game == Challenge.Game.QUIZ:
+        old_challenge_id = attempt.challenge_id
+        candidate = available_challenges(user).filter(weekday=(today.weekday() + 2) % 7).first()
+        attempt = _show_current_quiz(attempt, candidate)
+        if not attempt or challenge_id is None or challenge_id != attempt.challenge_id:
+            raise ValueError("سؤال تغییر کرده است. صفحه را تازه کنید و پاسخ همان سؤال را بفرستید.")
+        if attempt.challenge_id != old_challenge_id:
+            update_fields.extend(["challenge", "snapshot"])
 
     result = play(attempt, value, now)
     if result is None:
@@ -145,4 +186,4 @@ def action(user, day, operation, value, *, preview_day: date | None = None):
     score.save(update_fields=["current_balance", "total_earned"])
     attempt.result = {**result, "weekly_bonus": bonus, "weekly_completed": progress.streak == 7,
                       "balance": score.current_balance}
-    attempt.save(update_fields=["state", "result"])
+    attempt.save(update_fields=update_fields)

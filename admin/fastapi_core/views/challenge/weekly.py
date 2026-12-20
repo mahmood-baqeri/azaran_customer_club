@@ -22,6 +22,7 @@ class Action(BaseModel):
     day: date
     operation: Literal["start", "play"]
     value: StrictInt | list[StrictInt] | None = Field(default=None)
+    challenge_id: StrictInt | None = None
 
 
 @router.get("/")
@@ -33,7 +34,10 @@ async def challenge_status(user=Depends(get_current_user)):
 @router.post("/action/")
 async def challenge_action(payload: Action, user=Depends(get_current_user)):
     try:
-        await database_sync_to_async(services.action)(user, payload.day, payload.operation, payload.value, preview_day=TEST_CHALLENGE_DAY)
+        await database_sync_to_async(services.action)(
+            user, payload.day, payload.operation, payload.value,
+            challenge_id=payload.challenge_id, preview_day=TEST_CHALLENGE_DAY,
+        )
     except ValueError as error:
         return error_response(str(error), status_code=400)
     return success_response("", await database_sync_to_async(services.status)(user, preview_day=TEST_CHALLENGE_DAY))

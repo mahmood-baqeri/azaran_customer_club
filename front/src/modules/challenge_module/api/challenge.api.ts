@@ -7,6 +7,6 @@ const endpoint = `${BASE_URL}challenges/`;
 
 export const challengeApi = {
   status: () => apiGET<Envelope>(endpoint),
-  action: (day: string, operation: Operation, value?: PlayValue) =>
-    apiPOST<Envelope>(`${endpoint}action/`, { day, operation, value }),
+  action: (day: string, operation: Operation, value?: PlayValue, challengeId?: number | null) =>
+    apiPOST<Envelope>(`${endpoint}action/`, { day, operation, value, challenge_id: challengeId }),
 };

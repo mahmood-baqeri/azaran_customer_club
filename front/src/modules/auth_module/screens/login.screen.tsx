@@ -1,7 +1,8 @@
 // src/modules/auth_module/screens/login.screen.tsx
 
 import { useMemo, useState } from "react";
-// import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { PAGE_ROUTES } from "../../page_module/routes";
 import { useAuth } from "../hooks/use-auth";
 // import { AUTH_ROUTES } from "../routes";
 import { convertPersianToEnglish } from "../../../shared/utils/slug";
@@ -132,9 +133,9 @@ export default function LoginScreen() {
 
                          <p className="auth-terms">
                               ورود شما به معنی پذیرش{" "}
-                              <a className="auth-link" href="#">
-                                   قوانین باشگاه
-                              </a>{" "}
+                              <Link className="auth-link" to={PAGE_ROUTES.guide}>
+                                   راهنما و قوانین باشگاه
+                              </Link>{" "}
                               است.
                          </p>
                     </div>
