@@ -44,6 +44,7 @@ def create_project(
     pipe_length: Optional[int] = None,
     completion_at: Optional[datetime] = None,
     colleagues: Optional[list[dict]] = None,
+    status: Project.Status = Project.Status.PENDING,
 ) -> Project:
     if type not in Project.Type.values:
         raise ProjectError(f"نوع پروژه نامعتبر است: {type}")
@@ -114,7 +115,7 @@ def create_project(
         number_connections=number_connections,
         pipe_length=pipe_length,
         completion_at=completion_at,
-        status=Project.Status.PENDING,
+        status=status,
     )
 
     Colleague.objects.bulk_create([
@@ -128,6 +129,45 @@ def create_project(
 # ═══════════════════════════════════════════════════════════
 # حذف پروژه — فقط اگر تأیید نشده باشد
 # ═══════════════════════════════════════════════════════════
+_PROJECT_PHOTO_TYPES = (
+    Attachment.FileType.Building,
+    Attachment.FileType.Installed,
+    Attachment.FileType.Closeup,
+    Attachment.FileType.Depot,
+)
+_MIN_PROJECT_PHOTOS = 3
+
+
+def _valid_project_photos(project: Project):
+    return project.attachments.filter(
+        type__in=_PROJECT_PHOTO_TYPES, file_size__gt=0,
+    ).exclude(file="").exclude(status=Attachment.Status.REJECTED)
+
+
+def _project_photo_count(photos) -> int:
+    return photos.order_by().values_list("type", flat=True).distinct().count()
+
+
+@transaction.atomic
+def submit_project(project_id: int, user_id: int, *, confirmed: bool) -> Project:
+    if confirmed is not True:
+        raise ProjectError("برای ارسال پروژه، تأیید اجرای پروژه الزامی است")
+    project = Project.objects.select_for_update().filter(pk=project_id, user_id=user_id).first()
+    if project is None:
+        raise ProjectError("پروژه یافت نشد")
+    if project.status == Project.Status.PENDING:
+        return project
+    if project.status != Project.Status.DRAFT:
+        raise ProjectError("این پروژه قابل ارسال برای بررسی نیست")
+
+    if _project_photo_count(_valid_project_photos(project)) < _MIN_PROJECT_PHOTOS:
+        raise ProjectError("حداقل سه عکس از چهار جایگاه تصاویر پروژه را بارگذاری کنید")
+
+    project.status = Project.Status.PENDING
+    project.save(update_fields=["status"])
+    return project
+
+
 @transaction.atomic
 def delete_project(project_id: int, user: User) -> None:
     """
@@ -167,6 +207,8 @@ def approve_project(
     )
     if not project:
         raise ProjectError("پروژه یافت نشد")
+    if project.status == Project.Status.DRAFT:
+        raise ProjectError("پروژه هنوز برای بررسی ارسال نشده است")
     if project.status == Project.Status.APPROVED:
         raise ProjectError("پروژه قبلاً تأیید شده است")
     if project.status == Project.Status.REJECTED:
@@ -292,7 +334,7 @@ def add_attachment(
     )
     if not project:
         raise ProjectError("پروژه یافت نشد")
-    if project.status != Project.Status.PENDING:
+    if project.status not in (Project.Status.DRAFT, Project.Status.PENDING):
         raise ProjectError(_EDIT_LOCKED_MSG)
     if file_type not in Attachment.FileType.values:
         raise ProjectError("نوع فایل نامعتبر است")
@@ -304,6 +346,7 @@ def add_attachment(
             "file": saved_file_name,
             "file_size": file_size,
             "file_type": mime_type,
+            "status": Attachment.Status.PENDING,
         },
     )
     return attachment
@@ -324,7 +367,7 @@ def delete_attachment(
     )
     if not project:
         raise ProjectError("پروژه یافت نشد")
-    if project.status != Project.Status.PENDING:
+    if project.status not in (Project.Status.DRAFT, Project.Status.PENDING):
         raise ProjectError(_EDIT_LOCKED_MSG)
 
     attachment = Attachment.objects.filter(
@@ -333,5 +376,10 @@ def delete_attachment(
     if not attachment:
         raise ProjectError("پیوست یافت نشد")
 
+    if project.status == Project.Status.PENDING and attachment.type in _PROJECT_PHOTO_TYPES:
+        photos = _valid_project_photos(project)
+        if (_project_photo_count(photos) >= _MIN_PROJECT_PHOTOS
+                and _project_photo_count(photos.exclude(pk=attachment.pk)) < _MIN_PROJECT_PHOTOS):
+            raise ProjectError("پروژه ارسال‌شده باید حداقل سه تصویر داشته باشد؛ می‌توانید تصویر را جایگزین کنید")
     attachment.delete()
     

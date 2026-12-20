@@ -14,6 +14,9 @@ export const projectApi = {
   create: (payload: CreateProjectPayload): Promise<ApiResponse<Project>> =>
     apiPOST(`${BASE_URL}projects/create/`, payload, true),
 
+  submit: (id: number, confirmed: boolean): Promise<ApiResponse<Pick<Project, "id" | "status" | "status_display">>> =>
+    apiPOST(`${BASE_URL}projects/${id}/submit/`, { confirmed }, true),
+
   list: (): Promise<ApiResponse<Project[]>> =>
     apiGET(`${BASE_URL}projects/list/`, {}, true),
 
@@ -41,6 +44,9 @@ export const projectApi = {
   ): Promise<ApiResponse<Record<string, never>>> =>
     apiDELETE(`${BASE_URL}projects/${projectId}/attachments/${attachmentId}/`, true),
 
+  lookupColleague: (projectId: number, mobile: string): Promise<ApiResponse<{ name: string }>> =>
+    apiPOST(`${BASE_URL}projects/${projectId}/colleagues/lookup/`, { mobile }, true),
+
   addColleague: (projectId: number, mobile: string, percent: number): Promise<ApiResponse<Colleague>> =>
     apiPOST(`${BASE_URL}projects/${projectId}/colleagues/`, { mobile, percent }, true),
 
@@ -55,7 +61,7 @@ export const projectApi = {
   uploadAttachmentsBatch: (
     projectId: number,
     files: { [key in AttachmentType]?: File }
-  ): Promise<ApiResponse<Record<string, never>>> => {
+  ): Promise<ApiResponse<{ attachments: Attachment[] }>> => {
     const fd = new FormData();
     (Object.entries(files) as [AttachmentType, File | undefined][]).forEach(([key, file]) => {
       if (file) fd.append(key, file);

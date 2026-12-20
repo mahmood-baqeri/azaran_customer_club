@@ -22,19 +22,22 @@ export interface ProjectFormData {
 }
 
 // ✅ تایپ جدید برای دلایل عدم اعتبار
-export interface FormValidationErrors {
+interface FormValidationErrors {
      address?: string;
      completion_at?: string;
      owner_mobile?: string;
      unit_count?: string;
+     products?: string;
 }
 
 interface Props {
      initialData?: Project | null;
-     onChange: (data: ProjectFormData, isValid: boolean, errors: FormValidationErrors) => void;
+     requireProducts?: boolean;
+     onChange: (data: ProjectFormData, isValid: boolean) => void;
 }
 
-export default function ProjectForm({ initialData, onChange }: Props) {
+export default function ProjectForm({ initialData, requireProducts = false, onChange }: Props) {
+     const [touched, setTouched] = useState<Partial<Record<keyof FormValidationErrors, boolean>>>({});
      const [type, setType] = useState<ProjectType>("water");
      const [unitCount, setUnitCount] = useState<number | null>(null);
      const [address, setAddress] = useState("");
@@ -53,7 +56,7 @@ export default function ProjectForm({ initialData, onChange }: Props) {
      useEffect(() => {
           if (initialData) {
                setType((initialData.type as ProjectType) || "water");
-               setUnitCount(initialData.unit_count || 0);
+               setUnitCount(initialData.unit_count ?? null);
                setAddress(initialData.address || "");
                setOwnerMobile(initialData.owner_mobile || "");
                setCompletionDate(initialData.completion_at ? new Date(initialData.completion_at) : null);
@@ -67,10 +70,10 @@ export default function ProjectForm({ initialData, onChange }: Props) {
      const validationErrors = useMemo<FormValidationErrors>(() => {
           const errors: FormValidationErrors = {};
 
-          if (address.trim().length <= 3) {
-               errors.address = "آدرس محل اجرا را وارد کنید (حداقل 20 کاراکتر)";
+          if (!address.trim()) {
+               errors.address = "آدرس محل اجرا را وارد کنید.";
           } else if (!adressValid) {
-               errors.address = "آدرس باید بین 20 تا ۲۰۰ کاراکتر باشد";
+               errors.address = "آدرس باید بین ۲۰ تا ۲۰۰ کاراکتر باشد.";
           }
 
           if (!completionDate) {
@@ -81,14 +84,27 @@ export default function ProjectForm({ initialData, onChange }: Props) {
                errors.owner_mobile = "شماره موبایل معتبر وارد کنید (با ۰۹ شروع شود و ۱۱ رقم باشد)";
           }
 
-          if (!unitValid) {
-               errors.unit_count = "تعداد واحد را به درستی وارد کنید";
+          if (unitCount === null) {
+               errors.unit_count = "تعداد واحد را وارد کنید.";
+          } else if (unitCount < 1 || !unitValid) {
+               errors.unit_count = "تعداد واحد باید بین ۱ تا ۱۰۰ باشد.";
+          }
+
+          const productValues = type === "water" ? [waterTaps, connections, pipeLength] : [gasTaps];
+          if (requireProducts && !productValues.some(value => value !== null && value > 0)) {
+               errors.products = type === "water"
+                    ? "حداقل یکی از تعداد شیرآلات، تعداد اتصالات یا متراژ لوله را بیشتر از صفر وارد کنید."
+                    : "تعداد شیرآلات گازی را بیشتر از صفر وارد کنید.";
           }
 
           return errors;
-     }, [address, adressValid, completionDate, validMobile, unitValid]);
+     }, [address, adressValid, completionDate, validMobile, unitCount, unitValid, requireProducts, type, waterTaps, connections, pipeLength, gasTaps]);
 
      const isValid = Object.keys(validationErrors).length === 0;
+     const touch = (field: keyof FormValidationErrors) => {
+          setTouched(previous => previous[field] ? previous : { ...previous, [field]: true });
+     };
+     const fieldError = (field: keyof FormValidationErrors) => touched[field] ? validationErrors[field] : undefined;
 
      // ارسال تغییرات به کامپوننت والد
      useEffect(() => {
@@ -104,8 +120,7 @@ export default function ProjectForm({ initialData, onChange }: Props) {
                     number_connections: connections,
                     pipe_length: pipeLength,
                },
-               isValid,
-               validationErrors
+               isValid
           );
      }, [
           type,
@@ -118,13 +133,12 @@ export default function ProjectForm({ initialData, onChange }: Props) {
           connections,
           pipeLength,
           isValid,
-          validationErrors,
           onChange,
      ]);
 
      return (
-          <div className="proj-body">
-               <h3 className="proj-section-title mt-2">نوع پروژه</h3>
+          <div className="proj-body project-form">
+               <h3 className="proj-section-title mt-0">نوع پروژه</h3>
                <div className="proj-segment mb-3">
                     <button
                          type="button"
@@ -148,17 +162,32 @@ export default function ProjectForm({ initialData, onChange }: Props) {
 
                <h3 className="proj-section-title mt-3">مشخصات محل پروژه</h3>
                <div className="row mb-3">
-                    <div className="col-7 px-2">
+                    <div className="col-7 px-2" onBlurCapture={event => {
+                         if (event.target instanceof HTMLInputElement) touch("completion_at");
+                    }}>
                          <label className="proj-label">تاریخ اتمام پروژه</label>
-                         <PersianDatePicker value={completionDate} onChange={setCompletionDate} placeholder="انتخاب تاریخ" />
+                         <PersianDatePicker value={completionDate} onChange={setCompletionDate}
+                              placeholder="انتخاب تاریخ" calendarClassName="project-date-calendar"
+                              portal zIndex={1100} fullWeekDayNames
+                              onPositionChange={({ popper, scroll }) => {
+                                   document.querySelector<HTMLElement>(".project-date-calendar")
+                                        ?.style.setProperty("--project-date-offset", `${popper.left - scroll.scrollLeft}px`);
+                              }}
+                              containerClassName={fieldError("completion_at")
+                                   ? "project-date-field is-invalid" : "project-date-field"} />
+                         {fieldError("completion_at") && (
+                              <p className="field-validation-message project-field-error" role="alert">{fieldError("completion_at")}</p>
+                         )}
                     </div>
                     <div className="col-5 px-2">
                          <label className="proj-label">تعداد واحد</label>
                          <NumberInput
                               value={unitCount}
                               onChange={(v) => setUnitCount(v)}
-                              placeholder="0"
-                              errorMessage="لطفاً یک عدد معتبر وارد کنید"
+                              placeholder="مثلاً ۵"
+                              onBlur={() => touch("unit_count")}
+                              error={Boolean(fieldError("unit_count"))}
+                              errorMessage={fieldError("unit_count")}
                               className="proj-input"
                               onValidityChange={setUnitValid}
                               required
@@ -180,17 +209,21 @@ export default function ProjectForm({ initialData, onChange }: Props) {
                     onValidityChange={setAddressValid}
                     required
                     placeholder="استان، شهر، خیایان، کوچه، پلاک"
-                    errorMessage="آدرس باید بین 20 تا 200 کاراکتر باشد"
+                    onBlur={() => touch("address")}
+                    error={Boolean(fieldError("address"))}
+                    errorMessage={fieldError("address")}
                />
 
-               <label className="proj-label mt-1">تلفن مالک/پیمانکار</label>
+               <label className="proj-label mt-3">تلفن مالک/پیمانکار</label>
                <MobileNumberInput
                     value={ownerMobile}
                     className="proj-input"
                     onValidityChange={setValidMobile}
                     onChange={(raw) => setOwnerMobile(raw)}
                     required
-                    errorMessage="شماره باید با ۰۹ شروع شده و ۱۱ رقم باشد"
+                    onBlur={() => touch("owner_mobile")}
+                    error={Boolean(fieldError("owner_mobile"))}
+                    errorMessage={fieldError("owner_mobile")}
                />
 
                <hr className="mt-3" />
@@ -246,6 +279,9 @@ export default function ProjectForm({ initialData, onChange }: Props) {
                          </>
                     )}
                </div>
+               {fieldError("products") && (
+                    <p className="field-validation-message project-field-error" role="alert">{fieldError("products")}</p>
+               )}
                <hr />
           </div>
      );

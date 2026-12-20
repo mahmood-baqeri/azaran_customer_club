@@ -22,6 +22,7 @@ class Project(BaseModel):
 
         
     class Status(models.TextChoices):
+        DRAFT = "draft", "پیش‌نویس"
         PENDING  = "pending",  "در انتظار"
         APPROVED = "approved", "تایید شده"
         REJECTED = "rejected", "رد شده"
@@ -98,6 +99,7 @@ class Attachment(ImageProcessingMixin, BaseModel):
     class FileType(models.TextChoices):
         Building  = "exterior_view_building",  "نمای خارجی ساختمان"
         Installed = "azar_products_installed", "محصولات آذر نصب شده"
+        Closeup   = "azar_products_closeup", "نمای نزدیک محصولات آذر نصب‌شده"
         Depot     = "azar_products_depot",     "دپو محصولات آذر نصب شده"
         Invoice   = "Invoice",                 "فاکتور"
 

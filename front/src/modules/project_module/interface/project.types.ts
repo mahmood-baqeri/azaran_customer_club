@@ -1,7 +1,7 @@
 // src/modules/project_module/interface/project.types.ts
 
 export type ProjectType = "water" | "gas";
-export type ProjectStatus = "pending" | "approved" | "rejected";
+export type ProjectStatus = "draft" | "pending" | "approved" | "rejected";
 
 export interface Colleague {
   id: number;
@@ -16,6 +16,7 @@ export interface Colleague {
 export type AttachmentType =
   | "exterior_view_building"
   | "azar_products_installed"
+  | "azar_products_closeup"
   | "azar_products_depot"
   | "Invoice";
 
@@ -25,7 +26,7 @@ export interface Attachment {
   type_display: string;
   file: string;
   file_size: number;
-  status: ProjectStatus; 
+  status: Exclude<ProjectStatus, "draft">;
   status_display: string;
 }
 

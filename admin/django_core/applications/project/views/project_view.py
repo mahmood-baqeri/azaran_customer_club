@@ -53,7 +53,7 @@ logger = logging.getLogger(__name__)
 # ═══════════════════════════════════════════════════════════
 def _filtered_projects_qs(request):
     qs = (
-        Project.objects
+        Project.objects.exclude(status=Project.Status.DRAFT)
         .select_related("user", "approved_by")
         .prefetch_related("colleagues")
     )
@@ -268,7 +268,7 @@ def project_update(request, id):
 def project_detail(request, id):
     RequiredAccess(request, "ProjectRead")
     project = get_object_or_404(
-        Project.objects.select_related("user", "approved_by"),
+        Project.objects.exclude(status=Project.Status.DRAFT).select_related("user", "approved_by"),
         id=id,
     )
     colleagues = project.colleagues.select_related("user").all()

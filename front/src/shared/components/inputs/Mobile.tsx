@@ -269,7 +269,7 @@ export const MobileNumberInput = forwardRef<MobileNumberInputRef, MobileNumberIn
 
                     {showError && (
                          <span
-                              id="phone-input-error"
+                              id="phone-input-error" className="field-validation-message"
                               role="alert"
                               style={{ color: "#dc2626", fontSize: 12, position: "absolute", right: 6, bottom: -6, backgroundColor: "#fff", padding: "0 5px" }}
                          >

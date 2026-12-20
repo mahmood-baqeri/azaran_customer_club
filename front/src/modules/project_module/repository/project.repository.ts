@@ -9,6 +9,13 @@ export const projectRepository = {
     return res.data ?? null;
   },
   
+  async submit(id: number, confirmed: boolean): Promise<void> {
+    const res = await projectApi.submit(id, confirmed);
+    if (res.status !== "Success" || res.data?.status !== "pending") {
+      throw new Error(res.message || "ارسال پروژه برای بررسی انجام نشد");
+    }
+  },
+
   async update(id: number, payload: CreateProjectPayload): Promise<Project | null> {
     const res = await projectApi.update(id, payload);
     return res.data ?? null;
@@ -31,6 +38,10 @@ export const projectRepository = {
   },
 
   
+  async lookupColleague(projectId: number, mobile: string): Promise<string> {
+    return (await projectApi.lookupColleague(projectId, mobile)).data.name;
+  },
+
   async addColleague(projectId: number, mobile: string, percent: number): Promise<Colleague | null> {
     const res = await projectApi.addColleague(projectId, mobile, percent);
     // ✅ اگر بک‌اند خطای منطقی برگرداند (حتی با کد 203)، پرتاب خطا می‌کنیم
@@ -74,12 +85,12 @@ export const projectRepository = {
   async uploadAttachmentsBatch(
     projectId: number,
     files: { [key in AttachmentType]?: File }
-  ): Promise<boolean> {
+  ): Promise<Attachment[]> {
     const res = await projectApi.uploadAttachmentsBatch(projectId, files);
     if (res.status === "Error") {
       throw new Error(res.message);
     }
-    return true;
+    return res.data.attachments;
   },
   
 };

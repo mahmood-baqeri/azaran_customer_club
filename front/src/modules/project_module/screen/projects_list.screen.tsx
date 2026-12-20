@@ -92,8 +92,9 @@ export default function ProjectsListScreen() {
 
                     <div className="proj-history-list">
                          {projects.map(p => {
-                              const isEditable = p.status === 'pending';
-                              const isDeletable = p.status === 'pending' || p.status === 'rejected';
+                              const isDraft = p.status === 'draft';
+                              const isEditable = isDraft || p.status === 'pending';
+                              const isDeletable = isDraft || p.status === 'pending' || p.status === 'rejected';
                               const isDeleting = deletingId === p.id;
 
                               return (
@@ -126,10 +127,10 @@ export default function ProjectsListScreen() {
                                                        className="ph-btn ph-btn-edit bg-6"
                                                        onClick={(e) => {
                                                             e.stopPropagation();
-                                                            navigate(PROJECT_ROUTES.edit(p.id));
+                                                            navigate(isDraft ? PROJECT_ROUTES.resume(p.id) : PROJECT_ROUTES.edit(p.id));
                                                        }}
                                                   >
-                                                       ویرایش
+                                                       {isDraft ? "ادامه ثبت" : "ویرایش"}
                                                   </button>
                                              )}
 

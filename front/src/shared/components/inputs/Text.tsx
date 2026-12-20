@@ -340,7 +340,7 @@ export const TextInput = forwardRef<TextInputRef, TextInputProps>(
                     <div style={{ display: "flex", justifyContent: "space-between" }}>
                          {showError ? (
                               <span
-                                   id="text-input-error"
+                                   id="text-input-error" className="field-validation-message"
                                    role="alert"
                                    style={{ color: "#dc2626", fontSize: 12 }}
                               >

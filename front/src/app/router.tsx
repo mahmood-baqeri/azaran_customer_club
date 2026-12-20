@@ -53,7 +53,7 @@ const FaqDetailScreen = lazy(() => import("../modules/faq_module/screen/faq-deta
 
 const CreateProjectScreen = lazy(() => import("../modules/project_module/screen/create_project.screen"));
 const EditProjectScreen = lazy(() => import("../modules/project_module/screen/edit_project.screen"));
-const UploadAttachmentsScreen = lazy(() => import("../modules/project_module/screen/upload_attachments.screen"));
+const ProjectAttachmentsRedirect = lazy(() => import("../modules/project_module/screen/upload_attachments.screen"));
 const ProjectsListScreen = lazy(() => import("../modules/project_module/screen/projects_list.screen"));
 const ProjectDetailScreen = lazy(() => import("../modules/project_module/screen/project_detail.screen"));
 const ColleaguesScreen = lazy(() => import("../modules/project_module/screen/colleagues.screen"));
@@ -139,7 +139,7 @@ export default function AppRouter() {
                                    {/* Project */}
                                    <Route path={PROJECT_ROUTES.list} element={<ProjectsListScreen />} />
                                    <Route path={PROJECT_ROUTES.create} element={<CreateProjectScreen />} />
-                                   <Route path={PROJECT_ROUTES.upload(":id")} element={<UploadAttachmentsScreen />} />
+                                   <Route path={PROJECT_ROUTES.upload(":id")} element={<ProjectAttachmentsRedirect />} />
                                    <Route path={PROJECT_ROUTES.edit(":id")} element={<EditProjectScreen />} />
                                    <Route path={PROJECT_ROUTES.detail(":id")} element={<ProjectDetailScreen />} />
                                    <Route path={PROJECT_ROUTES.colleagues(":id")} element={<ColleaguesScreen />} />

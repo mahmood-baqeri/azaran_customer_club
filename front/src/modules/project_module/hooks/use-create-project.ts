@@ -18,7 +18,7 @@ export const useCreateProject = () => {
       const project = await projectRepository.create(payload);
       if (project) {
         MyNotification("", "پروژه با موفقیت ثبت شد. لطفاً تصاویر را بارگذاری کنید.", "success");
-        navigate(PROJECT_ROUTES.upload(project.id));
+        navigate(PROJECT_ROUTES.resume(project.id));
       }
     } catch (err: unknown) {
       let msg = "خطا در ثبت پروژه";

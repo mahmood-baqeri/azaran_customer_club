@@ -1,6 +1,6 @@
 // src/modules/project_module/components/ColleaguesModal.tsx
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
 import { useProjectDetail } from "../hooks/use-project-detail";
 import { projectRepository } from "../repository/project.repository";
@@ -10,11 +10,14 @@ import NumberInput from "../../../shared/components/inputs/Number";
 import MyImage from "../../../shared/components/image-show";
 import { ICONS } from "../../../shared/constants/icons";
 import GlobalModal from "../../../shared/components/GlobalModal";
+import type { Project } from "../interface/project.types";
 
 interface Props {
      isOpen: boolean;
      onClose: () => void;
      projectId: number;
+     onProjectChange?: (project: Project) => void;
+     onContinue?: (summary: { count: number; share: number }) => void;
 }
 
 /** استخراج پیام خطای انسانی از هر نوع خطای ناشناخته */
@@ -30,8 +33,12 @@ function extractErrorMessage(err: unknown, fallback: string): string {
      return fallback;
 }
 
-export default function ColleaguesModal({ isOpen, onClose, projectId }: Props) {
-     const { project, refresh } = useProjectDetail(projectId);
+export default function ColleaguesModal({ isOpen, onClose, projectId, onContinue, onProjectChange }: Props) {
+     const { project, refresh, setProject } = useProjectDetail(projectId);
+
+     useEffect(() => {
+          if (isOpen && project?.id === projectId) onProjectChange?.(project);
+     }, [isOpen, project, projectId, onProjectChange]);
 
      // فرم
      const [mobile, setMobile] = useState("");
@@ -42,6 +49,24 @@ export default function ColleaguesModal({ isOpen, onClose, projectId }: Props) {
      const [percentValid, setPercentValid] = useState(true);
 
      const [loading, setLoading] = useState(false);
+
+     const [lookup, setLookup] = useState<{ mobile: string; name?: string; error?: string }>();
+     const [actionError, setActionError] = useState("");
+     const normalizedMobile = mobile.replace(/\D/g, "");
+     const match = lookup?.mobile === normalizedMobile ? lookup : undefined;
+
+     useEffect(() => {
+          if (!isOpen || !mobileValid || normalizedMobile.length !== 11) return;
+          let active = true;
+          const timer = window.setTimeout(() => {
+               projectRepository.lookupColleague(projectId, normalizedMobile).then(name => {
+                    if (active) setLookup({ mobile: normalizedMobile, name });
+               }).catch(error => {
+                    if (active) setLookup({ mobile: normalizedMobile, error: extractErrorMessage(error, "بررسی شماره ناموفق بود.") });
+               });
+          }, 350);
+          return () => { active = false; window.clearTimeout(timer); };
+     }, [isOpen, mobileValid, normalizedMobile, projectId]);
 
      // نکته: به‌جای `if (!isOpen || !project) return null;`
      // چون GlobalModal خودش مدیریت باز/بسته شدن را انجام می‌دهد
@@ -56,7 +81,7 @@ export default function ColleaguesModal({ isOpen, onClose, projectId }: Props) {
           .reduce((sum, c) => sum + c.percent, 0);
 
      const remainingPercent = Math.max(0, 100 - totalPercent);
-     const isLocked = project ? project.status !== "pending" : false;
+     const isLocked = project ? project.status !== "pending" && project.status !== "draft" : false;
      const isFull = remainingPercent === 0;
 
      // اعتبارسنجی نهایی
@@ -67,7 +92,7 @@ export default function ColleaguesModal({ isOpen, onClose, projectId }: Props) {
      const isPercentOk = percentValid && !isPercentEmpty && !isFull;
 
      const canSubmit =
-          isMobileOk && isPercentOk && !loading && !isLocked && !isFull;
+          isMobileOk && Boolean(match?.name) && isPercentOk && !loading && !isLocked && !isFull;
 
      const showMobileError = !isMobileEmpty && !mobileValid;
      const showPercentError = !isPercentEmpty && !percentValid;
@@ -75,6 +100,7 @@ export default function ColleaguesModal({ isOpen, onClose, projectId }: Props) {
      /* ------------------------------ Handlers ------------------------------ */
 
      const handleAdd = async () => {
+          if (loading || !project || !match?.name) return;
           if (!isMobileOk) {
                MyNotification("خطا", "شماره موبایل نامعتبر است", "error");
                return;
@@ -91,22 +117,21 @@ export default function ColleaguesModal({ isOpen, onClose, projectId }: Props) {
           }
 
           setLoading(true);
+          setActionError("");
           try {
-               await projectRepository.addColleague(
+               const added = await projectRepository.addColleague(
                     projectId,
                     mobile.replace(/\D/g, ""),
                     percent as number
                );
+               if (!added) throw new Error("اطلاعات همکار دریافت نشد.");
+               setProject(current => current ? { ...current, colleagues: [...(current.colleagues ?? []), added] } : current);
+               setLookup(undefined);
                setMobile("");
                setPercent(null);
                MyNotification("", "همکار با موفقیت اضافه شد", "success");
-               refresh();
           } catch (err) {
-               MyNotification(
-                    "خطا",
-                    extractErrorMessage(err, "خطا در افزودن همکار"),
-                    "error"
-               );
+               setActionError(extractErrorMessage(err, "خطا در افزودن همکار"));
           } finally {
                setLoading(false);
           }
@@ -141,9 +166,9 @@ export default function ColleaguesModal({ isOpen, onClose, projectId }: Props) {
      return (
           <GlobalModal isOpen={isOpen} onClose={onClose}>
                <div className="proj-modal-header">
-                    <h2>افزودن همکار</h2>
-                    <button className="close-btn" onClick={onClose}>
-                         &times;
+                    <h2>افزودن همکاران</h2>
+                    <button className="close-btn fs-12" onClick={onClose}>
+                         بستن ×
                     </button>
                </div>
 
@@ -163,98 +188,44 @@ export default function ColleaguesModal({ isOpen, onClose, projectId }: Props) {
                          <>
                               {!isLocked && (
                                    <>
-                                        <div
-                                             className="add-colleague-form mb-2"
-                                             style={{
-                                                  display: "flex",
-                                                  alignItems: "center",
-                                                  gap: 6,
-                                                  direction: "rtl",
-                                                  width: "100%",
-                                                  flexDirection: "row",
-                                                  justifyContent: "space-between"
-                                             }}
-                                        >
-                                             <div className="w__170">
-                                                  <MobileNumberInput
-                                                       value={mobile}
+                                        <p className="colleague-step__hint">شماره موبایل همکار را وارد کنید. پس از نمایش نام، سهم او را تعیین کنید.</p>
+                                        <div className="colleague-step__fields">
+                                             <div>
+                                                  <label className="proj-label">موبایل همکار</label>
+                                                  <MobileNumberInput value={mobile}
                                                        className="colleague-input-mobile w_100 h__40"
                                                        onValidityChange={setMobileValid}
-                                                       onChange={(raw) => setMobile(raw)}
-                                                       errorMessage="شماره موبایل معتبر نیست"
-                                                       style={{
-                                                            flex: "1 1 0",
-                                                            minWidth: 0,
-                                                            boxSizing: "border-box",
-                                                       }}
-                                                  />
+                                                       onChange={raw => { setLookup(undefined); setMobile(raw); setActionError(""); }}
+                                                       errorMessage="شماره موبایل معتبر نیست" />
                                              </div>
-
-
-                                             <div dir="ltr" style={{ position: "relative", flex: "0 0 120px", width: 120 }}>
-                                                  <NumberInput
-                                                       value={percent}
-                                                       onChange={(v) => setPercent(v)}
-                                                       onValidityChange={setPercentValid}
-                                                       placeholder="درصد همکاری"
-                                                       aria-label="درصد سهم همکار"
-                                                       min={1}
-                                                       max={Math.max(1, remainingPercent)}
-                                                       disabled={isFull}
-                                                       textAlign="left"
-                                                       errorMessage={
-                                                            isFull
-                                                                 ? "سقف ۱۰۰٪ تکمیل است"
-                                                                 : `درصد باید بین ۱ تا ${remainingPercent} باشد`
-                                                       }
-                                                       className="colleague-input-percent pe-5"
-                                                       style={{
-                                                            width: "100%",
-                                                            paddingRight: 22,
-                                                            boxSizing: "border-box",
-                                                       }}
-                                                  />
-                                                  <span aria-hidden="true" style={{
-                                                       position: "absolute", top: 1, right: 8, height: 40, fontSize: 15,
-                                                       display: "flex", alignItems: "center", pointerEvents: "none",
-                                                  }}>%</span>
-                                             </div>
-
-                                             <button
-                                                  className="colleague-add-btn"
-                                                  onClick={handleAdd}
-                                                  disabled={!canSubmit}
-                                                  style={{
-                                                       flex: "0 0 auto",
-                                                       whiteSpace: "nowrap",
-                                                  }}
-                                             >
-                                                  {loading ? "..." : "افزودن"}
-                                             </button>
-                                        </div>
-
-                                        {(showMobileError ||
-                                             showPercentError ||
-                                             isFull) && (
-                                                  <div
-                                                       style={{
-                                                            color: "#d32f2f",
-                                                            fontSize: 11,
-                                                            marginTop: 6,
-                                                            textAlign: "right",
-                                                       }}
-                                                  >
-                                                       {isFull &&
-                                                            "سقف ۱۰۰٪ تکمیل است. برای افزودن، درصد یک همکار را کاهش دهید."}
-                                                       {!isFull &&
-                                                            showMobileError &&
-                                                            showPercentError &&
-                                                            " • "}
-                                                       {!isFull &&
-                                                            showPercentError &&
-                                                            `درصد مجاز: ۱ تا ${remainingPercent}`}
+                                             <div>
+                                                  <label className="proj-label">سهم (%)</label>
+                                                  <div dir="ltr" className="colleague-step__percent">
+                                                       <NumberInput value={percent}
+                                                            onChange={value => { setPercent(value); setActionError(""); }}
+                                                            onValidityChange={setPercentValid}
+                                                            aria-label="درصد سهم همکار" min={1}
+                                                            max={Math.max(1, remainingPercent)}
+                                                            disabled={!match?.name || isFull}
+                                                            className="colleague-input-percent" style={{ width: "100%", paddingRight: 22 }} />
+                                                       <span aria-hidden="true">%</span>
                                                   </div>
-                                             )}
+                                             </div>
+                                        </div>
+                                        {match?.name && <p className="colleague-step__match">نام همکار <strong>{match.name}</strong></p>}
+                                        {isMobileOk && !match && <p className="colleague-step__hint" role="status">در حال بررسی شماره…</p>}
+                                        {(match?.error || showMobileError || showPercentError || isFull || actionError) && (
+                                             <div className="project-create-flow__errors" role="alert">
+                                                  {match?.error && <div>{match.error}</div>}
+                                                  {showMobileError && <div>شماره موبایل معتبر نیست.</div>}
+                                                  {isFull ? <div>سقف ۱۰۰٪ تکمیل است.</div>
+                                                       : showPercentError && <div>سهم باید بین ۱ تا {remainingPercent.toLocaleString("fa-IR")} درصد باشد.</div>}
+                                                  {actionError && <div>{actionError}</div>}
+                                             </div>
+                                        )}
+                                        <button type="button" className="colleague-step__add" onClick={handleAdd} disabled={!canSubmit}>
+                                             {loading ? "در حال افزودن…" : "+ افزودن به فهرست"}
+                                        </button>
                                    </>
                               )}
 
@@ -350,23 +321,26 @@ export default function ColleaguesModal({ isOpen, onClose, projectId }: Props) {
                                              className="progress-fill"
                                              style={{
                                                   width: `${Math.min(
-                                                       totalPercent,
+                                                       remainingPercent,
                                                        100
                                                   )}%`,
                                              }}
                                         />
                                    </div>
                                    <div className="progress-labels">
-                                        <span>{totalPercent}%</span>
+                                        <span>سهم شما</span>
                                         <span>
-                                             {Math.max(0, 100 - totalPercent)}%
+                                             {remainingPercent.toLocaleString("fa-IR")}٪
                                         </span>
                                    </div>
                               </div>
                          </>
                     )}
-                    <button type="button" className="project-btn w-100 mt-3" onClick={onClose}>
-                         ثبت نهایی
+                    <button type="button" className="project-btn w-100 mt-3" disabled={loading || isLoadingProject}
+                         onClick={() => onContinue
+                              ? onContinue({ count: colleagues.filter(item => item.is_active).length, share: remainingPercent })
+                              : onClose()}>
+                         ادامه
                     </button>
                </div>
           </GlobalModal>

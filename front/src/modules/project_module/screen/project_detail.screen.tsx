@@ -1,33 +1,30 @@
 // src/modules/project_module/screen/project_detail.screen.tsx
 
-import { useParams, useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { useLocation, useParams, useNavigate } from "react-router-dom";
 import Header from "../../../app/layouts/header";
+import ProjectAttachmentsModal from "../components/ProjectAttachmentsModal";
 import { useProjectDetail } from "../hooks/use-project-detail";
 import { PROJECT_ROUTES } from "../routes";
+import { missingProjectPhotoCount } from "../attachments";
 import { convertToJalaliDate } from "../../../shared/utils/date";
 import "../../../shared/styles/project.css";
-
-const UPLOAD_TYPES = [
-     { key: "exterior_view_building" as const, title: "نمای خارجی ساختمان" },
-     { key: "azar_products_installed" as const, title: "محصولات آذر نصب شده" },
-     { key: "azar_products_depot" as const, title: "دپو محصولات آذر قبل از نصب" },
-];
 
 export default function ProjectDetailScreen() {
      const { id } = useParams<{ id: string }>();
      const projectId = id ? Number(id) : null;
      const navigate = useNavigate();
 
-     const { project, loading } = useProjectDetail(projectId);
+     const { state } = useLocation();
+     const [showAttachments, setShowAttachments] = useState(state?.openProjectAttachments === true);
+     const { project, loading, setProject } = useProjectDetail(projectId);
 
 
      if (loading || !project) return null;
 
-     const attachments = project.attachments || [];
-     const uploadedTypes = attachments.map((a) => a.type);
-     const missingBasic = UPLOAD_TYPES.filter((t) => !uploadedTypes.includes(t.key)).length;
-
+     const missingBasic = missingProjectPhotoCount(project.attachments ?? []);
      const isPending = project.status === "pending";
+     const canUpload = isPending || project.status === "draft";
 
      return (
           <>
@@ -58,21 +55,33 @@ export default function ProjectDetailScreen() {
                               مدیریت همکاران پروژه ({project.colleagues?.length || 0} نفر)
                          </button>
 
+                         {project.status === "draft" && (
+                              <button type="button" className="auth-btn fs-15 mt-4"
+                                   onClick={() => navigate(PROJECT_ROUTES.resume(project.id))}>
+                                   ادامه ثبت پروژه
+                              </button>
+                         )}
                          {isPending && (
                               <button
+                                   type="button"
                                    className="auth-btn fs-15 mt-4"
-                                   onClick={() =>
-                                        navigate(PROJECT_ROUTES.upload(project.id))
-                                   }
+                                   onClick={() => setShowAttachments(true)}
                               >
-                                   ادامه و بارگذاری تصاویر
+                                   بارگذاری تصاویر
                                    {missingBasic > 0 && ` (${missingBasic} تصویر باقی‌مانده)`}
                               </button>
                          )}
                     </div>
 
                </div>
-
+               {showAttachments && canUpload && (
+                    <ProjectAttachmentsModal projectId={project.id} attachments={project.attachments ?? []}
+                         onClose={() => setShowAttachments(false)}
+                         onSave={attachments => {
+                              setProject(previous => previous ? { ...previous, attachments } : previous);
+                              setShowAttachments(false);
+                         }} />
+               )}
           </>
      );
 }

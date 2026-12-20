@@ -11,7 +11,6 @@ import "../../../shared/styles/project.css";
 import AddColleagueModal from "../components/AddColleagueModal";
 import MyImage from "../../../shared/components/image-show";
 import { ICONS } from "../../../shared/constants/icons";
-// import ColleaguesModal from "../components/ColleaguesModal";
 
 function extractErrorMessage(err: unknown, fallback: string): string {
      if (axios.isAxiosError(err)) {
@@ -28,13 +27,13 @@ function extractErrorMessage(err: unknown, fallback: string): string {
 export default function ColleaguesScreen() {
      const { id } = useParams<{ id: string }>();
      const projectId = id ? Number(id) : null;
-     const { project, loading, refresh } = useProjectDetail(projectId);
+     const { project, loading, refresh, setProject } = useProjectDetail(projectId);
      const [showAddModal, setShowAddModal] = useState(false);
 
      if (loading || !project) return null;
 
      const colleagues = project.colleagues || [];
-     const isLocked = project.status !== "pending";
+     const isLocked = project.status !== "pending" && project.status !== "draft";
      // const totalPercent = colleagues
      //      .filter((c) => c.is_active)
      //      .reduce((sum, c) => sum + c.percent, 0);
@@ -161,7 +160,7 @@ export default function ColleaguesScreen() {
                     isOpen={showAddModal}
                     onClose={() => setShowAddModal(false)}
                     projectId={project.id}
-                    onAdded={refresh}
+                    onProjectChange={setProject}
                />
           </>
      );

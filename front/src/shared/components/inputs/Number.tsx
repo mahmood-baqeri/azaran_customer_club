@@ -456,7 +456,7 @@ export const NumberInput = forwardRef<NumberInputRef, NumberInputProps>(
 
                     {showError && (
                          <span
-                              id="number-input-error"
+                              id="number-input-error" className="field-validation-message"
                               role="alert"
                               style={{ color: "#dc2626", fontSize: 12 }}
                          >

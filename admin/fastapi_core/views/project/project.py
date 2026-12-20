@@ -5,9 +5,13 @@
 import logging
 import re
 from datetime import datetime
+from pathlib import Path
+from uuid import uuid4
+
+from PIL import Image
 
 from asgiref.sync import sync_to_async
-from fastapi import APIRouter, Depends, File, UploadFile
+from fastapi import APIRouter, Body, Depends, File, UploadFile
 from django.db import transaction
 from django.db.models import Sum
 from typing import Optional
@@ -18,10 +22,11 @@ from applications.project.services import (
     create_project,
     delete_attachment,
     delete_project,
+    submit_project,
 )
 from applications.user.models import User
 from fastapi_core.conf.dependencyRequest import DependencyDataRequest
-from fastapi_core.conf.fileManager import handle_save_file, get_file_url
+from fastapi_core.conf.fileManager import MEDIA_ROOT, handle_save_file, get_file_url
 from fastapi_core.conf.response import error_response, success_response
 from fastapi_core.views.user.helper import get_current_user
 
@@ -108,7 +113,7 @@ async def create_project_endpoint(
                 "title": form.get("title"),
                 "address": form.get("address"),
                 "owner_mobile": form.get("owner_mobile"),
-                "unit_count": _to_int(form.get("unit_count")),
+                "unit_count": _parse_unit_count(form.get("unit_count")),
                 "number_water_taps": _to_int(form.get("number_water_taps")),
                 "number_gas_taps": _to_int(form.get("number_gas_taps")),
                 "number_connections": _to_int(form.get("number_connections")),
@@ -116,7 +121,7 @@ async def create_project_endpoint(
                 "completion_at": _to_datetime(form.get("completion_at")),
             },
         )
-        return success_response("پروژه ثبت شد", data)
+        return success_response("پیش‌نویس پروژه ذخیره شد", data)
     except ProjectError as e:
         return error_response(str(e), status_code=400)
     except Exception:
@@ -124,11 +129,32 @@ async def create_project_endpoint(
         return error_response("خطا در ثبت پروژه")
 
 
+@router.post("/{project_id}/submit/")
+async def submit_project_endpoint(
+    project_id: int,
+    payload: dict = Body(...),
+    user: User = Depends(get_current_user),
+):
+    try:
+        project = await sync_to_async(submit_project)(project_id, user.id, confirmed=payload.get("confirmed") is True)
+        return success_response("پروژه برای بررسی ارسال شد", {
+            "id": project.pk, "status": project.status, "status_display": project.get_status_display(),
+        })
+    except ProjectError as exc:
+        return error_response(str(exc), status_code=400)
+
+
 @sync_to_async
 def _create_project_and_serialize(user_id: int, payload: dict) -> dict:
     with transaction.atomic():
         owner = User.objects.get(pk=user_id)
-        project = create_project(owner, colleagues=[], **payload)
+        fields = (
+            ("number_water_taps", "number_connections", "pipe_length")
+            if payload["type"] == "water" else ("number_gas_taps",)
+        )
+        if not any((payload[field] or 0) > 0 for field in fields):
+            raise ProjectError("حداقل مقدار یکی از محصولات آذر باید بیشتر از صفر باشد")
+        project = create_project(owner, colleagues=[], status=Project.Status.DRAFT, **payload)
         project = (
             Project.objects
             .select_related("user")
@@ -154,6 +180,8 @@ async def update_project_endpoint(
         if result.get("error"):
             return error_response(result["error"], 400)
         return success_response("پروژه با موفقیت ویرایش شد", result["data"])
+    except ProjectError as exc:
+        return error_response(str(exc), status_code=400)
     except Exception:
         logger.exception("update_project failed")
         return error_response("خطا در ویرایش پروژه")
@@ -170,7 +198,7 @@ def _update_project_and_serialize(project_id: int, user_id: int, form: dict):
         )
         if not p:
             return None
-        if p.status != Project.Status.PENDING:
+        if p.status not in (Project.Status.DRAFT, Project.Status.PENDING):
             return {"error": _EDIT_LOCKED_MSG}
 
         update_fields: list[str] = []
@@ -200,8 +228,11 @@ def _update_project_and_serialize(project_id: int, user_id: int, form: dict):
             p.owner_mobile = mobile
             update_fields.append("owner_mobile")
 
+        if "unit_count" in form:
+            p.unit_count = _parse_unit_count(form["unit_count"])
+            update_fields.append("unit_count")
+
         numeric_fields = {
-            "unit_count": "تعداد واحد",
             "number_water_taps": "تعداد شیرآبی",
             "number_gas_taps": "تعداد شیرگازی",
             "number_connections": "تعداد اتصالات",
@@ -260,6 +291,35 @@ async def delete_project_endpoint(
 # ═══════════════════════════════════════════════════════════
 # ۳. مدیریت همکاران — فقط PENDING
 # ═══════════════════════════════════════════════════════════
+@router.post("/{project_id}/colleagues/lookup/")
+async def lookup_colleague(
+    project_id: int,
+    form: dict = Depends(DependencyDataRequest),
+    user: User = Depends(get_current_user),
+):
+    mobile = form.get("mobile")
+    if not isinstance(mobile, str) or not re.fullmatch(r"09[0-9]{9}", mobile):
+        return error_response("شماره موبایل نامعتبر است", status_code=400)
+    if not await Project.objects.filter(pk=project_id, user_id=user.pk, status__in=(Project.Status.DRAFT, Project.Status.PENDING)).aexists():
+        return error_response("پروژه قابل ویرایش نیست", status_code=404)
+    name, error = await _lookup_colleague_name(project_id, user.pk, mobile)
+    if error:
+        return error_response(error, status_code=400)
+    return success_response("", {"name": name})
+
+
+@sync_to_async
+def _lookup_colleague_name(project_id, owner_id, mobile):
+    colleague = User.objects.filter(mobile=mobile, is_active=True).first()
+    if not colleague:
+        return None, "همکاری با این شماره پیدا نشد"
+    if colleague.pk == owner_id:
+        return None, "شماره موبایل خودتان را نمی‌توانید اضافه کنید"
+    if Colleague.objects.filter(project_id=project_id, user=colleague).exists():
+        return None, "این همکار قبلاً به پروژه اضافه شده است"
+    return colleague.full_name or "کاربر باشگاه", None
+
+
 @router.post("/{project_id}/colleagues/")
 async def add_colleague(
     project_id: int,
@@ -296,7 +356,7 @@ def _add_colleague_db(project_id, owner_id, mobile, percent):
         )
         if not project:
             return {"error": "پروژه یافت نشد"}
-        if project.status != Project.Status.PENDING:
+        if project.status not in (Project.Status.DRAFT, Project.Status.PENDING):
             return {"error": _EDIT_LOCKED_MSG}
 
         colleague_user = User.objects.filter(mobile=mobile, is_active=True).first()
@@ -354,7 +414,7 @@ def _toggle_colleague_db(project_id, colleague_id, owner_id):
         )
         if not project:
             return {"error": "پروژه یافت نشد"}
-        if project.status != Project.Status.PENDING:
+        if project.status not in (Project.Status.DRAFT, Project.Status.PENDING):
             return {"error": _EDIT_LOCKED_MSG}
 
         c = (
@@ -402,7 +462,7 @@ def _delete_colleague_db(project_id, colleague_id, owner_id):
         )
         if not project:
             return {"error": "پروژه یافت نشد"}
-        if project.status != Project.Status.PENDING:
+        if project.status not in (Project.Status.DRAFT, Project.Status.PENDING):
             return {"error": _EDIT_LOCKED_MSG}
 
         c = Colleague.objects.filter(id=colleague_id, project=project).first()
@@ -467,140 +527,88 @@ async def upload_attachment(
     if type not in Attachment.FileType.values:
         return error_response("نوع فایل نامعتبر است", status_code=400)
 
-    try:
-        saved_name = handle_save_file(file)
-    except Exception:
-        logger.exception("file save failed")
-        return error_response("خطا در ذخیره فایل")
-
-    try:
-        attachment = await sync_to_async(add_attachment)(
-            project_id, user,
-            file_type=type,
-            saved_file_name=saved_name,
-            file_size=file.size or 0,
-            mime_type=file.content_type or "",
-        )
-        return success_response("فایل آپلود شد", _serialize_attachment(attachment))
-    except ProjectError as e:
-        return error_response(str(e), status_code=400)
-    except Exception:
-        logger.exception("add_attachment failed")
-        return error_response("خطا در ثبت پیوست")
+    return await _upload_project_images(project_id, user, {type: file}, single=True)
 
 
-
-# ─────────────────────────────────────────────────────────────
-# روت آپلود دسته‌ای — همه‌ی تصاویر با یک درخواست
-# ─────────────────────────────────────────────────────────────
 @router.post("/{project_id}/attachments/batch/")
 async def upload_attachments_batch(
     project_id: int,
     exterior_view_building: Optional[UploadFile] = File(None),
     azar_products_installed: Optional[UploadFile] = File(None),
+    azar_products_closeup: Optional[UploadFile] = File(None),
     azar_products_depot: Optional[UploadFile] = File(None),
     Invoice: Optional[UploadFile] = File(None),
     user: User = Depends(get_current_user),
 ):
-    """
-    آپلود یکجای همه‌ی تصاویر پروژه — فقط PENDING.
-    فایل‌ها روی دیسک ذخیره می‌شوند و در صورت خطا rollback می‌شود.
-    """
-    files_map = {
-        "exterior_view_building": exterior_view_building,
-        "azar_products_installed": azar_products_installed,
-        "azar_products_depot": azar_products_depot,
-        "Invoice": Invoice,
+    files = {
+        Attachment.FileType.Building: exterior_view_building,
+        Attachment.FileType.Installed: azar_products_installed,
+        Attachment.FileType.Closeup: azar_products_closeup,
+        Attachment.FileType.Depot: azar_products_depot,
+        Attachment.FileType.Invoice: Invoice,
     }
+    return await _upload_project_images(project_id, user, files)
 
-    # ۱. ابتدا فقط اعتبارسنجی اولیه (بدون ذخیره)
-    if not any(f is not None for f in files_map.values()):
-        return error_response("هیچ فایلی ارسال نشده است", status_code=400)
 
-    # ۲. فایل‌ها را روی دیسک ذخیره می‌کنیم (این کار async است و از کتابخانه‌ی
-    #    fileManager شما استفاده می‌کند، پس در main thread انجام می‌شود)
-    saved_names: dict[str, str] = {}
-    file_sizes: dict[str, int] = {}
-    file_mimes: dict[str, str] = {}
-
+async def _upload_project_images(project_id, user, files, *, single=False):
+    selected = {kind: upload for kind, upload in files.items() if upload is not None}
+    if not selected:
+        return error_response("هیچ تصویری انتخاب نشده است", status_code=400)
     try:
-        for field, upload in files_map.items():
-            if upload is None:
-                continue
-            saved_name = handle_save_file(upload)  # همگام، از fileManager
-            saved_names[field] = saved_name
-            file_sizes[field] = upload.size or 0
-            file_mimes[field] = upload.content_type or ""
+        result = await sync_to_async(_save_project_images)(project_id, user, selected)
+        return success_response("تصاویر ذخیره شدند", result[0] if single else {"attachments": result})
+    except ProjectError as exc:
+        return error_response(str(exc), status_code=400)
     except Exception:
-        logger.exception("batch upload: file save failed")
-        return error_response("خطا در ذخیره فایل‌ها")
+        logger.exception("project image upload failed")
+        return error_response("خطا در ذخیره تصاویر پروژه")
 
-    # ۳. ثبت در دیتابیس — sync، پس در sync_to_async اجرا می‌شود
+
+def _save_project_images(project_id, user, files):
+    formats = {"JPEG": ".jpg", "PNG": ".png", "WEBP": ".webp"}
+    project = Project.objects.filter(pk=project_id, user=user).first()
+    if project is None:
+        raise ProjectError("پروژه یافت نشد")
+    if project.status not in (Project.Status.DRAFT, Project.Status.PENDING):
+        raise ProjectError(_EDIT_LOCKED_MSG)
+
+    saved = {}
     try:
-        result = await sync_to_async(_batch_upload_db)(
-            project_id,
-            user.id,
-            saved_names,
-            file_sizes,
-            file_mimes,
-        )
-        return success_response("تصاویر با موفقیت ثبت شدند", result)
-    except ProjectError as e:
-        return error_response(str(e), status_code=400)
+        for kind, upload in files.items():
+            label = Attachment.FileType(kind).label
+            if not upload.size:
+                raise ProjectError(f"فایل «{label}» خالی است")
+            if upload.size > 5 * 1024 * 1024:
+                raise ProjectError(f"حجم تصویر «{label}» نباید بیشتر از ۵ مگابایت باشد")
+            try:
+                with Image.open(upload.file) as image:
+                    extension = formats.get(image.format)
+                    if extension is None:
+                        raise ValueError("Unsupported image format")
+                    image.verify()
+                upload.file.seek(0)
+                safe_upload = UploadFile(file=upload.file, filename=f"{uuid4().hex}{extension}")
+                saved[kind] = handle_save_file(safe_upload)
+            except (OSError, ValueError, Image.DecompressionBombError) as exc:
+                raise ProjectError(f"تصویر «{label}» خراب است یا فرمت معتبری ندارد") from exc
+
+        with transaction.atomic():
+            Project.objects.select_for_update().get(pk=project_id, user=user)
+            for kind, filename in saved.items():
+                add_attachment(
+                    project_id, user, file_type=kind, saved_file_name=filename,
+                    file_size=files[kind].size, mime_type="image/webp",
+                )
+            return [_serialize_attachment(item) for item in Attachment.objects.filter(project_id=project_id)]
     except Exception:
-        logger.exception("batch upload failed")
-        return error_response("خطا در ثبت تصاویر")
+        for filename in saved.values():
+            try:
+                (Path(MEDIA_ROOT) / filename).unlink(missing_ok=True)
+            except OSError:
+                logger.warning("could not remove uncommitted project image", exc_info=True)
+        raise
 
 
-# ─────────────────────────────────────────────────────────────
-# تابع sync که داخل sync_to_async اجرا می‌شود
-# ─────────────────────────────────────────────────────────────
-def _batch_upload_db(
-    project_id: int,
-    user_id: int,
-    saved_names: dict[str, str],
-    file_sizes: dict[str, int],
-    file_mimes: dict[str, str],
-):
-    """
-    ثبت اتمیک پیوست‌ها در دیتابیس.
-    ورودی همه از قبل روی دیسک ذخیره شده‌اند.
-    """
-    with transaction.atomic():
-        project = (
-            Project.objects
-            .select_for_update()
-            .filter(id=project_id, user_id=user_id)
-            .first()
-        )
-        if not project:
-            raise ProjectError("پروژه یافت نشد")
-        if project.status != Project.Status.PENDING:
-            raise ProjectError(_EDIT_LOCKED_MSG)
-
-        saved: list[dict] = []
-        for field, saved_name in saved_names.items():
-            # جایگزینی: اگر فایلی از این نوع وجود دارد، حذف شود
-            Attachment.objects.filter(project=project, type=field).delete()
-
-            # ثبت پیوست جدید
-            attachment = add_attachment(
-                project_id,
-                # user را از id می‌سازیم چون در sync context هستیم
-                project.user,
-                file_type=field,
-                saved_file_name=saved_name,
-                file_size=file_sizes.get(field, 0),
-                mime_type=file_mimes.get(field, ""),
-            )
-            saved.append(_serialize_attachment(attachment))
-
-        return {"attachments": saved}
-    
-    
-# ═══════════════════════════════════════════════════════════
-# ۶. حذف تصویر — فقط PENDING (جدید)
-# ═══════════════════════════════════════════════════════════
 @router.delete("/{project_id}/attachments/{attachment_id}/")
 async def delete_attachment_endpoint(
     project_id: int,
@@ -623,6 +631,15 @@ async def delete_attachment_endpoint(
 # ═══════════════════════════════════════════════════════════
 # Helpers
 # ═══════════════════════════════════════════════════════════
+def _parse_unit_count(value: object) -> int:
+    if value is None or (isinstance(value, str) and not value.strip()):
+        raise ProjectError("تعداد واحد را وارد کنید")
+    digits = str(value).strip()
+    if not re.fullmatch(r"\d{1,3}", digits) or not 1 <= int(digits) <= 100:
+        raise ProjectError("تعداد واحد باید عدد صحیح بین ۱ تا ۱۰۰ باشد")
+    return int(digits)
+
+
 def _to_int(val):
     if val is None or val == "":
         return None

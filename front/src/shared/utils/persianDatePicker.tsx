@@ -6,11 +6,19 @@ import persian from "react-date-object/calendars/persian";
 import persian_fa from "react-date-object/locales/persian_fa";
 import type DateObject from "react-date-object";
 
+const fullPersianWeekDays = persian_fa.weekDays.map(([name]) => name);
+
 interface PersianDatePickerProps {
   value?: Date | null;
   onChange: (date: Date | null) => void;
   placeholder?: string;
   disabled?: boolean;
+  calendarClassName?: string;
+  containerClassName?: string;
+  portal?: boolean;
+  zIndex?: number;
+  fullWeekDayNames?: boolean;
+  onPositionChange?: React.ComponentProps<typeof DatePicker>["onPositionChange"];
 }
 
 export const PersianDatePicker: React.FC<PersianDatePickerProps> = ({
@@ -18,6 +26,12 @@ export const PersianDatePicker: React.FC<PersianDatePickerProps> = ({
   onChange,
   placeholder = "انتخاب تاریخ",
   disabled,
+  calendarClassName,
+  containerClassName,
+  portal,
+  zIndex,
+  fullWeekDayNames,
+  onPositionChange,
 }) => {
   return (
     <DatePicker
@@ -32,6 +46,12 @@ export const PersianDatePicker: React.FC<PersianDatePickerProps> = ({
       calendar={persian}
       locale={persian_fa}
       calendarPosition="bottom-center"
+      className={calendarClassName}
+      containerClassName={containerClassName}
+      portal={portal}
+      zIndex={zIndex}
+      weekDays={fullWeekDayNames ? fullPersianWeekDays : undefined}
+      onPositionChange={onPositionChange}
       placeholder={placeholder}
       disabled={disabled}
       // 👇 استایل اینلاین برای هم‌شکل شدن دقیق با EditInput

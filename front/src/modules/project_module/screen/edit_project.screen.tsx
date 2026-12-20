@@ -6,10 +6,11 @@ import axios from "axios";
 import Header from "../../../app/layouts/header";
 import { projectRepository } from "../repository/project.repository";
 import { MyNotification } from "../../../shared/utils/notification";
+import ProjectAttachmentsModal from "../components/ProjectAttachmentsModal";
 import ProjectForm, { type ProjectFormData } from "../components/ProjectForm";
 import { PROJECT_ROUTES } from "../routes";
 import { convertPersianToEnglish } from "../../../shared/utils/slug";
-import type { Project, CreateProjectPayload } from "../interface/project.types"; // ✅ اضافه شدن تایپ‌ها
+import type { Attachment, Project, CreateProjectPayload } from "../interface/project.types";
 import "../../../shared/styles/project.css";
 
 export default function EditProjectScreen() {
@@ -19,7 +20,8 @@ export default function EditProjectScreen() {
 
      const [loading, setLoading] = useState(true);
      const [submitting, setSubmitting] = useState(false);
-     // ✅ جایگزینی any با Project | null
+     const [showAttachments, setShowAttachments] = useState(false);
+     const [attachments, setAttachments] = useState<Attachment[]>([]);
      const [initialData, setInitialData] = useState<Project | null>(null);
      const [formData, setFormData] = useState<ProjectFormData | null>(null);
      const [isValid, setIsValid] = useState(false);
@@ -29,7 +31,8 @@ export default function EditProjectScreen() {
           projectRepository
                .detail(projectId)
                .then((p) => {
-                    if (p) setInitialData(p);
+                    setInitialData(p);
+                    setAttachments(p?.attachments ?? []);
                })
                .finally(() => setLoading(false));
      }, [projectId]);
@@ -73,6 +76,8 @@ export default function EditProjectScreen() {
 
      if (loading) return <div className="text-center mt-5">در حال بارگذاری...</div>;
 
+     const canUpload = initialData?.status === "draft" || initialData?.status === "pending";
+
      return (
           <>
                <Header title="ویرایش پروژه" showBack showLogo={false} />
@@ -83,12 +88,27 @@ export default function EditProjectScreen() {
                          <ProjectForm initialData={initialData} onChange={handleFormChange} />
 
                          <div className="display-grid-end-section">
-                              <button className="auth-btn" onClick={handleSave} disabled={submitting || !isValid}>
+                              <button type="button" className="project-create-flow__button mb-3"
+                                   disabled={!canUpload || submitting}
+                                   onClick={() => setShowAttachments(true)}>
+                                   <strong>تصاویر پروژه</strong>
+                                   <span>{attachments.length ? "مشاهده و تغییر تصاویر" : "افزودن تصاویر"}</span>
+                              </button>
+                              <button type="button" className="auth-btn" onClick={handleSave}
+                                   disabled={submitting || !isValid || showAttachments}>
                                    {submitting ? "در حال ذخیره..." : "ذخیره تغییرات"}
                               </button>
                          </div>
                     </div>
                </div>
+               {showAttachments && canUpload && initialData && (
+                    <ProjectAttachmentsModal projectId={initialData.id} attachments={attachments}
+                         onClose={() => setShowAttachments(false)}
+                         onSave={items => {
+                              setAttachments(items);
+                              setShowAttachments(false);
+                         }} />
+               )}
           </>
      );
 }
