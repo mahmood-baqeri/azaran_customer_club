@@ -1654,6 +1654,13 @@ input[type="radio"] {
   height: 400px !important;
 }
 
+.mb_100 {
+  margin-bottom: 100px !important
+}
+
+.mb_120 {
+  margin-bottom: 120px !important
+}
 
 .mr-auto {
   margin-right: auto !important;

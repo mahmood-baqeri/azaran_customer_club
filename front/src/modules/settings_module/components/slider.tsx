@@ -102,12 +102,12 @@ export default function Slider({
                                         }
                                    }}
                               />
-                              {(s.title || s.paragraph) && (
+                              {/* {(s.title || s.paragraph) && (
                                    <div className="slider-overlay">
                                         {s.title && <h3 className="text-white">{s.title}</h3>}
                                         {s.paragraph && <p className="text-white">{s.paragraph}</p>}
                                    </div>
-                              )}
+                              )} */}
                          </div>
                     ))}
                </div>
