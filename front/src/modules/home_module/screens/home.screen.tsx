@@ -119,7 +119,7 @@ const EarnPointsSection = () => {
                                    <div className={`d-flex align-items-center justify-content-between1 pe-3 py-3 rounded-15 bg-6 h__60`}>
                                         <MyImage src={item.icon} def="/assets/none.png" alt="photo" width={item.width} />
 
-                                        <span className="fs-14 fw-600 color-primary ps-0 me-2">{item.title}</span>
+                                        <span className="fs-13 fw-600 color-primary ps-0 me-2">{item.title}</span>
                                    </div>
                               </Link>
                          ))}
@@ -147,13 +147,13 @@ const GiftsSection = () => {
                          <div className="col-6">
                               <Link to={GIFT_ROUTES.list} className="d-flex align-items-center p-3 rounded-4 bg-6 h__60 ps-0" style={{ gap: 12 }}>
                                    <MyImage src={ICONS.gift} def="/assets/none.png" alt="photo" width={25} />
-                                   <span className="fs-14 fw-600 color-primary">ویترین هدایا</span>
+                                   <span className="fs-13 fw-600 color-primary">ویترین هدایا</span>
                               </Link>
                          </div>
                          <div className="col-6 pl-0">
                               <Link to={PROMOTION_ROUTES.list} className="d-flex align-items-center p-3 rounded-4 bg-6 h__60 ps-0" style={{ gap: 12 }}>
                                    <MyImage src={ICONS.ads} def="/assets/none.png" alt="photo" width={33} />
-                                   <span className="fs-14 fw-600 color-primary">اقلام تبلیغاتی</span>
+                                   <span className="fs-13 fw-600 color-primary">اقلام تبلیغاتی</span>
                               </Link>
                          </div>
                     </div>
