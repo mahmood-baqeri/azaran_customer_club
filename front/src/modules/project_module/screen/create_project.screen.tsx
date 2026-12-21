@@ -180,7 +180,7 @@ export default function CreateProjectScreen() {
                               <div className="project-create-flow__colleague-step" aria-busy={savingDraft}>
                                    {colleaguesDone ? (
                                         <p className="project-create-flow__hint">
-                                             {colleagueTotal.count ? `${colleagueTotal.count.toLocaleString("fa-IR")} همکار` : "بدون همکار"} · سهم شما ${colleagueTotal.share.toLocaleString("fa-IR")}٪
+                                             {colleagueTotal.count ? `${colleagueTotal.count.toLocaleString("fa-IR")} همکار` : "بدون همکار"} · سهم شما {colleagueTotal.share.toLocaleString("fa-IR")}٪
                                         </p>
                                    ) : (
                                         <button type="button" className="project-create-flow__skip"

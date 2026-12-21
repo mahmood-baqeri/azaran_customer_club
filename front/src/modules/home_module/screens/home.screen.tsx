@@ -138,7 +138,7 @@ const GiftsSection = () => {
                <div className="d-flex justify-content-between align-items-center mb-2">
                     <h6 className="fw-bold mb-0 fs-16">هدایا</h6>
                     <Link to={GIFT_ROUTES.orders} className="text-decoration-none  d-flex align-items-center gap-1 fw-500 fs-12 color-primary">
-                         <span className="fs-15 mb-0"> وضعیت سفارش</span>
+                         <span className="fs-15 mb-0">  سوابق هدایا</span>
                          <FaChevronLeft size={12} />
                     </Link>
                </div>

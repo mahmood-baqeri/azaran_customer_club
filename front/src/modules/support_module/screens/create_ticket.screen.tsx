@@ -13,6 +13,7 @@ import type { SupportCategory } from "../interface/support.types";
 import "../../../shared/styles/support.css";
 import Textarea from "../../../shared/components/inputs/Textarea";
 import { SUPPORT_ROUTES } from "../routes";
+import { HOME_ROUTES } from "../../home_module/routes";
 
 const CATEGORIES: { key: SupportCategory; label: string }[] = [
   { key: "site_issue", label: "مشکلات سایت" },
@@ -97,7 +98,7 @@ export default function CreateTicketScreen() {
 
   return (
     <>
-      <Header title="پیام به پشتیبانی" showBack showLogo={false} btnBg="lightBlue"
+      <Header title="پیام به پشتیبانی" showBack showLogo={false} btnBg="lightBlue" backTo={HOME_ROUTES.home}
         action={
           <Link to={SUPPORT_ROUTES.list} className="header-action-btn support-history-link">
             <FaHistory aria-hidden="true" />

@@ -59,7 +59,7 @@ export default function PromotionsScreen() {
           <>
                <Header title="اقلام تبلیغاتی" showBack showLogo={false} />
 
-               <div className="body-section pt-1">
+               <div className="body-section pt-1 mb_100">
                     {/* ✅ متن داینامیک: اگر انتخاب کرده بود، اسم پک را می‌نویسد */}
                     <p className="mb-2 fs-16">
                          {selectedPromo

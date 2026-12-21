@@ -272,7 +272,7 @@
 .video-learn__inline-video {
      display: block;
      width: 100%;
-     aspect-ratio: 16 / 9;
+     /* aspect-ratio: 16 / 9; */
      max-height: 70dvh;
      background: #111827;
      object-fit: cover;
