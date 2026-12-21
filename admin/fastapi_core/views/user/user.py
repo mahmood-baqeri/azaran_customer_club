@@ -1,28 +1,50 @@
 # Path: fastapi_core/views/user/user.py
 
-# admin/fastapi_core/views/user/user.py
-import re
 
+import asyncio
+import re
 import jwt
 import logging
+
 from datetime import datetime, timedelta, timezone
 
 from asgiref.sync import sync_to_async
 from channels.db import database_sync_to_async
+
 from django.contrib.auth.hashers import make_password
 from django.db import transaction
-from fastapi import APIRouter, HTTPException, Depends, Body, Request, Form
+from django.db.models import Q
+from django.utils.dateparse import parse_date
+
+from fastapi import (
+    APIRouter,
+    HTTPException,
+    Depends,
+    Body,
+    Request,
+    Form,
+)
 
 from applications.core.validators import is_valid_iranian_national_code
-from fastapi_core.conf.fileManager import get_file_url, handle_save_file
-from applications.user.models import RefreshToken, User, UserDevice, UserProfile
+
+from fastapi_core.conf.fileManager import (
+    get_file_url,
+    handle_save_file,
+)
+
+from applications.user.models import (
+    RefreshToken,
+    User,
+    UserDevice,
+    UserProfile,
+    UserInvitation,
+)
+
 from fastapi_core.conf.dependencyRequest import DependencyDataRequest
 from fastapi_core.conf.response import success_response, error_response
 from fastapi_core.schemas.user import LogoutSchema
 from fastapi_core.views.user.helper import get_current_user
 
-# ── Import Models ─────────────────────────────────
-from applications.user.models import User, UserInvitation
 from applications.project.models import Project
 from applications.factor.models import Factor
 from applications.gift.models import GiftOrder
@@ -34,8 +56,8 @@ from applications.faq.models import FAQ
 from applications.review.models import ReviewQuestion
 
 router = APIRouter()
-
 logger = logging.getLogger(__name__)
+
 
 
 def _location_name(obj):
@@ -664,3 +686,245 @@ def async_logout(refresh_token):
     token_entry = RefreshToken.objects.filter(token=refresh_token).first()
     if token_entry:
         token_entry.delete()
+        
+
+#############################################################################################
+# لیست کاربران - Async Pagination + Filters + Full Information
+#############################################################################################
+
+@router.get("/get_all/")
+async def get_users(
+    request: Request,
+    admin: User = Depends(get_current_user),
+):
+    # دسترسی مدیر
+    if admin.nature != "manager":
+        return error_response(
+            "دسترسی غیرمجاز است",
+            status_code=403
+        )
+
+    params = request.query_params
+
+    # Pagination
+    try:
+        page = max(1, int(params.get("page", 1)))
+        page_size = min(100, max(1, int(params.get("page_size", 20))))
+    except (ValueError, TypeError):
+        return error_response(
+            "پارامتر صفحه‌بندی نامعتبر است",
+            status_code=400
+        )
+
+    try:
+        queryset = User.objects.all()
+
+        # -----------------------------------------
+        # Search
+        # -----------------------------------------
+
+        search = params.get("search")
+
+        if search:
+            queryset = queryset.filter(
+                Q(first_name__icontains=search) |
+                Q(last_name__icontains=search) |
+                Q(mobile__icontains=search) |
+                Q(referral_code__icontains=search) |
+                Q(relation_profile__national_code__icontains=search) |
+                Q(relation_profile__job_title__icontains=search) |
+                Q(relation_profile__company_name__icontains=search)
+            )
+
+        # -----------------------------------------
+        # Exact Filters
+        # -----------------------------------------
+
+        exact_filters = {
+            "nature": "nature",
+            "is_active": "is_active",
+            "is_staff": "is_staff",
+            "is_superuser": "is_superuser",
+            "is_mobile_verified": "is_mobile_verified",
+            "gender": "relation_profile__gender",
+            "province_id": "relation_profile__province_id",
+            "city_id": "relation_profile__city_id",
+            "referral_code": "referral_code",
+            "mobile": "mobile",
+        }
+
+        boolean_fields = {
+            "is_active",
+            "is_staff",
+            "is_superuser",
+            "is_mobile_verified",
+        }
+
+        for param, field in exact_filters.items():
+            value = params.get(param)
+
+            if value is None or value == "":
+                continue
+
+            if param in boolean_fields:
+                if value.lower() not in ("true", "false", "1", "0"):
+                    return error_response(
+                        f"مقدار فیلتر {param} نامعتبر است",
+                        status_code=400
+                    )
+
+                value = value.lower() in ("true", "1")
+
+            queryset = queryset.filter(**{field: value})
+
+        # -----------------------------------------
+        # Text Filters
+        # -----------------------------------------
+
+        text_filters = {
+            "firstname": "first_name",
+            "lastname": "last_name",
+            "job_title": "relation_profile__job_title",
+            "company_name": "relation_profile__company_name",
+            "national_code": "relation_profile__national_code",
+        }
+
+        for param, field in text_filters.items():
+            value = params.get(param)
+
+            if value:
+                queryset = queryset.filter(
+                    **{f"{field}__icontains": value}
+                )
+
+        # -----------------------------------------
+        # Birth Date Filters
+        # -----------------------------------------
+
+        for param, lookup in (
+            ("birth_date_from", "gte"),
+            ("birth_date_to", "lte"),
+        ):
+            value = params.get(param)
+
+            if value:
+                date_value = parse_date(value)
+
+                if not date_value:
+                    return error_response(
+                        f"تاریخ {param} نامعتبر است",
+                        status_code=400
+                    )
+
+                queryset = queryset.filter(
+                    **{
+                        f"relation_profile__birth_date__{lookup}":
+                            date_value
+                    }
+                )
+
+        # -----------------------------------------
+        # Join Date Filters
+        # -----------------------------------------
+
+        for param, lookup in (
+            ("joined_from", "date__gte"),
+            ("joined_to", "date__lte"),
+        ):
+            value = params.get(param)
+
+            if value:
+                date_value = parse_date(value)
+
+                if not date_value:
+                    return error_response(
+                        f"تاریخ {param} نامعتبر است",
+                        status_code=400
+                    )
+
+                queryset = queryset.filter(
+                    **{
+                        f"date_joined__{lookup}": date_value
+                    }
+                )
+
+        # -----------------------------------------
+        # Ordering
+        # -----------------------------------------
+
+        ordering_fields = {
+            "id",
+            "first_name",
+            "last_name",
+            "mobile",
+            "date_joined",
+            "last_login",
+            "nature",
+        }
+
+        ordering = params.get("ordering", "-date_joined")
+
+        if ordering.lstrip("-") not in ordering_fields:
+            return error_response(
+                "فیلد مرتب‌سازی نامعتبر است",
+                status_code=400
+            )
+
+        queryset = queryset.order_by(ordering, "id")
+
+        # -----------------------------------------
+        # Async Count
+        # -----------------------------------------
+
+        total = await queryset.acount()
+
+        total_pages = (total + page_size - 1) // page_size
+
+        offset = (page - 1) * page_size
+
+        # -----------------------------------------
+        # Async Pagination
+        # -----------------------------------------
+
+        user_ids = []
+
+        async for user_id in queryset.values_list(
+            "id",
+            flat=True
+        )[offset:offset + page_size]:
+
+            user_ids.append(user_id)
+
+        # -----------------------------------------
+        # Full Information
+        # -----------------------------------------
+
+        users_data = await asyncio.gather(
+            *[
+                _get_full_information(user_id)
+                for user_id in user_ids
+            ]
+        )
+
+        return success_response(
+            "لیست کاربران با موفقیت دریافت شد",
+            {
+                "pagination": {
+                    "page": page,
+                    "page_size": page_size,
+                    "total": total,
+                    "total_pages": total_pages,
+                    "has_next": page < total_pages,
+                    "has_previous": page > 1,
+                },
+                "filters": dict(params),
+                "users": users_data,
+            }
+        )
+
+    except Exception:
+        logger.exception("get_users failed")
+
+        return error_response(
+            "خطا در دریافت لیست کاربران"
+        )

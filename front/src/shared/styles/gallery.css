@@ -44,8 +44,14 @@
      font-weight: 800;
 }
 
-.gallery-create-link:hover { background: #0e3268; color: #fff; }
-.gallery-create-link svg { font-size: 18px; }
+.gallery-create-link:hover {
+     background: #0e3268;
+     color: #fff;
+}
+
+.gallery-create-link svg {
+     font-size: 18px;
+}
 
 .gallery-list-intro {
      margin: 10px 0 20px;
@@ -103,11 +109,30 @@
      background: #f0f5fc;
 }
 
-.gallery-card-link { display: block; color: inherit; text-decoration: none; }
-.gallery-card-link:hover { color: inherit; }
-.gallery-card-link:focus-visible { outline: 2px solid #2965a6; outline-offset: -2px; }
-.gallery-card-photo { position: relative; aspect-ratio: 10 / 11; background: #e6edf7; }
-.gallery-grid--mine .gallery-card-photo { aspect-ratio: 1; }
+.gallery-card-link {
+     display: block;
+     color: inherit;
+     text-decoration: none;
+}
+
+.gallery-card-link:hover {
+     color: inherit;
+}
+
+.gallery-card-link:focus-visible {
+     outline: 2px solid #2965a6;
+     outline-offset: -2px;
+}
+
+.gallery-card-photo {
+     position: relative;
+     aspect-ratio: 10 / 11;
+     background: #e6edf7;
+}
+
+.gallery-grid--mine .gallery-card-photo {
+     aspect-ratio: 1;
+}
 
 .gallery-card-photo img {
      display: block;
@@ -116,10 +141,27 @@
      object-fit: cover;
 }
 
-.gallery-card-info { padding: 9px 10px 10px; min-height: 61px; }
-.gallery-card-info--liked { padding-inline-end: 56px; }
-.gallery-card-info h2 { font-size: 13px; font-weight: 800; margin: 0 0 4px; overflow-wrap: anywhere; }
-.gallery-card-info p { margin: 0; font-size: 11px; color: #496b8a; }
+.gallery-card-info {
+     padding: 9px 10px 10px;
+     min-height: 61px;
+}
+
+.gallery-card-info--liked {
+     padding-inline-end: 56px;
+}
+
+.gallery-card-info h2 {
+     font-size: 13px;
+     font-weight: 800;
+     margin: 0 0 4px;
+     overflow-wrap: anywhere;
+}
+
+.gallery-card-info p {
+     margin: 0;
+     font-size: 11px;
+     color: #496b8a;
+}
 
 .gallery-card-like {
      position: absolute;
@@ -138,8 +180,13 @@
      font-size: 12px;
 }
 
-.gallery-card-like svg { font-size: 17px; }
-.gallery-card-like[aria-pressed="true"] svg { color: #b52344; }
+.gallery-card-like svg {
+     font-size: 17px;
+}
+
+.gallery-card-like[aria-pressed="true"] svg {
+     color: rgb(244, 67, 54);
+}
 
 .gallery-status {
      position: absolute;
@@ -155,10 +202,25 @@
      font-weight: 700;
 }
 
-.gallery-status svg { flex-shrink: 0; font-size: 13px; }
-.gallery-status--pending { background: #fff1cc; color: #704608; }
-.gallery-status--approved { background: #e0f7ec; color: #086449; }
-.gallery-status--rejected { background: #ffe6e8; color: #a51d32; }
+.gallery-status svg {
+     flex-shrink: 0;
+     font-size: 13px;
+}
+
+.gallery-status--pending {
+     background: #fff1cc;
+     color: #704608;
+}
+
+.gallery-status--approved {
+     background: #e0f7ec;
+     color: #086449;
+}
+
+.gallery-status--rejected {
+     background: #ffe6e8;
+     color: rgb(244, 67, 54);
+}
 
 .g-loc {
      font-size: 12px;
@@ -168,7 +230,9 @@
      color: #b7b7b7;
 }
 
-.g-loc.de { font-size: 17px; }
+.g-loc.de {
+     font-size: 17px;
+}
 
 /* --- فرم آپلود --- */
 .gallery-upload-box {

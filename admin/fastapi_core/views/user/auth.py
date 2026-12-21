@@ -394,6 +394,109 @@ def async_update_user_password(user, hashed_password):
     user.save()
 
 
+
+# ---------------------
+# Login With Mobile & Password
+# ---------------------
+
+@router.post("/login-password/")
+async def login_with_password(
+    request: Request,
+    form: dict = Depends(DependencyDataRequest),
+):
+    mobile = str(form.get("mobile") or "").strip()
+    password = str(form.get("password") or "")
+
+    if not mobile:
+        return error_response(
+            "شماره موبایل الزامی است",
+            status_code=400
+        )
+
+    if not password:
+        return error_response(
+            "رمز عبور الزامی است",
+            status_code=400
+        )
+
+    # بررسی موبایل و رمز عبور
+    user = await async_authenticate_mobile_password(
+        mobile=mobile,
+        password=password
+    )
+
+    if not user:
+        return error_response(
+            "شماره موبایل یا رمز عبور اشتباه است",
+            status_code=401
+        )
+
+    # بررسی فعال بودن حساب
+    if not user.is_active:
+        return error_response(
+            "حساب کاربری شما غیرفعال است",
+            status_code=403
+        )
+
+    # ثبت دستگاه
+    device = await async_save_device(request, user)
+
+    # ساخت توکن‌ها
+    access_token = await create_access_token(
+        data={"sub": user.username}
+    )
+
+    refresh_token = await create_refresh_token(user)
+
+    # خروجی
+    res = {
+        "access_token": access_token,
+        "refresh_token": refresh_token,
+        "device": device_serialize(device),
+        "user": await database_sync_to_async(user_serialize)(user)
+    }
+
+    response = success_response(
+        "با موفقیت وارد شدید",
+        res
+    )
+
+    # ثبت Refresh Token در Cookie
+    response.set_cookie(
+        key="refresh_token",
+        value=refresh_token,
+        httponly=True,
+        secure=True,
+        samesite="Lax",
+        max_age=2 * 24 * 60 * 60,
+        path="/",
+    )
+
+    return response
+
+
+# ---------------------
+# Async Authenticate
+# ---------------------
+
+@database_sync_to_async
+def async_authenticate_mobile_password(
+    mobile: str,
+    password: str
+):
+    user = User.objects.filter(
+        mobile=mobile
+    ).first()
+
+    if not user:
+        return None
+
+    if not user.check_password(password):
+        return None
+
+    return user
+
+
 # ---------------------
 # Helpers
 # ---------------------
