@@ -47,16 +47,7 @@ export default function InvitationsScreen() {
           [user?.firstname, user?.lastname].filter(Boolean).join(" ") ||
           user?.mobile ||
           "";
-     const sms = `همکار گرامی\n
-          ${username} شما را به عضویت در باشگاه مشتریان آذر دعوت کرده است.\n
-          با ثبت‌نام از طریق کد معرف زیر، ۲۰ امتیاز خوش‌آمدگویی دریافت کنید و از هدایا و مزایای اختصاصی باشگاه بهره‌مند شوید.
-          \n
-          کد معرف: ${user.referral_code}
-          \n
-          لینک عضویت:
-          \n
-          ${window.location.origin}
-          `;
+     const sms = `همکار گرامی\n ${username} شما را به عضویت در باشگاه مشتریان آذرین دعوت کرده است.\n با ثبت‌نام از طریق کد معرف زیر، ۲۰ امتیاز خوش‌آمدگویی دریافت کنید و از هدایا و مزایای اختصاصی باشگاه بهره‌مند شوید. \n کد معرف: ${user.referral_code}\n لینک عضویت: \n ${window.location.origin}`;
 
      const inviteMessage = user?.referral_code ? sms : "";
      const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent)

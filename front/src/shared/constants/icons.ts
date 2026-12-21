@@ -7,7 +7,7 @@ export const ICONS = {
   coin: "/assets/coin.png",
   coin_15: "/assets/coin_15.png",
   coin_17: "/assets/coin_17.png",
-  coin_40: "/assets/coin_40.png",
+  coin_40: "/assets/coin.png",
 
   ads: "/assets/icons/ads.png",
   award: "/assets/icons/award.png",

@@ -83,7 +83,7 @@
 }
 
 .weekly-box-result {
-  max-width: 420px;
+  width: 100%;
   margin: 0 auto;
   color: #103777;
 }
@@ -98,6 +98,7 @@
   max-height: 410px;
   overflow: hidden;
   border-radius: 7px;
+  width: 100%;
   background: radial-gradient(ellipse at 37% 83%, #ffe4a0, #fff4d5 80%);
 }
 

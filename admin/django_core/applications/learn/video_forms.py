@@ -27,7 +27,7 @@ class VideoForm(forms.ModelForm):
         fields = ("category", "video", "is_active")
         widgets = {
             "category": forms.Select(attrs={"class": "form-control"}),
-            "is_active": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+            "is_active": forms.CheckboxInput(attrs={"class": "form-check-input m-0 flex-shrink-0"}),
         }
 
     def __init__(self, *args, **kwargs):
