@@ -63,7 +63,7 @@ export default function FaqListScreen() {
 
                <div className="faq-sticky-bottom">
                     <button className="faq-fake-input" onClick={() => setShowAskModal(true)}>
-                         <span>سوال خود را بنویسید و امتیاز بگیرید</span>
+                         <span>سوال خود را بنویسید و آذرین بگیرید</span>
                          <div className="faq-fake-send-btn">
                               <MyImage src={ICONS.edit} width={32} />
                          </div>

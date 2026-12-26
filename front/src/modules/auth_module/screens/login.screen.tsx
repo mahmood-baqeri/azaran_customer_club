@@ -74,7 +74,7 @@ export default function LoginScreen() {
                               </div>
                               <div className="auth-hero-badge">
                                    <MyImage src={ICONS.gift} height={22} width={22} className="img" alt="photo" />
-                                   <span>امتیاز و هدیه</span>
+                                   <span>آذرین و هدیه</span>
                               </div>
                               <div className="auth-hero-badge">
                                    <MyImage src={ICONS.award} height={22} width={22} className="img" alt="photo" />

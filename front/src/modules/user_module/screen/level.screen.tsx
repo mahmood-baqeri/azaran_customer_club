@@ -69,7 +69,7 @@ export default function LevelProfileScreen() {
                               <span className="lh-next-level">
                                    {(isOstadkar || isAminTojar)
                                         ? "شما جزو ۱۰٪ برتر باشگاه هستید"
-                                        : `${levelInfo.points_needed_for_next.toLocaleString("fa-IR")} امتیاز تا سطح ${levelName}`}
+                                        : `${levelInfo.points_needed_for_next.toLocaleString("fa-IR")} آذرین تا سطح ${levelName}`}
                               </span>
                          </div>
                     </div>

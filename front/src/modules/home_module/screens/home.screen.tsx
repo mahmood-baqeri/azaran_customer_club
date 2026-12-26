@@ -66,7 +66,7 @@ const TopActionCards = () => {
                                    </div>
                               </div>
                               <h6 className="fw-bold mb-2 fs-16">چالش‌ روز</h6>
-                              <p className="small mb-0 fs-15 text-dark opacity-75 fw-400">هر روز امتیاز بگیر</p>
+                              <p className="small mb-0 fs-15 text-dark opacity-75 fw-400">هر روز آذرین بگیر</p>
                          </Link>
                     </div>
 
@@ -94,7 +94,7 @@ const TopActionCards = () => {
 };
 
 // ==========================================
-// ۲. کامپوننت سکشن «کسب امتیاز»
+// ۲. کامپوننت سکشن «کسب آذرین»
 // ==========================================
 const EarnPointsSection = () => {
      const { nature } = useLevel();
@@ -110,9 +110,9 @@ const EarnPointsSection = () => {
      return (
           <div className="mb-4 rtl ">
                <div className="d-flex justify-content-between align-items-center mb-2">
-                    <h6 className="fw-bold mb-0 fs-16">کسب امتیاز</h6>
+                    <h6 className="fw-bold mb-0 fs-16">کسب آذرین</h6>
                     <Link to={SCORE_ROUTES.history} className="text-decoration-none  d-flex align-items-center gap-1 fw-500 fs-12 color-primary">
-                         <span className="fs-15 mb-0">  سوابق امتیاز</span>
+                         <span className="fs-15 mb-0">  سوابق آذرین</span>
                          <FaChevronLeft size={12} />
                     </Link>
                </div>

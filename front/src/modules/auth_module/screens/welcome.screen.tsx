@@ -49,7 +49,7 @@ const WelcomeSection = ({ user }: WelcomeSectionProps) => {
                <div className="position-relative w-100 rounded-topleft-4 overflow-hidden">
                     <MyImage src={ICONS.welcome} def="/assets/none.png" alt="photo" className="w-100" />
 
-                    {/* امتیاز */}
+                    {/* آذرین */}
                     <div className="" style={{
                          position: "absolute", left: "50%",
                          transform: "translateX(-50%)",

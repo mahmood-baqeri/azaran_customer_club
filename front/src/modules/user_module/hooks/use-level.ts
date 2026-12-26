@@ -11,8 +11,8 @@ import { useUser } from "./use-user";
 
 // ✅ مزایای کاردان (تصویر سمت چپ)
 const KARDAN_ACTIVE_PERKS: LevelPerk[] = [
-  { id: "k1", title: "کسب امتیاز از چالش‌ها و ثبت پروژه", icon: ICONS.star, is_locked: false, help: "", href: "" },
-  { id: "k2", title: "خرید هدایای متنوع با امتیاز", icon: ICONS.basket_verify, is_locked: false, help: "", href: GIFT_ROUTES.list },
+  { id: "k1", title: "کسب آذرین از چالش‌ها و ثبت پروژه", icon: ICONS.star, is_locked: false, help: "", href: "" },
+  { id: "k2", title: "خرید هدایای متنوع با آذرین", icon: ICONS.basket_verify, is_locked: false, help: "", href: GIFT_ROUTES.list },
   { id: "k3", title: " 1 پک تبلیغاتی در سال", icon:  ICONS.box, is_locked: false, help: "", href: PROMOTION_ROUTES.list },
 ];
 
@@ -25,8 +25,8 @@ const KARDAN_LOCKED_PERKS: LevelPerk[] = [
 
 // ✅ مزایای استادکار (تصویر سمت راست)
 const OSTADKAR_ACTIVE_PERKS: LevelPerk[] = [
-  { id: "o1", title: "کسب امتیاز از چالش‌ها و ثبت پروژه", icon: ICONS.star, is_locked: false, help: "", href: "" },
-  { id: "o2", title: "خرید هدایای متنوع با امتیاز", icon: ICONS.basket_verify, is_locked: false, help: "", href: GIFT_ROUTES.list },
+  { id: "o1", title: "کسب آذرین از چالش‌ها و ثبت پروژه", icon: ICONS.star, is_locked: false, help: "", href: "" },
+  { id: "o2", title: "خرید هدایای متنوع با آذرین", icon: ICONS.basket_verify, is_locked: false, help: "", href: GIFT_ROUTES.list },
   { id: "o3", title: " 2 پک تبلیغاتی در سال", icon: ICONS.box, is_locked: false, help: "", href: PROMOTION_ROUTES.list },
   { id: "o4", title: "۱۰٪ تخفیف روی هدایا", icon: ICONS.percentage_square, is_locked: false, help: "", href: GIFT_ROUTES.list  },
   { id: "o5", title: "هدایای مناسبتی ویژه", icon: ICONS.gift_5, is_locked: false, help: "", href: "" },

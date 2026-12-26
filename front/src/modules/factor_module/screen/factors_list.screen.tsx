@@ -86,7 +86,7 @@ export default function FactorsListScreen() {
                                                   {isEditable && (
                                                        <button
                                                             type="button"
-                                                            className="ph-btn ph-btn-edit"
+                                                            className="ph-btn ph-btn-edit bg-6"
                                                             onClick={(e) => {
                                                                  e.stopPropagation();
                                                                  navigate(FACTOR_ROUTES.edit(f.id));
@@ -99,7 +99,7 @@ export default function FactorsListScreen() {
                                                   {isDeletable && (
                                                        <button
                                                             type="button"
-                                                            className="ph-btn ph-btn-delete"
+                                                            className="ph-btn ph-btn-delete bg-6"
                                                             disabled={isDeleting}
                                                             onClick={(e) => {
                                                                  e.stopPropagation();

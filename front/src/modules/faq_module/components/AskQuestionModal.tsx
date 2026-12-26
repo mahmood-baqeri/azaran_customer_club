@@ -91,7 +91,7 @@ export default function AskQuestionModal({
                          onClick={handleSubmit}
                          disabled={!question.trim() || !categoryId || submitting}
                     >
-                         {submitting ? "در حال ثبت..." : "ثبت سوال و دریافت امتیاز"}
+                         {submitting ? "در حال ثبت..." : "ثبت سوال و دریافت آذرین"}
                     </button>
                </div>
           </GlobalModal>

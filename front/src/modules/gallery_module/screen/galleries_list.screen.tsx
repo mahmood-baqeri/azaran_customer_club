@@ -14,12 +14,7 @@ import "../../../shared/styles/gallery.css";
 import Header from "../../../app/layouts/header";
 import { useLevel } from "../../user_module/hooks/use-level";
 
-const FILTERS = [
-     { key: "popular", label: "گالری مجریان" },
-     { key: "mine", label: "عکس‌های من" },
-] as const;
-
-type GalleryFilter = (typeof FILTERS)[number]["key"];
+type GalleryFilter = "popular" | "mine";
 
 const STATUSES = {
      pending: { label: "در انتظار تأیید", Icon: BsClock },
@@ -105,10 +100,13 @@ function GalleryResults({ filter }: { filter: GalleryFilter }) {
 
 export default function GalleriesListScreen() {
      const [filter, setFilter] = useState<GalleryFilter>("popular");
-
      const { nature } = useLevel();
-     const gallery_title = nature == "executive" ? "گالری مجریان" : "گالری فروشندگان"
+     const gallery_title = nature == "executive" ? "گالری مجریان" : "گالری فروشندگان";
 
+     const filters: { key: GalleryFilter; label: string }[] = [
+          { key: "popular", label: gallery_title },
+          { key: "mine", label: "عکس‌های من" },
+     ];
 
      return (
           <section className="gallery-list-page" aria-labelledby="gallery-title">
@@ -121,7 +119,7 @@ export default function GalleriesListScreen() {
                <p className="gallery-list-intro">عکس نصب با بیشترین لایک، برندهٔ جایزهٔ هفته می‌شود.</p>
 
                <div className="gallery-tabs" role="group" aria-label="نمای گالری">
-                    {FILTERS.map(tab => (
+                    {filters.map(tab => (
                          <button key={tab.key} type="button"
                               className={`gallery-tab${filter === tab.key ? " active" : ""}`}
                               aria-pressed={filter === tab.key} onClick={() => setFilter(tab.key)}>

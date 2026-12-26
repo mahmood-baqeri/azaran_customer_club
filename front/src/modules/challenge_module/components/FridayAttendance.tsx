@@ -28,7 +28,7 @@ export function FridayAttendance({ today, busy, act }: Pick<GameProps, "today" |
 
     {result ? <div className="friday-reward" role="status">
       <div className="friday-reward-medal" aria-hidden="true">★<b dir="ltr">+{number(result.points)}</b></div>
-      <div><strong>جمعه‌ات با آذران ثبت شد</strong><p>{number(result.points)} سکه به حسابت اضافه شد</p></div>
+      <div><strong>جمعه‌ات با آذران ثبت شد</strong><p>{number(result.points)} آذرین به حسابت اضافه شد</p></div>
       <span aria-hidden="true">✦</span>
     </div> : <p className="friday-empty-message">جات کنار بقیه همکارها خالیه</p>}
 

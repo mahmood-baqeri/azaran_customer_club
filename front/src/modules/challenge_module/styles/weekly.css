@@ -131,7 +131,8 @@
   color: #d90000;
 }
 
-.weekly-medal {
+.weekly-medal,
+.weekly-vektory {
   position: relative;
   display: grid;
   place-items: center;
@@ -148,6 +149,12 @@
   background: linear-gradient(140deg, #ff9fa2, #e95747 82%);
   color: #fff;
 }
+
+.weekly-vektory {
+  background: unset !important;
+  box-shadow: unset !important;
+}
+
 
 .weekly-medal::before {
   content: "";

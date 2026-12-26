@@ -182,7 +182,7 @@ export default function SidebarMenu({
                                    <p className="fs-13">موجودی من</p>
                                    <div>
                                         <a href={SCORE_ROUTES.history} className="score color-primary fw-400">{displayScore.toLocaleString() || "۰"}</a>
-                                        <img src="/assets/coin_17.png" alt="coin" />
+                                        <img src={ICONS.coin_25} alt="coin" />
                                    </div>
                               </div>
                          </div>

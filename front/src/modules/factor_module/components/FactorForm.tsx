@@ -174,7 +174,7 @@ export default function FactorForm({ initialData, onChange }: Props) {
 
                <hr className="mt-3" />
 
-               <h3 className="proj-section-title">اطلاعات فروشنده</h3>
+               <h3 className="proj-section-title">اطلاعات صادرکننده فاکتور</h3>
 
                <label className="proj-label mb-1">نام فروشگاه *</label>
                <TextInput
@@ -189,11 +189,12 @@ export default function FactorForm({ initialData, onChange }: Props) {
                     errorMessage="نام فروشگاه باید بین ۳ تا ۲۰۰ کاراکتر باشد"
                />
 
-               <label className="proj-label mt-3 mb-1">تلفن فروشنده</label>
+               <label className="proj-label mt-3 mb-1">تلفن فروشنده * </label>
                <PhoneInput
                     value={sellerPhone}
                     onChange={(raw) => setSellerPhone(raw)}
-                    placeholder="021 1234 5678"
+                    placeholder=""
+                    required
                     className="proj-input"
                />
 

@@ -59,7 +59,7 @@ export default function CreateFactorScreen() {
           <>
                <Header title="ثبت فاکتور" showBack showLogo={false} btnBg="lightBlue" />
 
-               <div className="display-grid body-section ">
+               <div className="display-grid body-section pt-0">
 
                     <FactorForm onChange={handleFormChange} />
 

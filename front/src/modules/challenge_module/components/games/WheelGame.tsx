@@ -84,7 +84,7 @@ export function WheelGame({ game, busy, act }: GameProps) {
               color: index % 2 ? "#071d46" : "#fff",
               transform: `translate(-50%, -50%) rotate(${tilt}deg)`,
             }}>
-            {points ? <><b>{number(points)}</b><span>امتیاز</span></> :
+            {points ? <><b>{number(points)}</b><span>آذرین</span></> :
               <><span className="weekly-wheel-face" aria-hidden="true">☹</span><span>پوچ</span></>}
           </span>;
         })}

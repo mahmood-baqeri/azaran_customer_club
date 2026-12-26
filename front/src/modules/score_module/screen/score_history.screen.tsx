@@ -20,7 +20,7 @@ export default function ScoreHistoryScreen() {
 
      return (
           <>
-               <Header title="سوابق امتیازات" showBack showLogo={false} />
+               <Header title="سوابق آذرینات" showBack showLogo={false} />
 
                <div className="body-section pt-2 pb-0 h__calc_150">
 
@@ -30,7 +30,7 @@ export default function ScoreHistoryScreen() {
                               <span className="sbc-value mx-2">
                                    {balance ? balance.current_balance.toLocaleString("fa-IR") : "..."}
                               </span>
-                              <MyImage src={ICONS.coin_40} className="w__50" />
+                              <MyImage src={ICONS.coin_50} className="w__50" />
                          </div>
                     </div>
 
@@ -44,13 +44,13 @@ export default function ScoreHistoryScreen() {
 
                          <div className="score-action-btn" onClick={() => navigate(LEARN_ROUTES.list)}>
                               <MyImage src={ICONS.information} className="w__30" />
-                              <span>راهنمای امتیاز گیری</span>
+                              <span>راهنمای آذرین گیری</span>
                          </div>
                     </div>
 
                     {/* ✅ هدر لیست و فیلتر */}
                     <div className="score-list-header">
-                         <span className="slh-title">:: سوابق امتیاز </span>
+                         <span className="slh-title">:: سوابق آذرین </span>
                          <button className="slh-filter" onClick={() => setShowFilter(true)}>
                               فیلتر
                               {/* <MyImage src={ICONS.sort} className="w__30" /> */}

@@ -48,10 +48,10 @@ export default function FilterModal({ isOpen, onClose, currentFilters, onApply }
                               همه
                          </button>
                          <button className={`s-chip ${direction === "earned" ? "active" : ""}`} onClick={() => setDirection("earned")}>
-                              کسب امتیاز
+                              کسب آذرین
                          </button>
                          <button className={`s-chip ${direction === "spent" ? "active" : ""}`} onClick={() => setDirection("spent")}>
-                              خرج امتیاز
+                              خرج آذرین
                          </button>
                     </div>
 

@@ -166,8 +166,8 @@ export default function GiftDetailScreen() {
                                              : isOutOfStock
                                                   ? "ناموجود"
                                                   : !isAffordable
-                                                       ? "امتیاز کافی نیست"
-                                                       : "خرید با امتیاز"}
+                                                       ? "آذرین کافی نیست"
+                                                       : "خرید با آذرین"}
                                    </button>
                               </div>
                          </div>

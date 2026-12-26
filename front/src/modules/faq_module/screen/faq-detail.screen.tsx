@@ -53,7 +53,7 @@ export default function FaqDetailScreen() {
                          </div>
                          <div className="mt-auto">
                               <BottomInputBar
-                                   placeholder="پاسخ خود را بنویسید و امتیاز بگیرید"
+                                   placeholder="پاسخ خود را بنویسید و آذرین بگیرید"
                                    onSubmit={(text) => submitAnswer(faq.id, text)}
                                    submitting={submitting}
                               />

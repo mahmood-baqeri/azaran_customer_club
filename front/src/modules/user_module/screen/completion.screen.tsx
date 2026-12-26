@@ -136,12 +136,12 @@ export default function CompletionScreen() {
                               <div className="d-grid">
                                    <div className="d-flex align-items-center gap-1 bg-opacity-10 px-2 py-1 rounded-pill justify-content-end">
                                         <span className="fs-14">{user.score?.current_balance?.toLocaleString() || "۰"}</span>
-                                        <span className="fs-14 text-white">امتیاز</span>
+                                        <span className="fs-14 text-white">آذرین</span>
                                         <MyImage src={ICONS.coin_15} className="rounded-100" def="/assets/avatar.png" alt="coin" />
                                    </div>
                                    <div className="d-flex align-items-center gap-2 bg-opacity-10 rounded-2" style={{ width: "fit-content" }}>
-                                        <span className="fs-14 fw-100 text-white">کد :</span>
-                                        <span className="fs-13 fw-100 text-white" style={{ direction: "ltr" }}>{user.referral_code || "ثبت نشده"}</span>
+                                        <span className="fs-14 fw-500 text-white">کد :</span>
+                                        <span className="fs-13 fw-500 text-white" style={{ direction: "ltr" }}>{user.referral_code || "ثبت نشده"}</span>
                                         <button type="button" className="auth-link" onClick={copyReferral}>
                                              <MyImage src={ICONS.copy_2} def="/assets/avatar.png" alt="copy" className="img15_15" />
                                         </button>
@@ -150,10 +150,10 @@ export default function CompletionScreen() {
                          </div>
                          <div className="row m-0 mt-1"><hr /></div>
                          <div className="row">
-                              <div className="col text-center"><p className="text-light m-0 fs-14">{user.stats?.projects.total ?? 0}</p><span className="fs-15 fw-100">پروژه</span></div>
-                              <div className="col text-center"><p className="text-light m-0 fs-14">{user.stats?.invitations.successful ?? 0}</p><span className="fs-15 fw-100">معرفی</span></div>
-                              <div className="col text-center"><p className="text-light m-0 fs-14">{user.stats?.gallery.total ?? 0}</p><span className="fs-15 fw-100">عکس</span></div>
-                              <div className="col text-center"><p className="text-light m-0 fs-14">{user.stats?.reviews.answered_count ?? 0}</p><span className="fs-15 fw-100">پرسش</span></div>
+                              <div className="col text-center"><p className="text-light m-0 fs-14">{user.stats?.projects.total ?? 0}</p><span className="fs-15 fw-400">پروژه</span></div>
+                              <div className="col text-center"><p className="text-light m-0 fs-14">{user.stats?.invitations.successful ?? 0}</p><span className="fs-15 fw-400">معرفی</span></div>
+                              <div className="col text-center"><p className="text-light m-0 fs-14">{user.stats?.gallery.total ?? 0}</p><span className="fs-15 fw-400">عکس</span></div>
+                              <div className="col text-center"><p className="text-light m-0 fs-14">{user.stats?.reviews.answered_count ?? 0}</p><span className="fs-15 fw-400">پرسش</span></div>
                          </div>
                     </div>
 

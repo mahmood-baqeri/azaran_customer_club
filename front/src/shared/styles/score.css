@@ -141,12 +141,12 @@
      background: var(--color-4);
 }
 
-/* رنگ سبز برای کسب امتیاز */
+/* رنگ سبز برای کسب آذرین */
 .score-log-item.earned .sli-amount {
      background: #a3eee9;
 }
 
-/* رنگ قرمز برای خرج امتیاز */
+/* رنگ قرمز برای خرج آذرین */
 .score-log-item.spent .sli-amount {
      background: #ff9999;
 }
