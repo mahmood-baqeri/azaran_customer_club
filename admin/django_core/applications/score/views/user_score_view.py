@@ -131,7 +131,7 @@ def user_score_export(request):
 
         ws.append([
             u.id,
-            u.full_name or u.username or "",
+            u.full_name,
             u.mobile or "",
             u.referral_code or "",
             score.current_balance if score else 0,

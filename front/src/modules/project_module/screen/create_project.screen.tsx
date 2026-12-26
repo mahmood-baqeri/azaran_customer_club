@@ -191,7 +191,7 @@ export default function CreateProjectScreen() {
                                    )}
                               </div>
                          )}
-                         <button type="button" className="project-create-flow__button" disabled={!canUpload || sending}
+                         <button type="button" className={`project-create-flow__button ${hasPhotos ? "is-complete" : ""}`} disabled={!canUpload || sending}
                               onClick={() => setShowAttachments(true)}>
                               <strong>{attachments.length ? "تصاویر پروژه" : "افزودن تصاویر"}</strong><span>{hasPhotos ? "ویرایش" : "حداقل ۳ عکس"}</span>
                          </button>

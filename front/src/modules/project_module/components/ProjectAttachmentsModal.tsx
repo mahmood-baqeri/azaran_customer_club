@@ -1,4 +1,5 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { DOMAIN } from "../../../shared/constants/env";
 import GlobalModal from "../../../shared/components/GlobalModal";
 import { getErrorMessage } from "../../../shared/api/errors";
 import { PROJECT_INVOICE, PROJECT_PHOTOS, missingProjectPhotoCount } from "../attachments";
@@ -15,6 +16,34 @@ type Props = {
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+function PhotoThumbnail({ file, storedUrl, fallback }: {
+     file?: File;
+     storedUrl?: string;
+     fallback: string;
+}) {
+     const [local, setLocal] = useState<{ file: File; url: string } | null>(null);
+     const [failedSrc, setFailedSrc] = useState("");
+
+     useEffect(() => {
+          if (!file) return;
+          const url = URL.createObjectURL(file);
+          setLocal({ file, url });
+          return () => URL.revokeObjectURL(url);
+     }, [file]);
+
+     const src = file
+          ? (local?.file === file ? local.url : "")
+          : storedUrl ? new URL(storedUrl, DOMAIN + "/").href : "";
+
+     return (
+          <span className="project-photo-sheet__icon" aria-hidden="true">
+               {src && failedSrc !== src
+                    ? <img src={src} alt="" onError={() => setFailedSrc(src)} />
+                    : fallback}
+          </span>
+     );
+}
 
 export default function ProjectAttachmentsModal({ projectId, attachments, onClose, onSave }: Props) {
      const heading = useId();
@@ -61,7 +90,7 @@ export default function ProjectAttachmentsModal({ projectId, attachments, onClos
           return (
                <div key={slot.type} className="position-relative">
                     <label className="project-photo-sheet__slot">
-                         <span className="project-photo-sheet__icon" aria-hidden="true">{slot.icon}</span>
+                         <PhotoThumbnail file={selected} storedUrl={stored?.file} fallback={slot.icon} />
                          <span className="project-photo-sheet__slot-text">
                               <strong>{slot.title}</strong>
                               <small>{slot.hint}</small>

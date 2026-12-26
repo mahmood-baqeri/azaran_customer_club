@@ -13,7 +13,7 @@ export function ChallengeResult({ today, result }: { today: NonNullable<Week["to
         <BoxArtwork open winner={!missed} />
       </div>
       <h3>{missed ? "متاسفم" : "تبریک"}</h3>
-      <p>{missed ? "در این جعبه سکه نبود" : `شما برندهٔ ${result.points === 1 ? "یک" : number(result.points)} سکه آذرین شدید`}</p>
+      <p>{missed ? "در این جعبه آذرین نبود" : `شما برندهٔ ${result.points === 1 ? "یک" : number(result.points)} سکه آذرین شدید`}</p>
       {result.weekly_completed && <p className="weekly-result-extra">{number(result.weekly_bonus)} امتیاز جایزهٔ هفت روز متوالی</p>}
     </section>;
   }

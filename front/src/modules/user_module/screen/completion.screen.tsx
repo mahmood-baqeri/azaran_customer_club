@@ -258,7 +258,7 @@ const CompletionCard = ({ title, status, isComplete, onClick }: { title: string;
                     </>}
                <div className="color-primary">
                     <p className="mb-2 fs-13 fw-bold">{title}</p >
-                    {isComplete ? <p className="m-0 fs-11">تکمیل شده</p > : <p className="m-0 fs-11">تکمیل کن و 10 سکه بگیر</p >}
+                    {isComplete ? <p className="m-0 fs-11">تکمیل شده</p > : <p className="m-0 fs-11">تکمیل کن و 10 آذرین بگیر</p >}
                </div>
           </div>
           <div className="d-flex align-items-center gap-2">

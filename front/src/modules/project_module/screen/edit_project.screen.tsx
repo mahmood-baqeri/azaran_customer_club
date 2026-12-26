@@ -88,7 +88,7 @@ export default function EditProjectScreen() {
                          <ProjectForm initialData={initialData} onChange={handleFormChange} />
 
                          <div className="display-grid-end-section">
-                              <button type="button" className="project-create-flow__button mb-3"
+                              <button type="button" className="project-create-flow__button is-complete mb-3"
                                    disabled={!canUpload || submitting}
                                    onClick={() => setShowAttachments(true)}>
                                    <strong>تصاویر پروژه</strong>

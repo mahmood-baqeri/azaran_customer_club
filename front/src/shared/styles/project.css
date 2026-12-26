@@ -1047,3 +1047,15 @@
 .project-photo-sheet__footer button {
      width: 100%;
 }
+
+.project-photo-sheet__icon {
+     block-size: 3.5rem;
+     overflow: hidden;
+}
+
+.project-photo-sheet__icon img {
+     display: block;
+     width: 100%;
+     height: 100%;
+     object-fit: cover;
+}

@@ -26,8 +26,8 @@ export function WeekCompleted({ result, onBack }: { result: Result; onBack: () =
     </div>
     <h2 id="weekly-complete-title">هفته‌ات کامل شد!</h2>
     <p className="weekly-complete-message">هر {number(7)} چالش این هفته رو انجام دادی</p>
-    <p className="weekly-complete-bonus"><img src="/assets/coin.png" alt="" /><span><b dir="ltr">+{number(result.weekly_bonus)}</b> سکه جایزه‌ی هفته‌ی کامل</span></p>
-    {result.weekly_total !== undefined && <p className="weekly-complete-total">با {number(result.weekly_total - result.weekly_bonus)} سکه‌ی چالش‌ها، این هفته {number(result.weekly_total)} سکه گرفتی</p>}
+    <p className="weekly-complete-bonus"><img src="/assets/coin.png" alt="" /><span><b dir="ltr">+{number(result.weekly_bonus)}</b> آذرین جایزه‌ی هفته‌ی کامل</span></p>
+    {result.weekly_total !== undefined && <p className="weekly-complete-total">با {number(result.weekly_total - result.weekly_bonus)} آذرین چالش‌ها، این هفته {number(result.weekly_total)} آذرین گرفتی</p>}
     <button className="weekly-primary weekly-complete-back" type="button" onClick={onBack}>بازگشت</button>
   </section>;
 }

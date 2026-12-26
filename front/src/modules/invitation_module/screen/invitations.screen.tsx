@@ -44,9 +44,7 @@ export default function InvitationsScreen() {
 
      if (!user) return;
      const username =
-          [user?.firstname, user?.lastname].filter(Boolean).join(" ") ||
-          user?.mobile ||
-          "";
+          user.name || user.mobile || "کاربر باشگاه";
      const sms = `همکار گرامی\n ${username} شما را به عضویت در باشگاه مشتریان آذرین دعوت کرده است.\n با ثبت‌نام از طریق کد معرف زیر، ۲۰ امتیاز خوش‌آمدگویی دریافت کنید و از هدایا و مزایای اختصاصی باشگاه بهره‌مند شوید. \n کد معرف: ${user.referral_code}\n لینک عضویت: \n ${window.location.origin}`;
 
      const inviteMessage = user?.referral_code ? sms : "";
@@ -72,7 +70,7 @@ export default function InvitationsScreen() {
                                         {totalCoins > 0 && (
                                              <span className="inv-badge">
                                                   <MyImage src={ICONS.coin} className="w__20 ms-1" />
-                                                  <span className="fs-13 color-primary fw-500">{totalCoins.toLocaleString("fa-IR")} سکه دریافت شد</span>
+                                                  <span className="fs-13 color-primary fw-500">{totalCoins.toLocaleString("fa-IR")} آذرین دریافت شد</span>
 
                                              </span>
                                         )}

@@ -65,7 +65,7 @@ class User(AbstractUser, SoftDeleteModel):
         ]
 
     def __str__(self):
-        return self.first_name + " " + self.last_name if self.first_name else  self.mobile
+        return self.full_name
 
     def save(self, *args, **kwargs):
         # اگر کاربر جدید است و کد دعوت ندارد، یک کد تصادفی بساز
@@ -83,14 +83,20 @@ class User(AbstractUser, SoftDeleteModel):
     @property
     def full_name(self):
         """نام کامل"""
-        if self.first_name and self.last_name:
-            return f"{self.first_name} {self.last_name}"
-        return self.username
+        first = (self.first_name or "").strip()
+        last = (self.last_name or "").strip()
+        return f"{first} {last}" if first and last else (self.mobile or "").strip() or "کاربر باشگاه"
 
     @property
     def short_name(self):
         """نام کوتاه"""
-        return self.first_name or self.username
+        return self.first_name.strip() if self.first_name and self.last_name and self.first_name.strip() and self.last_name.strip() else self.full_name
+
+    def get_full_name(self):
+        return self.full_name
+
+    def get_short_name(self):
+        return self.short_name
 
     @property
     def is_password_expired(self) -> bool:

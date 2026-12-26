@@ -52,7 +52,7 @@ export default function SuccessReceipt({
                </div>
 
                <div className="receipt-row">
-                    <span className="receipt-label">سکه‌ی کسر شده</span>
+                    <span className="receipt-label">آذرین کسر شده</span>
                     {isFree ? (
                          <span className="free-badge">رایگان، چون عضو باشگاه شدی</span>
                     ) : (

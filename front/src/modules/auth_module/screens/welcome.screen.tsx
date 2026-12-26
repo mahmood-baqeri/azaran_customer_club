@@ -64,7 +64,7 @@ const WelcomeSection = ({ user }: WelcomeSectionProps) => {
                {/* متن خوش‌آمدگویی */}
                <div className="text-center mt-5 mb-5 w-100 px-2">
                     {/* اینجا از firstname استفاده کردم، اگر در دیتابیس name دارید، همان را بگذارید */}
-                    <h5 className="fw-bold color-primary mb-2 fs-16">{user.firstname}، به جمع ما خوش آمدی</h5>
+                    <h5 className="fw-bold color-primary mb-2 fs-16">{user.short_name || user.mobile || "کاربر باشگاه"}، به جمع ما خوش آمدی</h5>
                     <p className="text-muted fs-12 lh-lg">
                          از امروز می‌تونی از تعامل با همکارات در باشگاه لذت ببری
                     </p>

@@ -11,8 +11,8 @@ import { convertToJalaliDate } from "../../../shared/utils/date";
 import { PROJECT_ROUTES } from "../routes";
 import "../../../shared/styles/project.css";
 import { DeleteModal } from "../../../shared/components/modal/deleteModal";
-import MyImage from "../../../shared/components/image-show";
-import { ICONS } from "../../../shared/constants/icons";
+// import MyImage from "../../../shared/components/image-show";
+// import { ICONS } from "../../../shared/constants/icons";
 
 export default function ProjectsListScreen() {
      const navigate = useNavigate();
@@ -27,9 +27,9 @@ export default function ProjectsListScreen() {
      const pending = projects.filter(p => p.status === "pending").length;
      const rejected = projects.filter(p => p.status === "rejected").length;
 
-     const allColleagues = Array.from(
-          new Map(projects.flatMap(p => p.colleagues || []).map(c => [c.user_uuid, c])).values()
-     );
+     // const allColleagues = Array.from(
+     //      new Map(projects.flatMap(p => p.colleagues || []).map(c => [c.user_uuid, c])).values()
+     // );
 
      const handleDelete = async (id: number) => {
           setDeletingId(id);
@@ -63,7 +63,7 @@ export default function ProjectsListScreen() {
                />
 
                <div className="body-section pt-0">
-                    {allColleagues.length > 0 && (
+                    {/* {allColleagues.length > 0 && (
                          <div className="proj-summary-card bg-4">
                               <h3>همکاران من</h3>
                               <div className="avatars-row">
@@ -77,7 +77,7 @@ export default function ProjectsListScreen() {
                                    ))}
                               </div>
                          </div>
-                    )}
+                    )} */}
 
                     <div className="proj-summary-card bg-4">
                          <h3>وضعیت پروژه</h3>

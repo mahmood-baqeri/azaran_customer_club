@@ -59,10 +59,10 @@ const reconstructFromStorage = (): UserMe | null => {
 
      return {
           uuid,
-          name: `${firstname} ${lastname}`.trim(),
+          name: firstname.trim() && lastname.trim() ? `${firstname.trim()} ${lastname.trim()}` : mobile || "کاربر باشگاه",
           firstname,
           lastname,
-          short_name: firstname || "کاربر",
+          short_name: firstname.trim() && lastname.trim() ? firstname.trim() : mobile || "کاربر باشگاه",
           avatar: null,
           mobile,
           is_mobile_verified: true,

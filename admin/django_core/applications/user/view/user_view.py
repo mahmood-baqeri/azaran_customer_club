@@ -287,7 +287,7 @@ def user_export(request):
 
         ws.append([
             u.id,
-            u.full_name or u.username or "",
+            u.full_name,
             u.mobile or "",
             u.email or "",
             u.get_nature_display(),
