@@ -35,6 +35,7 @@ def _serialize_gallery(g: Gallery, current_user_id: int, *, full: bool = False) 
         "caption": g.caption,
         "location": g.location_display,
         "province": {"id": g.province_id, "name": g.province.name} if g.province_id else None,
+        "user_nature": g.user_nature,
         "status": g.status,
         "status_display": g.get_status_display(),
         "created_at": g.created_at.isoformat() if g.created_at else None,
@@ -152,12 +153,12 @@ async def list_galleries(
     filter_type: str = "newest", # گزینه‌ها: mine, newest, popular
     user: User = Depends(get_current_user),
 ):
-    data = await _list_galleries_db(user.id, filter_type)
+    data = await _list_galleries_db(user.id, user.nature, filter_type)
     return success_response("لیست تصاویر", data)
 
 
 @sync_to_async
-def _list_galleries_db(user_id, filter_type):
+def _list_galleries_db(user_id, user_nature, filter_type):
     qs = Gallery.objects.select_related("user", "province")
 
     if filter_type == "mine":
@@ -165,7 +166,7 @@ def _list_galleries_db(user_id, filter_type):
         qs = qs.filter(user_id=user_id)
     else:
         # برای دیگران، فقط پست‌های تایید شده نمایش داده می‌شوند
-        qs = qs.filter(status=Gallery.Status.APPROVED)
+        qs = qs.filter(status=Gallery.Status.APPROVED, user_nature=user_nature)
 
     # اعمال فیلترها
     if filter_type == "popular":
@@ -237,19 +238,19 @@ async def get_gallery_detail(
     gallery_id: int,
     user: User = Depends(get_current_user),
 ):
-    data = await _get_gallery_db(gallery_id, user.id)
+    data = await _get_gallery_db(gallery_id, user.id, user.nature)
     if not data:
         return error_response("تصویر یافت نشد یا دسترسی ندارید", status_code=404)
     return success_response("جزئیات تصویر", data)
 
 @sync_to_async
-def _get_gallery_db(gallery_id, user_id):
+def _get_gallery_db(gallery_id, user_id, user_nature):
     g = Gallery.objects.select_related("user", "province").filter(id=gallery_id).first()
     if not g:
         return None
     
     # اگر عکس تایید نشده باشد، فقط صاحبش می‌تواند ببیند
-    if g.status != Gallery.Status.APPROVED and g.user_id != user_id:
+    if g.user_id != user_id and (g.status != Gallery.Status.APPROVED or g.user_nature != user_nature):
         return None
         
     return _serialize_gallery(g, user_id, full=True)

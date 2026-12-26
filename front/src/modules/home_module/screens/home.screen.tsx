@@ -19,6 +19,7 @@ import { INVITATION_ROUTES } from "../../invitation_module/routes";
 import { useUser } from "../../user_module/hooks/use-user";
 import { SCORE_ROUTES } from "../../score_module/routes";
 import { useLayout } from "../../../app/contexts/layout-context";
+import { useLevel } from "../../user_module/hooks/use-level";
 
 export default function HomeScreen() {
      const { setBodyClassName } = useLayout();
@@ -96,9 +97,12 @@ const TopActionCards = () => {
 // ۲. کامپوننت سکشن «کسب امتیاز»
 // ==========================================
 const EarnPointsSection = () => {
+     const { nature } = useLevel();
+     const gallery_title = nature == "executive" ? "گالری مجریان" : "گالری فروشندگان"
+
      const items = [
           { title: 'پرسش از اهل فن', icon: ICONS.question, width: 27, href: FAQ_ROUTES.list },
-          { title: 'گالری مجریان', icon: ICONS.gallery, width: 24, href: GALLERY_ROUTES.list },
+          { title: gallery_title, icon: ICONS.gallery, width: 24, href: GALLERY_ROUTES.list },
           { title: 'معرفی همکاران', icon: ICONS.user, width: 33, href: INVITATION_ROUTES.list },
           { title: 'نظرسنجی', icon: ICONS.notebook, width: 23, href: REVIEW_ROUTES.main },
      ];

@@ -67,59 +67,6 @@
      border-color: var(--project-validation-color) !important;
 }
 
-.rmdp-wrapper.project-date-calendar {
-     box-sizing: border-box;
-     width: 80vw;
-     max-height: calc(100dvh - 24px);
-     overflow-y: auto;
-}
-
-@media (max-width: 767.98px) {
-     .rmdp-wrapper.project-date-calendar {
-          position: relative;
-          left: calc(10vw - var(--project-date-offset, 10vw));
-     }
-}
-
-@media (min-width: 768px) {
-     .rmdp-wrapper.project-date-calendar {
-          width: 400px;
-     }
-}
-
-.project-date-calendar .rmdp-calendar,
-.project-date-calendar .rmdp-day-picker,
-.project-date-calendar .rmdp-day-picker>div {
-     box-sizing: border-box;
-     width: 100%;
-}
-
-.project-date-calendar .rmdp-day,
-.project-date-calendar .rmdp-week-day {
-     flex: 1 1 0;
-     min-width: 0;
-     height: clamp(36px, 11vw, 48px);
-     font-size: 13px;
-}
-
-.project-date-calendar .rmdp-week-day {
-     font-size: clamp(8px, 2.45vw, 13px);
-     font-weight: 600;
-     line-height: 1.25;
-     overflow-wrap: anywhere;
-}
-
-.project-date-calendar .rmdp-day span,
-.project-date-calendar .rmdp-header-values {
-     font-size: 15px;
-}
-
-.project-date-calendar .rmdp-arrow-container {
-     width: 32px;
-     height: 32px;
-     align-items: center;
-}
-
 .project-form .field-validation-message {
      display: block;
      position: static !important;
@@ -786,7 +733,7 @@
 @media (min-width:768px) {}
 
 .project-create-flow {
-     max-width: 700px;
+     /* max-width: 700px; */
      margin-inline: auto;
      padding: 8px 12px 24px;
      margin: 0;

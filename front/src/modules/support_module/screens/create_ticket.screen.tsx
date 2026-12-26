@@ -35,7 +35,7 @@ export default function CreateTicketScreen() {
   }, []);
 
   // const navigate = useNavigate();
-  const [category, setCategory] = useState<SupportCategory>("site_issue");
+  const [category, setCategory] = useState<SupportCategory | null>(null);
   const [text, setText] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -62,6 +62,10 @@ export default function CreateTicketScreen() {
 
   const handleSubmit = async () => {
     if (submitting) return;
+    if (!category) {
+      MyNotification("خطا", "لطفاً موضوع درخواست را انتخاب کنید.", "error");
+      return;
+    }
     if (!text.trim()) {
       MyNotification("خطا", "لطفاً متن پیام را وارد کنید.", "error");
       return;
@@ -126,6 +130,7 @@ export default function CreateTicketScreen() {
                 <button
                   key={c.key}
                   type="button"
+                  aria-pressed={category === c.key}
                   className={`support-pill ${category === c.key ? "active" : ""}`}
                   onClick={() => setCategory(c.key)}
                 >

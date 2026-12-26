@@ -1,3 +1,5 @@
+//  front/src/modules/gallery_module/screen/galleries_list.screen.tsx
+
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { BsCamera, BsCheck2, BsClock, BsHeart, BsHeartFill, BsX } from "react-icons/bs";
@@ -10,6 +12,7 @@ import { DOMAIN } from "../../../shared/constants/env";
 import MyImage from "../../../shared/components/image-show";
 import "../../../shared/styles/gallery.css";
 import Header from "../../../app/layouts/header";
+import { useLevel } from "../../user_module/hooks/use-level";
 
 const FILTERS = [
      { key: "popular", label: "گالری مجریان" },
@@ -103,10 +106,14 @@ function GalleryResults({ filter }: { filter: GalleryFilter }) {
 export default function GalleriesListScreen() {
      const [filter, setFilter] = useState<GalleryFilter>("popular");
 
+     const { nature } = useLevel();
+     const gallery_title = nature == "executive" ? "گالری مجریان" : "گالری فروشندگان"
+
+
      return (
           <section className="gallery-list-page" aria-labelledby="gallery-title">
 
-               <Header title="گالری مجریان" showBack showLogo={true} />
+               <Header title={gallery_title} showBack showLogo={false} />
 
                <Link className="gallery-create-link" to={GALLERY_ROUTES.create}>
                     <BsCamera aria-hidden="true" /> افزودن عکس

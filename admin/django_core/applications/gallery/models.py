@@ -21,6 +21,10 @@ class Gallery(BaseModel):
 
     # ── هویت ────────────────────────────────────────
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="user_gallery_posts", verbose_name="کاربر (ثبت‌کننده)")
+    user_nature = models.CharField(
+        max_length=16, choices=User.UserNature.choices,
+        default=User.UserNature.USER, verbose_name="ماهیت کاربر",
+    )
     status = models.CharField(max_length=20,  choices=Status.choices, default=Status.PENDING, verbose_name="وضعیت")
 
     # ── تصویر ────────────────────────────────────────
@@ -35,6 +39,11 @@ class Gallery(BaseModel):
         related_name="gallery_posts", verbose_name="استان",
     )
 
+    def save(self, *args, **kwargs):
+        if self._state.adding and self.user_id:
+            self.user_nature = self.user.nature
+        super().save(*args, **kwargs)
+
     @property
     def location_display(self):
         return self.province.name if self.province_id else self.location
@@ -43,6 +52,7 @@ class Gallery(BaseModel):
         db_table = "gallery_gallery"
         ordering = ["-created_at"]
         indexes = [
+            models.Index(fields=["user_nature", "status", "-created_at"], name="gallery_nature_status_idx"),
             models.Index(fields=["status"]),
             models.Index(fields=["user", "-created_at"]),
         ]

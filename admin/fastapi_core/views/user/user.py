@@ -241,6 +241,8 @@ async def set_profile_role(form: dict = Depends(DependencyDataRequest), user: Us
     if not updated and not await User.objects.filter(pk=user.pk, nature=nature).aexists():
         return error_response("نقش کاربری قبلاً تعیین شده است", status_code=409)
 
+    from applications.gallery.models import Gallery
+    await Gallery.objects.filter(user_id=user.pk).exclude(user_nature=nature).aupdate(user_nature=nature)
     user.nature = nature
     return success_response("نقش کاربری ثبت شد", await database_sync_to_async(user_serialize)(user))
 

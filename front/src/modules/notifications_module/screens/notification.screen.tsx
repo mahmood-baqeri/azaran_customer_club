@@ -76,14 +76,18 @@ export default function NotificationScreen() {
      const groups = useMemo(() => groupByDate(items), [items]);
      // const hasUnread = items.some((it) => !it.is_read);
 
-     const handleOpen = (item: NotificationItemData) => {
+     const handleOpen = async (item: NotificationItemData) => {
           setSelected(item);
-          if (!item.is_read) {
-               markItemRead(item.id); // به‌روزرسانی خوش‌بینانه
-               refreshCount();
-               notificationsRepository.markRead(item.id).catch((e) => {
-                    console.warn("[notifications] markRead failed:", e);
-               });
+          if (item.is_read) return;
+          markItemRead(item.id);
+          try {
+               await notificationsRepository.markRead(item.id);
+          } catch (error) {
+               console.warn("[notifications] markRead failed:", error);
+               void reload();
+               MyNotification("", getErrorMessage(error, "ثبت وضعیت خواندن انجام نشد"), "error");
+          } finally {
+               void refreshCount();
           }
      };
 

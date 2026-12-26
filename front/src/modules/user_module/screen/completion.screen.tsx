@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaChevronLeft, FaCheck } from "react-icons/fa";
+import { getProfileCompletion } from "../utils/profile-completion";
 import { useUser } from "../../user_module/hooks/use-user";
 import { userRepository } from "../../user_module/repository/user.repository";
 import Header from "../../../app/layouts/header";
@@ -49,24 +50,15 @@ export default function CompletionScreen() {
 
      if (!user) return null;
 
-     // بررسی وضعیت تکمیل
-     const isBirthDayComplete = !!(user.profile?.birth_date);
-     const isDocsComplete = !!user.job_certificates?.some(cert => cert.status === "approved");
-     const isAddressComplete = !!(user.profile?.address && user.profile?.province && user.profile?.city);
-     const isFavoriteQuestionsComplete = user.has_answered_all_favorites;
-     const isFullComplete = isBirthDayComplete && isDocsComplete && isAddressComplete && isFavoriteQuestionsComplete;
-
-     // بررسی وضعیت تکمیل
-     const checks = {
-          birthDate: !!user.profile?.birth_date,
+     const completion = getProfileCompletion(user);
+     const {
+          birthDate: isBirthDayComplete,
           docs: isDocsComplete,
-          address: !!(user.profile?.address && user.profile?.province && user.profile?.city),
-          favorites: !!user.has_answered_all_favorites,
-     };
-
-     const completionStatus = Object.values(checks);
-     const fullCompleteCount = completionStatus.filter(Boolean).length;
-     const fullCompleteText = `${completionStatus.length - fullCompleteCount} مورد مانده تا دریافت هدیه `;
+          address: isAddressComplete,
+          favorites: isFavoriteQuestionsComplete,
+          complete: isFullComplete,
+     } = completion;
+     const fullCompleteText = `${completion.total - completion.count} مورد مانده تا دریافت هدیه `;
 
      const copyReferral = async () => {
           if (!user?.referral_code) return;
@@ -179,7 +171,7 @@ export default function CompletionScreen() {
                                    <h6 className="fw-bold color-primary fs-17 mb-1">هدیه خوش‌آمدگویی</h6>
 
                                    <p className="text-muted fs-14 mb-0 lh-base">
-                                        {fullCompleteCount == completionStatus.length ? " هدیه ات آماده سفارش شده است" : fullCompleteText}
+                                        {isFullComplete ? " هدیه ات آماده سفارش شده است" : fullCompleteText}
                                    </p>
 
                               </div>

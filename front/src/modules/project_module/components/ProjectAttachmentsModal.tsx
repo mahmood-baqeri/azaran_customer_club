@@ -120,7 +120,7 @@ export default function ProjectAttachmentsModal({ projectId, attachments, onClos
                                    });
                                    setFileErrors(previous => ({ ...previous, [slot.type]: "" }));
                               }}>
-                              {selected ? "لغو انتخاب جدید" : "پاک کردن خطا"}
+                              {selected ? "حذف عکس" : "پاک کردن خطا"}
                          </button>
                     )}
                     {fileErrors[slot.type] && <small className="text-danger" role="alert">{fileErrors[slot.type]}</small>}

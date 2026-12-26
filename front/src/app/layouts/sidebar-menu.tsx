@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 // src/app/layouts/sidebar-menu.tsx
 
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
@@ -7,15 +6,16 @@ import MyImage from "../../shared/components/image-show";
 import ImageCropModal from "../../shared/components/image-crop-modal";
 import { useAvatarUpload } from "../../modules/user_module/hooks/use-avatar-upload";
 // import { DOMAIN } from "../../shared/constants/env";
+import { getProfileCompletion } from "../../modules/user_module/utils/profile-completion";
 import { useUser } from "../../modules/user_module/hooks/use-user";
 import { userRepository } from "../../modules/user_module/repository/user.repository";
+import { useNotifications } from "../../modules/notifications_module/hooks/use-notifications";
 import { NOTIFICATIONS_ROUTES } from "../../modules/notifications_module/routes";
 import { ICONS } from "../../shared/constants/icons";
 import { USER_ROUTES } from "../../modules/user_module/routes";
 import { Link } from "react-router-dom";
 import { SCORE_ROUTES } from "../../modules/score_module/routes";
 import { useLevel } from "../../modules/user_module/hooks/use-level";
-
 interface SidebarMenuProps {
      anchorRef: RefObject<HTMLButtonElement | null>;
      isOpen: boolean;
@@ -34,6 +34,7 @@ export default function SidebarMenu({
      onLogout,
 }: SidebarMenuProps) {
      const { user, setUser } = useUser();
+     const { count: unreadNotifications } = useNotifications(true);
      const sidebarRef = useRef<HTMLElement>(null);
      const fetchedRef = useRef<string | null>(null);
      const { isOstadkar, isAminTojar, nature } = useLevel();
@@ -115,21 +116,11 @@ export default function SidebarMenu({
 
      if (!user) return null;
 
-     // بررسی وضعیت تکمیل
-     const checks = {
-          personal: !!(user.profile?.national_code && user.profile?.birth_date && user.firstname),
-          birthDate: !!user.profile?.birth_date,
-          docs: user.job_certificates?.length === 3,
-          address: !!(user.profile?.address && user.profile?.province && user.profile?.city),
-          favorites: !!user.has_answered_all_favorites,
-     };
-
-     const completionStatus = Object.values(checks);
-     const fullCompleteCount = completionStatus.filter(Boolean).length;
-     const fullCompleteText = `${fullCompleteCount} از ${completionStatus.length} تکمیل `;
+     const { count, total } = getProfileCompletion(user);
+     const fullCompleteText = `${count} از ${total} تکمیل `;
 
      const MENU_ITEMS = [
-          { label: "اعلان ها", text: "", icon: ICONS.notification, haveBadge: true, route: NOTIFICATIONS_ROUTES.all },
+          { label: "اعلان ها", text: "", icon: ICONS.notification, haveBadge: unreadNotifications > 0, route: NOTIFICATIONS_ROUTES.all },
           { label: "اطلاعات کاربری", text: fullCompleteText, icon: ICONS.user_edit, haveBadge: false, route: USER_ROUTES.completion },
           { label: "سطح و مزایا", text: user?.level?.current_level_display, icon: ICONS.level, haveBadge: false, route: USER_ROUTES.level },
      ] as const;

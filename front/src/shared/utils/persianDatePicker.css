@@ -1,0 +1,64 @@
+.club-persian-calendar.rmdp-wrapper {
+  box-sizing: border-box;
+  width: min(90vw, 500px) !important;
+  max-width: 90vw !important;
+  position: relative;
+  left: var(--calendar-shift, 0px);
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  border: 1px solid #d5e0ef;
+  border-radius: 14px;
+  box-shadow: 0 8px 28px #17365b26;
+  color: #17365b;
+}
+
+.club-persian-calendar .rmdp-calendar,
+.club-persian-calendar .rmdp-day-picker,
+.club-persian-calendar .rmdp-day-picker > div {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.club-persian-calendar .rmdp-day,
+.club-persian-calendar .rmdp-week-day {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.club-persian-calendar .rmdp-day {
+  height: clamp(40px, 7vw, 68px);
+}
+
+.club-persian-calendar .rmdp-week-day {
+  height: 40px;
+}
+
+.club-persian-calendar .rmdp-day span {
+  box-sizing: border-box;
+  position: absolute;
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: min(calc(100% - 6px), 44px);
+  height: auto;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+
+.club-persian-calendar .rmdp-week-day {
+  font-size: clamp(9px, 2.7vw, 14px);
+  font-weight: 600;
+  white-space: normal;
+  line-height: 1.3;
+}
+
+.club-persian-calendar .rmdp-day span,
+.club-persian-calendar .rmdp-header-values {
+  font-size: 15px;
+}
+
+.club-persian-calendar .rmdp-arrow-container {
+  width: 36px;
+  height: 36px;
+}

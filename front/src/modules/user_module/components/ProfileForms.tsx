@@ -259,7 +259,7 @@ export const JobCertificatesForm = () => {
                          <div className="d-flex align-items-center gap-2">
                               {getFileIcon(currentCert.file_type)}
                               <div>
-                                   <div className="fs-13 fw-bold color-primary  short_text max_165" style={{ direction: "ltr" }}>
+                                   <div className="fs-13 fw-bold color-primary  short_text max_140" style={{ direction: "ltr" }}>
                                         {currentCert.file?.split("/").pop()?.split("_").slice(1).join("_") || "document"}
                                    </div>
                                    <div className="fs-11 text-muted">

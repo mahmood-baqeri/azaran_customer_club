@@ -32,7 +32,7 @@ export default function TicketsListScreen() {
      );
 
      return <>
-          <Header title="سوابق پیام‌ها" showBack showLogo={true} btnBg="lightBlue" backTo={SUPPORT_ROUTES.create} />
+          <Header title="سوابق پیام‌ها" showBack showLogo={false} btnBg="lightBlue" backTo={SUPPORT_ROUTES.create} />
           <main className="support-history-page" dir="rtl">
                <label className="support-history-search">
                     <FaSearch aria-hidden="true" />

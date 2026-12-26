@@ -1,32 +1,58 @@
-// front/src/modules/notifications_module/hooks/use-notifications.ts
-
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { notificationsRepository } from "../repository/notifications.repository";
-import { UserNotifications } from "../../../shared/constants/storage-keys";
-import { getLocalStorage, setLocalStorage } from "../../../shared/storage/local-storage";
+import { useUser } from "../../user_module/hooks/use-user";
 import type { NotificationItemData } from "../interface/notification.types";
 
-// ═══════════════════════════════════════════════════════════
-// badge count (هدر)
-// ═══════════════════════════════════════════════════════════
-export const useNotifications = (refreshKey?: string | number) => {
-  const [count, setCount] = useState<number>(
-    Number(getLocalStorage(UserNotifications) ?? 0)
-  );
+// Shared by the sidebar and notification screen.
+let unreadCount = 0;
+let currentUser: string | null = null;
+let requestVersion = 0;
+const listeners = new Set<() => void>();
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+};
+const publish = (count: number) => {
+  unreadCount = count;
+  listeners.forEach(listener => listener());
+};
 
+export const useNotifications = (poll = false) => {
+  const { user } = useUser();
+  const userId = user?.uuid ?? null;
+  const getSnapshot = useCallback(() => currentUser === userId ? unreadCount : 0, [userId]);
+  const count = useSyncExternalStore(subscribe, getSnapshot, () => 0);
   const refresh = useCallback(async () => {
-    try {
-      const c = await notificationsRepository.unreadCount();
-      setLocalStorage(UserNotifications, c);
-      setCount(c);
-    } catch (e) {
-      console.warn("[notifications] refresh failed:", e);
+    if (currentUser !== userId) {
+      currentUser = userId;
+      requestVersion++;
+      publish(0);
     }
-  }, []);
+    if (!userId) return;
+    const version = ++requestVersion;
+    try {
+      const result = await notificationsRepository.unreadCount();
+      if (version === requestVersion && currentUser === userId) {
+        publish(Number.isFinite(result) ? Math.max(0, result) : 0);
+      }
+    } catch (error) {
+      console.warn("[notifications] refresh failed:", error);
+    }
+  }, [userId]);
 
   useEffect(() => {
-    refresh();
-  }, [refresh, refreshKey]);
+    void refresh();
+    if (!poll || !userId) return;
+    const onFocus = () => { void refresh(); };
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") void refresh();
+    }, 60000);
+    window.addEventListener("focus", onFocus);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", onFocus);
+    };
+  }, [refresh, poll, userId]);
 
   return { count, refresh };
 };

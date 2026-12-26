@@ -166,15 +166,8 @@ export default function ProjectForm({ initialData, requireProducts = false, onCh
                          if (event.target instanceof HTMLInputElement) touch("completion_at");
                     }}>
                          <label className="proj-label">تاریخ اتمام پروژه</label>
-                         <PersianDatePicker value={completionDate} onChange={setCompletionDate}
-                              placeholder="انتخاب تاریخ" calendarClassName="project-date-calendar"
-                              portal zIndex={1100} fullWeekDayNames
-                              onPositionChange={({ popper, scroll }) => {
-                                   document.querySelector<HTMLElement>(".project-date-calendar")
-                                        ?.style.setProperty("--project-date-offset", `${popper.left - scroll.scrollLeft}px`);
-                              }}
-                              containerClassName={fieldError("completion_at")
-                                   ? "project-date-field is-invalid" : "project-date-field"} />
+                         <PersianDatePicker value={completionDate} onChange={setCompletionDate} placeholder="انتخاب تاریخ"
+                              containerClassName={fieldError("completion_at") ? "project-date-field is-invalid" : "project-date-field"} />
                          {fieldError("completion_at") && (
                               <p className="field-validation-message project-field-error" role="alert">{fieldError("completion_at")}</p>
                          )}
