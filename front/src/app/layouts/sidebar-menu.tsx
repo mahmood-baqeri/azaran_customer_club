@@ -15,12 +15,13 @@ import { ICONS } from "../../shared/constants/icons";
 import { USER_ROUTES } from "../../modules/user_module/routes";
 import { Link } from "react-router-dom";
 import { SCORE_ROUTES } from "../../modules/score_module/routes";
-import { useLevel } from "../../modules/user_module/hooks/use-level";
+import UserAvatar from "../../shared/components/user-avatar";
 interface SidebarMenuProps {
      anchorRef: RefObject<HTMLButtonElement | null>;
      isOpen: boolean;
      onClose: () => void;
      displayName: string;
+     displayAvatar?: string;
      displayScore: string | number;
      onLogout: () => void;
 }
@@ -31,13 +32,13 @@ export default function SidebarMenu({
      onClose,
      displayName,
      displayScore,
+     displayAvatar,
      onLogout,
 }: SidebarMenuProps) {
      const { user, setUser } = useUser();
      const { count: unreadNotifications } = useNotifications(true);
      const sidebarRef = useRef<HTMLElement>(null);
      const fetchedRef = useRef<string | null>(null);
-     const { isOstadkar, isAminTojar, nature } = useLevel();
 
      // ✅ لود اطلاعات کامل کاربر (profile, job_certificates, ...)
      useEffect(() => {
@@ -78,23 +79,14 @@ export default function SidebarMenu({
      }, [anchorRef, isOpen]);
 
      const {
-          // fileInputRef,
+          fileInputRef,
           cropImage,
-          // uploading,
-          // pickFile,
-          // handleFileChange,
+          uploading,
+          pickFile,
+          handleFileChange,
           cancelCrop,
           confirmCrop,
      } = useAvatarUpload();
-
-     // ✅ آواتار: اگر نسبی بود، DOMAIN اضافه شود
-     // const rawAvatar = displayAvatar;
-     // const finalAvatar: string | undefined =
-     //      typeof rawAvatar === "string" && rawAvatar.length > 0
-     //           ? rawAvatar.startsWith("http") || rawAvatar.startsWith("blob:")
-     //                ? rawAvatar
-     //                : `${DOMAIN}${rawAvatar}`
-     //           : undefined;
 
      // قفل اسکرول بدنه
      useEffect(() => {
@@ -145,19 +137,8 @@ export default function SidebarMenu({
                >
                     <div className="sidebar-head">
                          <div className="sidebar-avatar-wrap">
-                              {nature == "executive" ?
-                                   <>
-                                        {isOstadkar
-                                             ? <MyImage src={ICONS.ostadkar_2} className="rounded-100 user-avatar" def="/assets/avatar.png" />
-                                             : <MyImage src={ICONS.ostadkar_1} className="rounded-100 user-avatar" def="/assets/avatar.png" />}
-                                   </> : <>
-                                        {isAminTojar
-                                             ? <MyImage src={ICONS.bazargan_2} className="rounded-100 user-avatar" def="/assets/avatar.png" />
-                                             : <MyImage src={ICONS.bazargan_1} className="rounded-100 user-avatar" def="/assets/avatar.png" />}
-                                   </>
-                              }
-                              {/*   <MyImage  src={finalAvatar} className="rounded-100 user-avatar" alt="avatar" /> */}
-                              {/* <button
+                              <UserAvatar avatar={displayAvatar} />
+                              <button
                                    type="button"
                                    className="avatar-edit-btn"
                                    onClick={pickFile}
@@ -172,7 +153,8 @@ export default function SidebarMenu({
                                    accept="image/*"
                                    hidden
                                    onChange={handleFileChange}
-                              /> */}
+                              />
+
                          </div>
                          <p className="fs-12">افزودن عکس پروفایل</p>
 
@@ -201,7 +183,7 @@ export default function SidebarMenu({
                                                   width={22}
                                              />
                                              <span className="ml-auto fs-14 fw-500">{item.label}</span>
-                                             {item.text && <span className="_text fw-300">{item.text}</span>}
+                                             {item.text && <span className="_text fw-300 fs-10">{item.text}</span>}
                                              {item.haveBadge && <i className="badge_element"></i>}
 
                                              <i className="icon-arrow-left-2 ml-0 fs-15 fw-900 color-primary"></i>

@@ -6,14 +6,13 @@ import { useNavigate } from "react-router-dom";
 import { useSettings } from "../../modules/settings_module/hooks/use-settings";
 import { useAuth } from "../../modules/auth_module/hooks/use-auth";
 import { useUser } from "../../modules/user_module/hooks/use-user";
-import MyImage from "../../shared/components/image-show";
 import { DOMAIN } from "../../shared/constants/env";
 import SidebarMenu from "./sidebar-menu";
 import "../../shared/styles/header.css";
 import { ICONS } from "../../shared/constants/icons";
 import { SCORE_ROUTES } from "../../modules/score_module/routes";
-import { useLevel } from "../../modules/user_module/hooks/use-level";
 import { BsChevronRight } from "react-icons/bs";
+import UserAvatar from "../../shared/components/user-avatar";
 
 
 type MenuBg = "white" | "transparent" | "gray";
@@ -69,7 +68,6 @@ export default function Header({ title, showBack = false, backTo, showLogo = tru
      const { settings } = useSettings();
      const { user } = useUser();
      const { logout } = useAuth();
-     const { isOstadkar, isAminTojar, nature } = useLevel();
      const menuButton = useRef<HTMLButtonElement>(null);
      const [isMenuOpen, setIsMenuOpen] = useState(false);
      const closeMenu = () => setIsMenuOpen(false);
@@ -87,6 +85,8 @@ export default function Header({ title, showBack = false, backTo, showLogo = tru
      };
 
      const displayName = user?.name || "کاربر عزیز";
+
+     const avatarRaw = user?.avatar ?? null;
 
      const displayScore: string | number = user?.score && typeof user.score === "object" ? user.score.current_balance ?? 0 : 0;
 
@@ -138,24 +138,7 @@ export default function Header({ title, showBack = false, backTo, showLogo = tru
                                                   aria-label="باز کردن منو"
                                                   aria-expanded={isMenuOpen}
                                              >
-                                                  {/* <MyImage
-                                                  src={displayAvatar}
-                                                  className="rounded-100 user-avatar"
-                                                  def="/assets/avatar.png"
-                                                  alt="avatar"
-                                             /> */}
-                                                  {nature == "executive" ?
-                                                       <>
-                                                            {isOstadkar
-                                                                 ? <MyImage src={ICONS.ostadkar_2} className="rounded-100 user-avatar" def="/assets/avatar.png" />
-                                                                 : <MyImage src={ICONS.ostadkar_1} className="rounded-100 user-avatar" def="/assets/avatar.png" />}
-                                                       </> : <>
-                                                            {isAminTojar
-                                                                 ? <MyImage src={ICONS.bazargan_2} className="rounded-100 user-avatar" def="/assets/avatar.png" />
-                                                                 : <MyImage src={ICONS.bazargan_1} className="rounded-100 user-avatar" def="/assets/avatar.png" />}
-                                                       </>
-                                                  }
-
+                                                  <UserAvatar avatar={avatarRaw} />
                                              </button>
 
                                              <div className="user-info">
@@ -200,6 +183,7 @@ export default function Header({ title, showBack = false, backTo, showLogo = tru
                          onClose={closeMenu}
                          displayName={displayName}
                          displayScore={displayScore}
+                         displayAvatar={typeof avatarRaw === "string" ? avatarRaw : undefined}
                          onLogout={handleLogout}
                     />
 

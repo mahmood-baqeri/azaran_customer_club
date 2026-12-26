@@ -20,7 +20,7 @@ export default function ScoreHistoryScreen() {
 
      return (
           <>
-               <Header title="سوابق آذرینات" showBack showLogo={false} />
+               <Header title="سوابق آذرین ها" showBack showLogo={false} />
 
                <div className="body-section pt-2 pb-0 h__calc_150">
 
