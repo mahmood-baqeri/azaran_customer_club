@@ -1,6 +1,7 @@
 # Path: applications/setting/forms.py
 
 import json
+from applications.setting.models import Slider
 from applications.core.keyValue import (
     appSettings, adPosition, Pages,
     settingPhoto, settingNumbers, settingBoolean, settingLong, settingTextareas,
@@ -162,6 +163,12 @@ def setting__ad__form(item=None, raw_data=None):
 # ─────────────────────────────────────────────────────────
 def setting__slider__form(item=None, raw_data=None):
     return [
+        make_select2_item(
+            label='ماهیت کاربر', name='audience',
+            choices=[{'id': key, 'label': label} for key, label in Slider.Audience.choices],
+            value=pick_value(raw_data, item, 'audience', default=Slider.Audience.ALL),
+            required=True, col_class='col-md-4',
+        ),
         make_input_item(
             label='عنوان', name='title',
             value=pick_value(raw_data, item, 'title'),

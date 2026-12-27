@@ -53,8 +53,8 @@ def index(request):
     data["searchSort"] = request.GET.get('sort')
     data["searchText"] = request.GET.get('q') if request.GET.get('q') else ''
 
-    data["faFields"] = ["عنوان", "پاتراگراف", "تصویر", "وضعیت"]
-    data["EnFields"] = ['title', 'paragraph', 'photo', 'is_active']
+    data["faFields"] = ["عنوان", "پاراگراف", "تصویر", "وضعیت", "ماهیت کاربر"]
+    data["EnFields"] = ['title', 'paragraph', 'photo', 'is_active', 'audience']
     data["editUrl"] = 'setting:updateSlider'
     data["deleteUrl"] = 'setting:deleteSlider'
 

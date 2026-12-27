@@ -332,3 +332,122 @@
           height: 400px;
      }
 }
+
+/* Caption and likes share one row in the gallery cards. */
+.gallery-card-info {
+     min-height: 62px;
+}
+
+.gallery-card-info--liked {
+     padding-inline-end: 53px;
+}
+
+.gallery-card-info h2 {
+     overflow: hidden;
+     text-overflow: ellipsis;
+     white-space: nowrap;
+     line-height: 22px;
+}
+
+.gallery-card-like {
+     inset-block-end: 30px;
+     inset-inline-end: 6px;
+     min-height: 24px;
+     height: 24px;
+     min-width: 42px;
+     color: #113c7a;
+     font-weight: 700;
+     line-height: 1;
+}
+
+.gallery-card-like--static {
+     pointer-events: none;
+}
+
+.gallery-card-like[aria-pressed="true"] svg {
+     color: #e34750;
+}
+
+.gallery-form-hint {
+     display: block;
+     margin-top: 5px;
+     color: #536b87;
+     font-size: 11px;
+}
+
+.gallery-detail-page {
+     color: #113c7a;
+}
+
+.gallery-detail-summary {
+     display: grid;
+     gap: 8px;
+     padding: 16px;
+     margin-top: 12px;
+     border: 1px solid #dce6f2;
+     border-radius: 15px;
+     background: #f5f8fc;
+}
+
+.gallery-detail-summary h2 {
+     margin: 0 0 4px;
+     font-size: 18px;
+     font-weight: 800;
+     color: #113c7a;
+}
+
+.gallery-detail-meta {
+     display: flex;
+     align-items: center;
+     gap: 8px;
+     color: #365b80;
+     font-size: 14px;
+}
+
+.gallery-detail-meta svg {
+     flex: 0 0 18px;
+     width: 18px;
+     height: 18px;
+}
+
+.gallery-detail-like,
+.gallery-detail-count {
+     display: inline-flex;
+     align-items: center;
+     justify-self: start;
+     gap: 6px;
+     padding: 6px 10px;
+     border: 0;
+     border-radius: 9px;
+     background: unset;
+     color: #113c7a;
+     font: inherit;
+     font-weight: 700;
+}
+
+.gallery-detail-like svg,
+.gallery-detail-count svg {
+     font-size: 18px;
+}
+
+.gallery-detail-like[aria-pressed="true"] svg {
+     color: #e34750;
+}
+
+.gallery-detail-heading {
+     display: flex;
+     align-items: center;
+     justify-content: space-between;
+     gap: 12px;
+     direction: rtl;
+}
+
+.gallery-detail-heading h2 {
+     min-width: 0;
+     margin: 0;
+}
+
+.gallery-detail-heading .gallery-detail-like,
+.gallery-detail-heading .gallery-detail-count {
+     flex-shrink: 0;
+}

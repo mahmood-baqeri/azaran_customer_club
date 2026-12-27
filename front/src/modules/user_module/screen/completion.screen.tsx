@@ -50,6 +50,14 @@ export default function CompletionScreen() {
 
      if (!user) return null;
 
+     const activity = user.nature === "seller"
+          ? { label: "فاکتور", total: user.stats?.role_activity?.kind === "factor"
+               ? user.stats.role_activity.total : user.stats?.factors?.total ?? 0 }
+          : user.nature === "executive"
+               ? { label: "پروژه", total: user.stats?.role_activity?.kind === "project"
+                    ? user.stats.role_activity.total : user.stats?.projects?.total ?? 0 }
+               : null;
+
      const completion = getProfileCompletion(user);
      const {
           birthDate: isBirthDayComplete,
@@ -150,7 +158,12 @@ export default function CompletionScreen() {
                          </div>
                          <div className="row m-0 mt-1"><hr /></div>
                          <div className="row">
-                              <div className="col text-center"><p className="text-light m-0 fs-14">{user.stats?.projects.total ?? 0}</p><span className="fs-15 fw-400">پروژه</span></div>
+                              {activity && (
+                                   <div className="col text-center">
+                                        <p className="text-light m-0 fs-14">{activity.total.toLocaleString("fa-IR")}</p>
+                                        <span className="fs-15 fw-400">{activity.label}</span>
+                                   </div>
+                              )}
                               <div className="col text-center"><p className="text-light m-0 fs-14">{user.stats?.invitations.successful ?? 0}</p><span className="fs-15 fw-400">معرفی</span></div>
                               <div className="col text-center"><p className="text-light m-0 fs-14">{user.stats?.gallery.total ?? 0}</p><span className="fs-15 fw-400">عکس</span></div>
                               <div className="col text-center"><p className="text-light m-0 fs-14">{user.stats?.reviews.answered_count ?? 0}</p><span className="fs-15 fw-400">پرسش</span></div>

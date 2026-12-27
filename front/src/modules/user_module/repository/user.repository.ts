@@ -2,12 +2,22 @@
 
 import { userApi, type UpdateProfileInput } from "../api/user.api";
 import type { UserMe } from "../interface/user.types";
+import { Token, UserId } from "../../../shared/constants/storage-keys";
+
+let fullProfileRequest: { key: string; promise: Promise<UserMe> } | null = null;
 
 export const userRepository = {
   // ✅ دریافت دیتای جامع (آمار، فعالیت‌ها، پروفایل)
   async loadFullInformation(): Promise<UserMe> {
-    const res = await userApi.full_information();
-    return res.data;
+    const key = `${localStorage.getItem(UserId) ?? ""}:${localStorage.getItem(Token) ?? ""}`;
+    if (fullProfileRequest?.key === key) return fullProfileRequest.promise;
+    const promise = userApi.full_information().then(res => res.data);
+    fullProfileRequest = { key, promise };
+    try {
+      return await promise;
+    } finally {
+      if (fullProfileRequest?.promise === promise) fullProfileRequest = null;
+    }
   },
 
   // ✅ (اختیاری) اگر فقط دیتای پایه پروفایل را خواستید

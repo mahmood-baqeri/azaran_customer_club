@@ -8,7 +8,6 @@ import { useAvatarUpload } from "../../modules/user_module/hooks/use-avatar-uplo
 // import { DOMAIN } from "../../shared/constants/env";
 import { getProfileCompletion } from "../../modules/user_module/utils/profile-completion";
 import { useUser } from "../../modules/user_module/hooks/use-user";
-import { userRepository } from "../../modules/user_module/repository/user.repository";
 import { useNotifications } from "../../modules/notifications_module/hooks/use-notifications";
 import { NOTIFICATIONS_ROUTES } from "../../modules/notifications_module/routes";
 import { ICONS } from "../../shared/constants/icons";
@@ -35,28 +34,9 @@ export default function SidebarMenu({
      displayAvatar,
      onLogout,
 }: SidebarMenuProps) {
-     const { user, setUser } = useUser();
+     const { user } = useUser();
      const { count: unreadNotifications } = useNotifications(true);
      const sidebarRef = useRef<HTMLElement>(null);
-     const fetchedRef = useRef<string | null>(null);
-
-     // ✅ لود اطلاعات کامل کاربر (profile, job_certificates, ...)
-     useEffect(() => {
-          if (!user) return;
-          if (fetchedRef.current === user.uuid) return;
-
-          // اگر قبلاً لود شده (user.stats وجود دارد) نیازی به لود مجدد نیست
-          if (user.stats !== undefined) {
-               fetchedRef.current = user.uuid;
-               return;
-          }
-
-          fetchedRef.current = user.uuid;
-          userRepository.loadFullInformation()
-               .then((full) => setUser(full))
-               .catch((err) => console.error("[sidebar] full load failed:", err));
-     }, [user, setUser]);
-
      useLayoutEffect(() => {
           const anchor = anchorRef.current;
           const sidebar = sidebarRef.current;
@@ -108,8 +88,10 @@ export default function SidebarMenu({
 
      if (!user) return null;
 
-     const { count, total } = getProfileCompletion(user);
-     const fullCompleteText = `${count} از ${total} تکمیل `;
+     const completion = getProfileCompletion(user);
+     const hasCompletion = user.stats !== undefined || user.profile_completion !== undefined;
+     const { count, total } = completion;
+     const fullCompleteText = hasCompletion ? `${count} از ${total} تکمیل ` : "";
 
      const MENU_ITEMS = [
           { label: "اعلان ها", text: "", icon: ICONS.notification, haveBadge: unreadNotifications > 0, route: NOTIFICATIONS_ROUTES.all },

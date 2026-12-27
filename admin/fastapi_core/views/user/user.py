@@ -13,7 +13,7 @@ from channels.db import database_sync_to_async
 
 from django.contrib.auth.hashers import make_password
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Q, prefetch_related_objects
 from django.utils.dateparse import parse_date
 
 from fastapi import (
@@ -226,9 +226,25 @@ async def logout_all_devices(user=Depends(get_current_user)):
 #############################################################################################
 # پروفایل
 #############################################################################################
+def _serialize_profile_with_completion(user):
+    from applications.user.models import FavoriteQuestion
+
+    data = user_serialize(user)
+    profile = user.get_profile_info
+    active_count = FavoriteQuestion.objects.filter(is_active=True).count()
+    answered_count = user.user_favorite_answers.filter(question__is_active=True).count() if active_count else 0
+    data["profile_completion"] = {
+        "birthDate": bool(profile and profile.birth_date),
+        "docs": user.user_job_certificates.filter(is_verified=True).exists(),
+        "address": bool(profile and profile.address and profile.province_id and profile.city_id),
+        "favorites": answered_count >= active_count,
+    }
+    return data
+
+
 @router.get("/profile/")
 async def profile(current_user: User = Depends(get_current_user)):
-    return success_response("اطلاعات کاربر", await database_sync_to_async(user_serialize)(current_user))
+    return success_response("اطلاعات کاربر", await database_sync_to_async(_serialize_profile_with_completion)(current_user))
 
 
 @router.post("/profile/role/")
@@ -401,8 +417,6 @@ def _get_full_information(user_id: int):
         .prefetch_related(
             "user_job_certificates",
             "user_favorite_answers",
-            "user_projects",
-            "user_factors",
             "user_gift_orders__gift",        # gift داخل gift_order
             "user_promotion_orders",
             "user_supports",
@@ -423,8 +437,15 @@ def _get_full_information(user_id: int):
     # ۳. محاسبه آمار (از دیتای پیش‌واکشی‌شده در حافظه - بدون کوئری اضافی)
     # ─────────────────────────────────────────────
 
-    projects = list(user.user_projects.all())
-    factors = list(user.user_factors.all())
+    # Fetch only the activity belonging to the current user role.
+    projects = []
+    factors = []
+    if user.nature == User.UserNature.EXECUTIVE:
+        prefetch_related_objects([user], "user_projects")
+        projects = list(user.user_projects.all())
+    elif user.nature == User.UserNature.SELLER:
+        prefetch_related_objects([user], "user_factors")
+        factors = list(user.user_factors.all())
     gift_orders = list(user.user_gift_orders.all())
     promo_orders = list(user.user_promotion_orders.all())
     supports = list(user.user_supports.all())
@@ -493,7 +514,14 @@ def _get_full_information(user_id: int):
     }
 
     # ۴. ساخت خروجی نهایی آمار
+    role_activity = None
+    if user.nature == User.UserNature.SELLER:
+        role_activity = {"kind": "factor", "total": factors_stats["total"]}
+    elif user.nature == User.UserNature.EXECUTIVE:
+        role_activity = {"kind": "project", "total": projects_stats["total"]}
+
     base_data["stats"] = {
+        "role_activity": role_activity,
         "projects": projects_stats,
         "factors": factors_stats,
         "gift_orders": gift_orders_stats,
@@ -745,10 +773,7 @@ async def get_users(
         exact_filters = {
             "nature": "nature",
             "is_active": "is_active",
-            "is_staff": "is_staff",
-            "is_superuser": "is_superuser",
             "is_mobile_verified": "is_mobile_verified",
-            "gender": "relation_profile__gender",
             "province_id": "relation_profile__province_id",
             "city_id": "relation_profile__city_id",
             "referral_code": "referral_code",

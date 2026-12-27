@@ -3,6 +3,7 @@
 # applications/gallery/forms.py
 
 from applications.core.forms import (
+    make_province_city_item,
     make_date_item,
     make_image_item,
     make_input_item,
@@ -60,12 +61,12 @@ def gallery__form(gallery=None, raw_data=None):
         col_class="col-md-6",
     ))
 
-    # ─── لوکیشن ────────────────────────────────────────
-    items.append(make_input_item(
-        label="لوکیشن (اختیاری)", name="location", input_id="id_location",
-        value=pick_value(raw_data, gallery, "location"),
-        placeholder="مثلاً: تهران، خیابان ولیعصر",
-        col_class="col-md-6",
+    # استان و شهر وابسته
+    items.append(make_province_city_item(
+        label="محل عکس", province_name="province", city_name="city",
+        province_value=raw_data.get("province") if raw_data is not None else (gallery.province_id if gallery else None),
+        city_value=raw_data.get("city") if raw_data is not None else (gallery.city_id if gallery else None),
+        required=True,
     ))
 
     return items

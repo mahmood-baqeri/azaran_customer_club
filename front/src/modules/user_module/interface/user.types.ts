@@ -124,6 +124,7 @@ export interface UserMe {
   favorite_answers_count: number;
   has_answered_all_favorites: boolean;
   
+  profile_completion?: { birthDate: boolean; docs: boolean; address: boolean; favorites: boolean };
   stats?: UserStats;
   recent_projects?: RecentProject[];
   recent_factors?: RecentFactor[];
@@ -138,6 +139,7 @@ export interface UserMe {
 
 // ✅ تایپ‌های جدید برای آمار
 export interface UserStats {
+  role_activity?: { kind: "factor" | "project"; total: number } | null;
   projects: { total: number; pending: number; approved: number; rejected: number };
   factors: { total: number; pending: number; approved: number; rejected: number };
   gift_orders: { total: number; pending: number; shipped: number; delivered: number };

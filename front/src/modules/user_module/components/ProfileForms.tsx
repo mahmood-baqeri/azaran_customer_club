@@ -96,7 +96,7 @@ export const BirthDayForm = ({ form, update }: { form: ProfileFormState, update:
      return (
           <>
                <div className="auth-form-row cols-1">
-                    <PersianDatePicker value={form.birth_day} onChange={(d) => update("birth_day", d)} placeholder="انتخاب تاریخ تولد" />
+                    <PersianDatePicker value={form.birth_day} onChange={(d) => update("birth_day", d)} placeholder="انتخاب تاریخ تولد" variant="birth" />
                </div>
           </>
      );

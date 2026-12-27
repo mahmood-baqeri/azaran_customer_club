@@ -33,6 +33,9 @@ def gallery__store(cleaned, item=None):
         item.caption = cleaned.get("caption")
         item.location = cleaned.get("location")
 
+    item.province = cleaned["province"]
+    item.city = cleaned["city"]
+
     new_photo = cleaned.get("photo")
     if new_photo:
         # حذف فایل قبلی

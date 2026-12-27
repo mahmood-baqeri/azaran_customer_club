@@ -36,6 +36,7 @@ export interface City {
 
 // -------- اسلایدر --------
 export interface SliderItem {
+  audience: "all" | "seller" | "executive";
   id: number;
   title: string;
   paragraph: string;

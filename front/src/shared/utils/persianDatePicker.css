@@ -1,64 +1,177 @@
-.club-persian-calendar.rmdp-wrapper {
-  box-sizing: border-box;
-  width: min(90vw, 500px) !important;
-  max-width: 90vw !important;
+.persian-date-root {
   position: relative;
-  left: var(--calendar-shift, 0px);
-  max-height: calc(100dvh - 24px);
-  overflow: auto;
-  border: 1px solid #d5e0ef;
-  border-radius: 14px;
-  box-shadow: 0 8px 28px #17365b26;
-  color: #17365b;
-}
-
-.club-persian-calendar .rmdp-calendar,
-.club-persian-calendar .rmdp-day-picker,
-.club-persian-calendar .rmdp-day-picker > div {
-  box-sizing: border-box;
+  min-width: 0;
   width: 100%;
 }
 
-.club-persian-calendar .rmdp-day,
-.club-persian-calendar .rmdp-week-day {
-  flex: 1 1 0;
+.persian-date-root:focus-within {
+  z-index: 20;
+}
+
+.pd-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 8px;
+}
+
+.pd-field {
+  display: flex;
   min-width: 0;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
 }
 
-.club-persian-calendar .rmdp-day {
-  height: clamp(40px, 7vw, 68px);
+.pd-label {
+  color: #173b69;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: right;
 }
 
-.club-persian-calendar .rmdp-week-day {
+.persian-date-root .pd-field>.pd-control {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-width: 0;
   height: 40px;
+  padding: 0 10px;
+  border: 1px solid #e0e0e7;
+  border-radius: 10px;
+  background: #eeeef4;
+  color: #14306b;
+  font-family: inherit;
+  font-size: 13px;
+  /* font-weight: 600; */
+  transition: border-color .15s, box-shadow .15s;
 }
 
-.club-persian-calendar .rmdp-day span {
+button.pd-control {
+  cursor: pointer;
+}
+
+.pd-control span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pd-control svg {
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+  color: #50729a;
+}
+
+.pd-control:focus-visible,
+.pd-options button:focus-visible {
+  outline: 2px solid #3979c5;
+  outline-offset: 2px;
+}
+
+.pd-control[aria-expanded="true"] {
+  border-color: #709bd2;
+}
+
+.pd-control[aria-invalid="true"],
+.is-invalid .pd-control {
+  border-color: #c43b45;
+}
+
+.pd-control:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.pd-panel {
   box-sizing: border-box;
   position: absolute;
-  inset: auto;
-  top: 50%;
-  left: 50%;
-  width: min(calc(100% - 6px), 44px);
-  height: auto;
-  aspect-ratio: 1 / 1;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
+  top: calc(100% + 6px);
+  inset-inline-start: 0;
+  width: max(100%, 290px);
+  max-width: 90vw;
+  z-index: 1100;
+  padding: 12px;
+  border: 1px solid #d5e0ed;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 24px #17365b24;
 }
 
-.club-persian-calendar .rmdp-week-day {
-  font-size: clamp(9px, 2.7vw, 14px);
+.pd-panel-title {
+  margin-bottom: 10px;
+  color: #355575;
+  font-size: 12px;
   font-weight: 600;
-  white-space: normal;
-  line-height: 1.3;
 }
 
-.club-persian-calendar .rmdp-day span,
-.club-persian-calendar .rmdp-header-values {
-  font-size: 15px;
+.pd-options {
+  display: grid;
+  gap: 5px;
 }
 
-.club-persian-calendar .rmdp-arrow-container {
-  width: 36px;
-  height: 36px;
+.pd-days {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.pd-months {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.pd-options button {
+  min-width: 0;
+  min-height: 34px;
+  padding: 3px;
+  border: 1px solid #e0e8f2;
+  border-radius: 8px;
+  background: #f5f8fc;
+  color: #204774;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.pd-options button:hover {
+  background: #e5efff;
+}
+
+.pd-options button[aria-pressed="true"] {
+  background: #174b91;
+  border-color: #174b91;
+  color: #fff;
+}
+
+.pd-error {
+  display: block;
+  margin-top: 6px;
+  color: #a52232;
+  font-size: 12px;
+}
+
+@media (max-width: 480px) {
+  .pd-fields {
+    gap: 6px;
+  }
+
+  .persian-date-root .pd-field>.pd-control {
+    padding-inline: 5px;
+  }
+}
+
+.pd-years {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.persian-date-root .pd-field>input.pd-year-input {
+  display: block;
+  text-align: center;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.pd-year-input::placeholder {
+  color: #788aa3;
+  font-weight: 400;
 }

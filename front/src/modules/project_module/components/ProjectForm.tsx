@@ -163,7 +163,7 @@ export default function ProjectForm({ initialData, requireProducts = false, onCh
                <h3 className="proj-section-title mt-3">مشخصات محل پروژه</h3>
                <div className="row mb-3">
                     <div className="col-7 px-2" onBlurCapture={event => {
-                         if (event.target instanceof HTMLInputElement) touch("completion_at");
+                         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) touch("completion_at");
                     }}>
                          <label className="proj-label">تاریخ اتمام پروژه</label>
                          <PersianDatePicker value={completionDate} onChange={setCompletionDate} placeholder="انتخاب تاریخ"

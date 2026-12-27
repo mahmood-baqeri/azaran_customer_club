@@ -1,3 +1,5 @@
+// front/src/shared/components/inputs/Phone.tsx
+
 /* eslint-disable react-refresh/only-export-components */
 import React, {
      forwardRef,
@@ -66,14 +68,8 @@ export const toEnglishDigits = (input: string): string =>
 const sanitize = (value: string): string =>
      toEnglishDigits(value).replace(/\D/g, "").slice(0, 11);
 
-/** فرمت: 0XX XXXX XXXX */
-export const formatPhone = (value: string): string => {
-     const digits = sanitize(value);
-     if (!digits) return "";
-     if (digits.length <= 3) return digits;
-     if (digits.length <= 7) return `${digits.slice(0, 3)} ${digits.slice(3)}`;
-     return `${digits.slice(0, 3)} ${digits.slice(3, 7)} ${digits.slice(7, 11)}`;
-};
+/** نمایش شماره بدون فاصله */
+export const formatPhone = (value: string): string => sanitize(value);
 
 /* -------------------------------------------------------------------------- */
 /*                                Validation                                  */
@@ -318,14 +314,14 @@ export const PhoneInput = forwardRef<
                          type="tel"
                          inputMode="numeric"
                          autoComplete="tel-national"
-                         placeholder="021 1234 5678"
+                         placeholder="02112345678"
                          value={formattedValue}
                          onChange={handleChange}
                          onKeyDown={handleKeyDown}
                          onBlur={handleBlur}
                          onFocus={onFocus}
                          disabled={disabled}
-                         maxLength={13}
+                         maxLength={11}
                          dir={dir}
                          aria-invalid={showError}
                          aria-describedby={
@@ -370,7 +366,7 @@ const [phone, setPhone] = useState<string>("");
 <PhoneInput
      value={phone}
      onChange={(raw) => setPhone(raw)}
-     placeholder="021 1234 5678"
+     placeholder="02112345678"
 />
 
 

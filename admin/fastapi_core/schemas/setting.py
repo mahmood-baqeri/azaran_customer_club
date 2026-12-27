@@ -8,6 +8,7 @@ from fastapi_core.schemas.base import BaseSchema
 
 
 class SliderSchema(BaseSchema):
+    audience: Literal["all", "seller", "executive"] = "all"
     title: Optional[str] = None
     link: Optional[str] = None
     photo: Optional[str] = None

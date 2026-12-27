@@ -27,6 +27,15 @@ class Setting(ImageProcessingMixin, models.Model):
 #  slider
 #######################################
 class Slider(ImageProcessingMixin, models.Model):
+    class Audience(models.TextChoices):
+        ALL = "all", "همه کاربران"
+        SELLER = "seller", "فروشنده"
+        EXECUTIVE = "executive", "مجری"
+
+    audience = models.CharField(
+        max_length=16, choices=Audience.choices, default=Audience.ALL,
+        verbose_name="ماهیت کاربر",
+    )
     title = models.CharField(verbose_name="عنوان", max_length=255)
     paragraph = models.CharField(verbose_name="متن دوم", max_length=255)
     is_active = models.BooleanField(default=False, verbose_name="فعال/غیرفعال")
@@ -89,6 +98,7 @@ class City(models.Model):
 #######################################  Slider
 def setting__slider__store(request, item=None):
     data = {
+        'audience': request.POST.get('audience', Slider.Audience.ALL),
         'title': request.POST.get('title'),
         'paragraph': request.POST.get('paragraph'),
         'is_active': bool(request.POST.get('is_active')),

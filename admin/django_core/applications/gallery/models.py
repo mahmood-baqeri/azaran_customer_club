@@ -39,6 +39,11 @@ class Gallery(BaseModel):
         related_name="gallery_posts", verbose_name="استان",
     )
 
+    city = models.ForeignKey(
+        "app_setting.City", on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="gallery_posts", verbose_name="شهر",
+    )
+
     def save(self, *args, **kwargs):
         if self._state.adding and self.user_id:
             self.user_nature = self.user.nature
@@ -46,7 +51,7 @@ class Gallery(BaseModel):
 
     @property
     def location_display(self):
-        return self.province.name if self.province_id else self.location
+        return "، ".join(x.name for x in (self.province, self.city) if x) or self.location
 
     class Meta:
         db_table = "gallery_gallery"

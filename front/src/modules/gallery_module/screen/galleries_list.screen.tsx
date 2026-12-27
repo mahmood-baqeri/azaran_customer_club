@@ -22,15 +22,6 @@ const STATUSES = {
      rejected: { label: "رد شده", Icon: BsX },
 };
 
-const dateFormatter = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
-     day: "numeric", month: "long", timeZone: "Asia/Tehran",
-});
-
-function galleryDate(value: string | null) {
-     const date = value ? new Date(value) : null;
-     return date && !Number.isNaN(date.getTime()) ? dateFormatter.format(date) : "";
-}
-
 function mediaUrl(path: string | null | undefined) {
      if (!path) return undefined;
      return /^https?:\/\//i.test(path) ? path : `${DOMAIN}/${path.replace(/^\/+/, "")}`;
@@ -64,9 +55,9 @@ function GalleryResults({ filter }: { filter: GalleryFilter }) {
           <div className={`gallery-grid${mine ? " gallery-grid--mine" : ""}`}>
                {galleries.map(item => {
                     const ownPhoto = mine || Boolean(user?.mobile && user.mobile === item.user?.mobile);
-                    const title = mine ? item.caption?.trim() || "عکس نصب" : item.user?.name || "کاربر";
+                    const title = item.caption?.trim() || "عکس گالری";
                     const location = item.province?.name ?? item.location;
-                    const metadata = [mine ? galleryDate(item.created_at) : "", location].filter(Boolean).join(" · ");
+                    const metadata = location;
                     const Heart = item.is_liked_by_me ? BsHeartFill : BsHeart;
 
                     return (
@@ -77,12 +68,16 @@ function GalleryResults({ filter }: { filter: GalleryFilter }) {
                                         <MyImage src={mediaUrl(item.photo)} loading="lazy" decoding="async" />
                                         {mine && <GalleryStatusBadge status={item.status} />}
                                    </div>
-                                   <div className={`gallery-card-info${ownPhoto ? "" : " gallery-card-info--liked"}`}>
+                                   <div className="gallery-card-info gallery-card-info--liked">
                                         <h2>{title}</h2>
                                         {metadata && <p>{metadata}</p>}
                                    </div>
                               </Link>
-                              {!ownPhoto && (
+                              {ownPhoto ? (
+                                   <span className="gallery-card-like gallery-card-like--static">
+                                        <BsHeart aria-hidden="true" /><span>{item.likes_count.toLocaleString("fa-IR")}</span>
+                                   </span>
+                              ) : (
                                    <button type="button" className="gallery-card-like"
                                         aria-label={item.is_liked_by_me ? "برداشتن پسند" : "پسندیدن عکس"}
                                         aria-pressed={item.is_liked_by_me} disabled={loadingId !== null}
@@ -102,6 +97,7 @@ export default function GalleriesListScreen() {
      const [filter, setFilter] = useState<GalleryFilter>("popular");
      const { nature } = useLevel();
      const gallery_title = nature == "executive" ? "گالری مجریان" : "گالری فروشندگان";
+     const keyword = nature == "executive" ? "نصب" : "قفسه فروشگاه";
 
      const filters: { key: GalleryFilter; label: string }[] = [
           { key: "popular", label: gallery_title },
@@ -116,7 +112,13 @@ export default function GalleriesListScreen() {
                <Link className="gallery-create-link" to={GALLERY_ROUTES.create}>
                     <BsCamera aria-hidden="true" /> افزودن عکس
                </Link>
-               <p className="gallery-list-intro">عکس نصب با بیشترین لایک، برندهٔ جایزهٔ هفته می‌شود.</p>
+
+
+
+               <p className="gallery-list-intro">
+                    عکس {keyword} با بیشترین لایک، برندهٔ جایزهٔ هفته می‌شود.
+               </p>
+
 
                <div className="gallery-tabs" role="group" aria-label="نمای گالری">
                     {filters.map(tab => (

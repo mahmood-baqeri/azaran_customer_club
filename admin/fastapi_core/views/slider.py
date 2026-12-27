@@ -1,32 +1,26 @@
-# Path: fastapi_core/views/slider.py
-
-from asgiref.sync import sync_to_async
-from fastapi import APIRouter, HTTPException, Depends, Request, Form
-
+from fastapi import APIRouter, Depends
 from channels.db import database_sync_to_async
-from fastapi import APIRouter, HTTPException, Depends
 
-# from applications._fastapi.pagination import def__pagination, get_querySet_count
-from fastapi_core.conf.response import success_response, error_response
-from fastapi_core.schemas.setting import SliderSchema
 from applications.setting.models import Slider
+from applications.user.models import User
+from fastapi_core.conf.response import success_response
+from fastapi_core.views.user.helper import get_current_user
 
 router = APIRouter()
 
 
-#############################################################################################
-#############################################################################################
-###########################################
-###########################################         All Slider
-@router.get("/")
-async def get_all_news(request: Request):
-    querySet = await async_get_all_news(request)
-    # paginated_data = await def__pagination(querySet, request, serializer_class=SliderSchema)
-    return success_response("All Slider", querySet)
-
-
-###########################################         async
 @database_sync_to_async
-def async_get_all_news(request):
-    all_sliders = Slider.objects.filter(is_active=1).values("id", "title", "paragraph", "photo")
-    return list(all_sliders) 
+def sliders_for_audience(nature):
+    audiences = [Slider.Audience.ALL]
+    if nature in (User.UserNature.SELLER, User.UserNature.EXECUTIVE):
+        audiences.append(nature)
+    return list(
+        Slider.objects.filter(is_active=True, audience__in=audiences)
+        .order_by("id")
+        .values("id", "title", "paragraph", "photo", "audience")
+    )
+
+
+@router.get("/")
+async def list_sliders(user: User = Depends(get_current_user)):
+    return success_response("All Slider", await sliders_for_audience(user.nature))

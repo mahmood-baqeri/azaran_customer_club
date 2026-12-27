@@ -270,7 +270,7 @@ export default function ProfileScreen() {
                                         <div className="auth-form-row cols-2">
                                              <div style={{ marginBottom: 10 }}>
                                                   <div className="auth-label" style={{ fontSize: 12 }}>تاریخ تولد</div>
-                                                  <PersianDatePicker value={form.birth_day} onChange={(d) => update("birth_day", d)} placeholder="انتخاب تاریخ تولد" />
+                                                  <PersianDatePicker value={form.birth_day} onChange={(d) => update("birth_day", d)} placeholder="انتخاب تاریخ تولد" variant="birth" />
                                              </div>
                                         </div>
                                    </>

@@ -5,6 +5,7 @@
 from django.core.files.uploadedfile import UploadedFile
 
 from applications.user.models import User
+from applications.setting.models import Province, City
 
 from .models import Gallery
 
@@ -29,12 +30,21 @@ def gallery__clean__data(post, files=None, current_gallery=None):
 
     # ─── کپشن و لوکیشن ──────────────────────────────
     caption = (post.get("caption") or "").strip() or None
-    if caption and len(caption) > 255:
-        errors.append("کپشن حداکثر ۲۵۵ کاراکتر است")
+    if caption and len(caption.split()) > 4:
+        errors.append("کپشن حداکثر ۴ کلمه است")
+    if caption and len(caption) > 200:
+        errors.append("کپشن حداکثر ۲۰۰ کاراکتر است")
 
     location = (post.get("location") or "").strip() or None
     if location and len(location) > 255:
         errors.append("لوکیشن حداکثر ۲۵۵ کاراکتر است")
+
+    province_id = str(post.get("province") or "")
+    city_id = str(post.get("city") or "")
+    province = Province.objects.filter(pk=province_id).first() if province_id.isdigit() else None
+    city = City.objects.filter(pk=city_id, province=province).first() if city_id.isdigit() and province else None
+    if not province or not city:
+        errors.append("استان و شهر معتبر از همان استان را انتخاب کنید")
 
     # ─── تصویر ───────────────────────────────────────
     photo = files.get("photo") if files else None
@@ -57,5 +67,7 @@ def gallery__clean__data(post, files=None, current_gallery=None):
         "user": user,
         "caption": caption,
         "location": location,
+        "province": province,
+        "city": city,
         "photo": photo,
     }, []

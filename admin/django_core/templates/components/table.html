@@ -145,6 +145,8 @@
                 <span class="bg-danger rounded px-1 text-white">غیر فعال</span>
               {% endif %}
             </td>
+          {% elif field == 'audience' %}
+            <td>{{ item.get_audience_display }}</td>
           {% elif field == 'amount' %}
             <td>
               {% currencyFormat item.amount as formated %}{{ formated }}

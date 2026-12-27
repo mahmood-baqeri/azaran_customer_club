@@ -119,7 +119,7 @@ export default function FactorForm({ initialData, onChange }: Props) {
                </div>
 
                <label className="proj-label">تاریخ صدور فاکتور</label>
-               <PersianDatePicker
+               <PersianDatePicker variant="invoice"
                     value={issueDate}
                     onChange={setIssueDate}
                     placeholder="انتخاب تاریخ"

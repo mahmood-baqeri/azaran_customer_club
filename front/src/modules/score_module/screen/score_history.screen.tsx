@@ -30,7 +30,7 @@ export default function ScoreHistoryScreen() {
                               <span className="sbc-value mx-2">
                                    {balance ? balance.current_balance.toLocaleString("fa-IR") : "..."}
                               </span>
-                              <MyImage src={ICONS.coin_50} className="w__50" />
+                              <MyImage src={ICONS.coin_50} width={48} />
                          </div>
                     </div>
 
@@ -38,12 +38,12 @@ export default function ScoreHistoryScreen() {
                     {/* ✅ دکمه‌های میانبر */}
                     <div className="score-actions-grid">
                          <div className="score-action-btn" onClick={() => navigate(GIFT_ROUTES.list)}>
-                              <MyImage src={ICONS.gift} className="w__30" />
+                              <MyImage src={ICONS.gift} width={30} />
                               <span>دریافت هدیه</span>
                          </div>
 
                          <div className="score-action-btn" onClick={() => navigate(LEARN_ROUTES.list)}>
-                              <MyImage src={ICONS.information} className="w__30" />
+                              <MyImage src={ICONS.information} width={30} />
                               <span>راهنمای آذرین گیری</span>
                          </div>
                     </div>
@@ -76,8 +76,8 @@ export default function ScoreHistoryScreen() {
                                              <span className="sli-date">{convertToJalaliDateTime(log.created_at)}</span>
                                         </div>
                                         <div className="sli-amount">
-                                             <span className="fs-22">{log.amount.toLocaleString("fa-IR")} {isEarned ? "+" : "-"} </span>
-                                             <MyImage src={ICONS.coin} className="w__30" />
+                                             <span className="fs-20">{log.amount.toLocaleString("fa-IR")} {isEarned ? "+" : "-"} </span>
+                                             <MyImage src={ICONS.coin} width={25} />
                                         </div>
                                    </div>
                               );

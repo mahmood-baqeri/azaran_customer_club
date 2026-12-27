@@ -14,6 +14,7 @@ export interface Gallery {
   caption: string | null;
   location: string | null;
   province?: { id: number; name: string } | null;
+  city?: { id: number; name: string } | null;
   status: GalleryStatus;
   status_display: string;
   created_at: string | null;

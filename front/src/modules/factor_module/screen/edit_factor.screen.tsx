@@ -64,12 +64,15 @@ export default function EditFactorScreen() {
           <>
                <Header title="ویرایش فاکتور" showBack showLogo={false} btnBg="lightBlue" />
 
-               <FactorForm initialData={factor} onChange={handleFormChange} />
+               <div className="display-grid body-section pt-0">
 
-               <div className="proj-sticky-bottom mb-4 body-section ">
-                    <button className="auth-btn" onClick={handleSave} disabled={submitting || !isValid}>
-                         {submitting ? "در حال ذخیره..." : "ذخیره تغییرات"}
-                    </button>
+                    <FactorForm initialData={factor} onChange={handleFormChange} />
+
+                    <div className="proj-sticky-bottom mb-4 pt-4">
+                         <button className="auth-btn" onClick={handleSave} disabled={submitting || !isValid}>
+                              {submitting ? "در حال ذخیره..." : "ذخیره تغییرات"}
+                         </button>
+                    </div>
                </div>
           </>
      );
