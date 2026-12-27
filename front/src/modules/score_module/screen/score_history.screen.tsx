@@ -44,7 +44,7 @@ export default function ScoreHistoryScreen() {
 
                          <div className="score-action-btn" onClick={() => navigate(LEARN_ROUTES.list)}>
                               <MyImage src={ICONS.information} width={30} />
-                              <span>راهنمای آذرین گیری</span>
+                              <span>راهنمای کسب آذرین </span>
                          </div>
                     </div>
 

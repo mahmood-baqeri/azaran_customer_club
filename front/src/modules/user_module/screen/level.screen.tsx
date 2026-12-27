@@ -38,6 +38,7 @@ export default function LevelProfileScreen() {
      }
 
      const { levelInfo } = profile;
+     const keyword = nature == "executive" ? "استادکار" : "امین تجار";
 
      return (
           <>
@@ -92,7 +93,7 @@ export default function LevelProfileScreen() {
 
                     {profile.lockedPerks.length > 0 && (
                          <div className="level-section">
-                              <p className="level-locked-hint">با رسیدن به سطح استادکار باز می‌شود</p>
+                              <p className="level-locked-hint">با رسیدن به سطح "{keyword}" باز می‌شود</p>
                               <div className="perks-list">
                                    {profile.lockedPerks.map((perk) => (
                                         <div key={perk.id} className="perk-item locked">
