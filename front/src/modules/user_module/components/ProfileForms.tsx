@@ -253,6 +253,8 @@ export const JobCertificatesForm = () => {
           const status = currentCert?.status === "approved" ? "تأیید شده"
                : currentCert?.status === "rejected" ? "رد شده" : "در انتظار تأیید";
 
+          const statusBadgeClass = currentCert?.status === "approved" ? "bg-9" : currentCert?.status === "rejected" ? "bg-8" : "bg-7";
+
           if (currentCert) {
                return (
                     <div className="rounded-4 p-3 d-flex align-items-center justify-content-between mb-4 upload-file-item">
@@ -272,7 +274,7 @@ export const JobCertificatesForm = () => {
                          </div>
 
                          <div className="d-flex align-items-center gap-2">
-                              <span className="badge rounded-5 bg-9 bg-opacity-10 text-dark px-3 py-2 fs-14">{status}</span>
+                              <span className={`badge rounded-5 bg-opacity-10 text-dark px-3 py-2 fs-14 ${statusBadgeClass}`}>{status}</span>
                               {!isLocked && currentCert.status === "rejected" && (
                                    <button type="button" className="btn btn-sm bg-8 rounded-5 pt-1 fs-13"
                                         onClick={() => void handleDelete(type)}>حذف</button>
