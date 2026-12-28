@@ -59,6 +59,7 @@ def _annotate_question_counts(qs):
         cnt_a_lot=Count(
             "answers", filter=Q(answers__answer="a_lot"), distinct=True,
         ),
+        cnt_unknown=Count("answers", filter=Q(answers__answer="unknown"), distinct=True),
         cnt_very_much=Count(
             "answers", filter=Q(answers__answer="very_much"), distinct=True,
         ),
@@ -85,7 +86,8 @@ def _compute_question_stats(q):
         + (q.cnt_a_lot or 0) * SCORE_MAP["a_lot"]
         + (q.cnt_very_much or 0) * SCORE_MAP["very_much"]
     )
-    average = round(total_score / total, 2)
+    rated_total = sum((q.cnt_very_little, q.cnt_little, q.cnt_average, q.cnt_a_lot, q.cnt_very_much))
+    average = round(total_score / rated_total, 2) if rated_total else 0
 
     counts_map = {
         "very_little": q.cnt_very_little or 0,
@@ -93,6 +95,7 @@ def _compute_question_stats(q):
         "average": q.cnt_average or 0,
         "a_lot": q.cnt_a_lot or 0,
         "very_much": q.cnt_very_much or 0,
+        "unknown": q.cnt_unknown or 0,
     }
 
     distribution = []

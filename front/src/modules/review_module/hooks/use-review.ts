@@ -1,29 +1,18 @@
-// src/modules/review_module/hooks/use-review.ts
-
 import { useCallback, useEffect, useState } from "react";
 import { reviewRepository } from "../repository/review.repository";
-import type { ReviewQuestion } from "../interface/review.types";
+import type { SurveyState } from "../interface/review.types";
 
-export const useReview = () => {
-  const [questions, setQuestions] = useState<ReviewQuestion[]>([]);
+export function useReview() {
+  const [survey, setSurvey] = useState<SurveyState | null>(null);
   const [loading, setLoading] = useState(true);
-
-  const fetchQuestions = useCallback(async () => {
+  const [error, setError] = useState("");
+  const refresh = useCallback(async () => {
     setLoading(true);
-    try {
-      const data = await reviewRepository.getQuestions();
-      // فقط سوالاتی که کاربر به آن‌ها پاسخ نداده است را نمایش می‌دهیم
-      setQuestions(data.filter(q => !q.is_answered));
-    } catch (err) {
-      console.error("[review] fetch failed:", err);
-    } finally {
-      setLoading(false);
-    }
+    setError("");
+    try { setSurvey(await reviewRepository.getSurvey()); }
+    catch (e) { setError(e instanceof Error ? e.message : "دریافت نظرسنجی انجام نشد."); }
+    finally { setLoading(false); }
   }, []);
-
-  useEffect(() => {
-    fetchQuestions();
-  }, [fetchQuestions]);
-
-  return { questions, loading };
-};
+  useEffect(() => { void refresh(); }, [refresh]);
+  return { survey, loading, error, refresh };
+}

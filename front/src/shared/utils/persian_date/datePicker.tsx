@@ -1,8 +1,10 @@
+// front/src/shared/utils/persianDatePicker.tsx
+
 import React from "react";
 import DateObject from "react-date-object";
 import persian from "react-date-object/calendars/persian";
 import persian_fa from "react-date-object/locales/persian_fa";
-import "./persianDatePicker.css";
+import "./datePicker.css";
 
 interface PersianDatePickerProps {
   value?: Date | null;

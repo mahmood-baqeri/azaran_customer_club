@@ -1,0 +1,22 @@
+{% extends 'layout/app.html' %}
+{% block title %}بررسی پاسخ نظرسنجی{% endblock %}
+{% block content %}
+<div class="main-content side-content"><div class="container-fluid"><div class="inner-body" dir="rtl">
+  <div class="card custom-card"><div class="card-body">
+    <a href="{% url 'app_review:answer_index' %}">بازگشت به پاسخ‌ها</a>
+    <h4 class="my-3">بررسی پاسخ</h4>
+    <p>کاربر: {{ answer.user.full_name }} · {{ answer.user.mobile }}</p>
+    {% if answer.submission %}<p>موضوع: {{ answer.submission.topic_title }}</p>{% endif %}
+    <p><b>{{ answer.question_text|default:answer.question.question }}</b></p>
+    <p>پاسخ: {{ answer.get_answer_display }}</p>
+    {% if answer.explanation %}<p>توضیحات کاربر: {{ answer.explanation }}</p>{% endif %}
+    {% if answer.submission.feedback %}<h5>دیدگاه‌های تکمیلی</h5>
+      {% for item in answer.submission.feedback %}<p><b>{{ item.label }}</b> · {{ item.value }}</p>{% endfor %}
+    {% endif %}
+    <form method="post">{% csrf_token %}<label for="id_admin_note">یادداشت مدیر</label>
+      {{ form.admin_note }}<div class="text-danger">{{ form.admin_note.errors }}</div>
+      <button class="btn btn-primary mt-3" type="submit">ذخیره یادداشت</button>
+    </form>
+  </div></div>
+</div></div></div>
+{% endblock %}

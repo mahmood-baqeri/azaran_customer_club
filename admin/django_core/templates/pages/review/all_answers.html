@@ -13,6 +13,7 @@
     <div class="container-fluid">
       <div class="inner-body">
         {% include 'layout/pageHeader.html' %}
+        <a class="btn btn-primary mb-3" href="{% url 'app_review:topic_index' %}">مدیریت موضوعات نظرسنجی</a>
 
         <div class="card custom-card">
           <div class="card-body">
@@ -42,26 +43,19 @@
                         <small class="text-muted" style="direction:ltr">{{ a.user.mobile }}</small>
                       </td>
                       <td>
-                        <a href="{% url 'app_review:question_detail' a.question.id %}" class="text-decoration-none">{{ a.question.question|truncatechars:60 }}</a>
+                        {% if a.submission %}<small class="d-block text-muted">{{ a.submission.topic_title }}</small>{% endif %}
+                        <a href="{% url 'app_review:question_detail' a.question.id %}" class="text-decoration-none">{{ a.question_text|default:a.question.question|truncatechars:100 }}</a>
                       </td>
                       <td>
-                        {% if a.answer == 'very_little' %}
-                          <span class="badge badge-danger"><i class="fe fe-frown mr-1"></i>{{ a.get_answer_display }}</span>
-                        {% elif a.answer == 'little' %}
-                          <span class="badge badge-warning"><i class="fe fe-meh mr-1"></i>{{ a.get_answer_display }}</span>
-                        {% elif a.answer == 'average' %}
-                          <span class="badge badge-secondary"><i class="fe fe-minus-circle mr-1"></i>{{ a.get_answer_display }}</span>
-                        {% elif a.answer == 'a_lot' %}
-                          <span class="badge badge-info"><i class="fe fe-smile mr-1"></i>{{ a.get_answer_display }}</span>
-                        {% elif a.answer == 'very_much' %}
-                          <span class="badge badge-success"><i class="fe fe-heart mr-1"></i>{{ a.get_answer_display }}</span>
-                        {% endif %}
+                        <span class="badge badge-info">{{ a.get_answer_display }}</span>
+                        {% if a.explanation %}<div class="mt-2 text-wrap">{{ a.explanation }}</div>{% endif %}
                       </td>
                       <td>
                         <small>{{ a.created_at|date:'Y/m/d H:i' }}</small>
                       </td>
                       <td class="text-right">
-                        <button type="button" class="btn btn-sm btn-outline-danger" data-toggle="modal" data-target="#deleteAnswerModal{{ a.id }}"><i class="fe fe-trash-2"></i></button>
+                        <a class="btn btn-sm btn-outline-primary" href="{% url 'app_review:answer_note' a.id %}">بررسی</a>
+                        {% if not a.submission_id %}<button type="button" class="btn btn-sm btn-outline-danger" data-toggle="modal" data-target="#deleteAnswerModal{{ a.id }}"><i class="fe fe-trash-2"></i></button>{% endif %}
                       </td>
                     </tr>
                   {% empty %}

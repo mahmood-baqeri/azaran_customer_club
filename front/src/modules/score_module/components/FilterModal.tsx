@@ -1,7 +1,7 @@
 // src/modules/score_module/components/FilterModal.tsx
 
 import { useState } from "react";
-import { PersianDatePicker } from "../../../shared/utils/persianDatePicker";
+import { PersianDatePicker } from "../../../shared/utils/persian_date/datePicker";
 import type { Direction, FilterState } from "../interface/score.types";
 import GlobalModal from "../../../shared/components/GlobalModal";
 

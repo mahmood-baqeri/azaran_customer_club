@@ -1,20 +1,15 @@
-// src/modules/review_module/interface/review.types.ts
-
-export type AnswerValue = "very_little" | "little" | "average" | "a_lot" | "very_much";
-
-export interface ReviewQuestion {
-  id: number;
-  question: string;
-  is_answered: boolean;
+export type Rating = "very_little" | "little" | "average" | "a_lot" | "very_much" | "unknown";
+export interface SurveyTopic { id: number; title: string; image: string | null; done: boolean }
+export interface SurveyQuestion {
+  id: number; question: string; kind: "rating" | "choice" | "text";
+  options: { value: string; label: string }[];
+  depends_on: number | null; condition_value: string;
 }
-
-export interface SubmitReviewPayload {
-  question_id: number;
-  answer: AnswerValue;
+export interface SurveyState {
+  topics: SurveyTopic[]; current: number | null; available: boolean;
+  next_available_at: string | null; points_per_question: number; questions: SurveyQuestion[];
+  feedback_fields: string[];
 }
-
-export interface ApiResponse<T = Record<string, never>> {
-  status: "Success" | "Error";
-  message: string;
-  data: T;
-}
+export interface SurveyAnswer { question_id: number; answer: string; explanation?: string }
+export interface SurveyResult { points: number; balance: number; next_available_at: string }
+export interface ApiResponse<T> { status: "Success" | "Error"; message: string; data: T }

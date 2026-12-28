@@ -159,23 +159,15 @@
                               <small class="text-muted" style="direction:ltr">{{ a.user.mobile }}</small>
                             </td>
                             <td>
-                              {% if a.answer == 'very_little' %}
-                                <span class="badge badge-danger">{{ a.get_answer_display }}</span>
-                              {% elif a.answer == 'little' %}
-                                <span class="badge badge-warning">{{ a.get_answer_display }}</span>
-                              {% elif a.answer == 'average' %}
-                                <span class="badge badge-secondary">{{ a.get_answer_display }}</span>
-                              {% elif a.answer == 'a_lot' %}
-                                <span class="badge badge-info">{{ a.get_answer_display }}</span>
-                              {% elif a.answer == 'very_much' %}
-                                <span class="badge badge-success">{{ a.get_answer_display }}</span>
-                              {% endif %}
+                              <span class="badge badge-info">{{ a.get_answer_display }}</span>
+                              {% if a.explanation %}<div>{{ a.explanation }}</div>{% endif %}
                             </td>
                             <td>
                               <small>{{ a.created_at|date:'Y/m/d H:i' }}</small>
                             </td>
                             <td class="text-right">
-                              <button type="button" class="btn btn-sm btn-outline-danger" data-toggle="modal" data-target="#deleteAnswerModal{{ a.id }}" title="حذف پاسخ"><i class="fe fe-trash-2"></i></button>
+                              <a class="btn btn-sm btn-outline-primary" href="{% url 'app_review:answer_note' a.id %}">بررسی</a>
+                              {% if not a.submission_id %}<button type="button" class="btn btn-sm btn-outline-danger" data-toggle="modal" data-target="#deleteAnswerModal{{ a.id }}" title="حذف پاسخ"><i class="fe fe-trash-2"></i></button>{% endif %}
                             </td>
                           </tr>
                         {% endfor %}

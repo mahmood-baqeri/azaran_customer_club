@@ -11,7 +11,7 @@ from applications.core.forms import (
     pick_value,
 )
 
-from .models import ReviewAnswer, ReviewQuestion
+from .models import ReviewAnswer, ReviewQuestion, ReviewTopic
 
 
 def _answer_choices():
@@ -111,6 +111,8 @@ def answer__filters(get_data=None):
         {"id": "200", "label": "200"},
     ]
 
+    topic_choices = [{"id": t.pk, "label": t.title} for t in ReviewTopic.objects.all()]
+
     question_choices = [
         {"id": q.pk, "label": q.question[:60]}
         for q in ReviewQuestion.objects.only("id", "question").order_by("-created_at")
@@ -136,6 +138,10 @@ def answer__filters(get_data=None):
             ),
         ],
         "main": [
+            make_select2_item(
+                label="موضوع", name="topic", input_id="filter_topic", choices=topic_choices,
+                value=gv("topic"), empty_label="— همه —", col_class="col-md-6",
+            ),
             make_select2_item(
                 label="سوال", name="question", input_id="filter_question",
                 choices=question_choices, value=gv("question"),

@@ -1,218 +1,192 @@
-// src/modules/review_module/screen/review.screen.tsx
-
-import { useState, useMemo, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
 import Header from "../../../app/layouts/header";
+import { DOMAIN } from "../../../shared/constants/env";
 import { useReview } from "../hooks/use-review";
+import { SurveyRewardModal, type SurveyReward } from "../components/SurveyRewardModal";
 import { reviewRepository } from "../repository/review.repository";
-import { MyNotification } from "../../../shared/utils/notification";
-import type { AnswerValue, SubmitReviewPayload } from "../interface/review.types";
+import type { SurveyAnswer, SurveyQuestion } from "../interface/review.types";
 import "../../../shared/styles/review.css";
-import MyImage from "../../../shared/components/image-show";
-import { ICONS } from "../../../shared/constants/icons";
-import { useLayout } from "../../../app/contexts/layout-context";
-import { BsCaretLeftFill } from "react-icons/bs";
 
-// تعریف گزینه‌های نظرسنجی
-const OPTIONS: { value: AnswerValue; label: string; background: string; svg: React.ReactNode }[] = [
-     { value: "very_little", label: "خیلی ناراضی", background: "#ff8080", svg: <MyImage src={ICONS.emoji_png_001} className="w__30 review-replay-icon" /> },
-     { value: "little", label: "ناراضی", background: "#F8BCBC", svg: <MyImage src={ICONS.emoji_png_002} className="w__30 review-replay-icon" /> },
-     { value: "average", label: "متوسط", background: "#feea8b", svg: <MyImage src={ICONS.emoji_png_003} className="w__30 review-replay-icon" /> },
-     { value: "a_lot", label: "راضی", background: "#CFF9F6", svg: <MyImage src={ICONS.emoji_png_004} className="w__30 review-replay-icon" /> },
-     { value: "very_much", label: "خیلی راضی", background: "#8ceae3", svg: <MyImage src={ICONS.emoji_svg_005} className="w__30 review-replay-icon" /> },
+const faces = [
+     { value: "very_little", color: "#ce646b", mouth: "M8 16 Q12 11 16 16" },
+     { value: "little", color: "#e59191", mouth: "M8 16 Q12 12 16 16" },
+     { value: "average", color: "#d6a900", mouth: "M9 15h6" },
+     { value: "a_lot", color: "#65aa82", mouth: "M8 14 Q12 18 16 14" },
+     { value: "very_much", color: "#38865e", mouth: "M8 13h8 Q12 20 8 13" },
+     { value: "unknown", color: "#657792", mouth: "" },
 ];
 
-const QUESTIONS_PER_PAGE = 3;
+function Face({ index, selected }: { index: number; selected: boolean }) {
+     const face = faces[index];
+     return <svg viewBox="0 0 24 24" aria-hidden="true" className="survey-face"
+          style={{ color: selected ? face.color : "#9daec1" }} fill="none" stroke="currentColor"
+          strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
+          {index === 5 ? <path d="M8 8a4 4 0 1 1 6 3.5Q12 12 12 15M12 19h.1" /> : <>
+               <circle cx="12" cy="12" r="10.5" fill={selected ? "currentColor" : "none"} />
+               <g stroke={selected ? "#fff" : "currentColor"}>
+                    {index === 0 || index === 4 ? <path d="M7 10q2 -3 4 0M13 10q2 -3 4 0" /> :
+                         <><circle cx="9" cy="10" r="1" /><circle cx="15" cy="10" r="1" /></>}
+                    <path d={face.mouth} />
+               </g>
+          </>}
+     </svg>;
+}
+
+function visible(questions: SurveyQuestion[], answers: Record<number, SurveyAnswer>) {
+     return questions.filter(q => !q.depends_on || answers[q.depends_on]?.answer === q.condition_value);
+}
+function imageUrl(url: string) { return new URL(url, DOMAIN).href; }
+function fa(n: number) { return n.toLocaleString("fa-IR"); }
 
 export default function ReviewScreen() {
-     const { setBodyClassName } = useLayout();
-
+     const { survey, loading, error, refresh } = useReview();
+     const [answers, setAnswers] = useState<Record<number, SurveyAnswer>>({});
+     const [feedback, setFeedback] = useState<Record<string, string>>({});
+     const [busy, setBusy] = useState(false);
+     const [message, setMessage] = useState("");
+     const [reward, setReward] = useState<SurveyReward | null>(null);
+     const [clock, setClock] = useState(Date.now());
      useEffect(() => {
-          setBodyClassName("transparent-header-page");
-          return () => setBodyClassName("");   // پاک کردن موقع خروج
-     }, [setBodyClassName]);
-
-
-     const navigate = useNavigate();
-     const { questions, loading } = useReview();
-
-     // ✅ استیت صفحه فعلی (به جای سوال فعلی)
-     const [currentPage, setCurrentPage] = useState(0);
-     const [answers, setAnswers] = useState<Record<number, AnswerValue>>({});
-     const [submitting, setSubmitting] = useState(false);
-
-     const totalPages = Math.ceil(questions.length / 3);
-
-     // استخراج سوالات مربوط به صفحه فعلی
-     const currentQuestions = useMemo(() => {
-          const start = currentPage * QUESTIONS_PER_PAGE;
-          return questions.slice(start, start + QUESTIONS_PER_PAGE);
-     }, [questions, currentPage]);
-
-
-     if (loading) {
-          return (
-               <>
-                    <Header title="نظرسنجی" showBack showLogo={false} />
-                    <p className="text-center mt-5 text-muted">در حال دریافت سوالات...</p>
-               </>
-          );
-     }
-
-     if (questions.length === 0) {
-          return (
-               <>
-                    <Header title="نظرسنجی" showBack showLogo={false} />
-                    <div className="review-empty-state">
-                         <div className="res-icon">✨</div>
-                         <h2>با تشکر از شما</h2>
-                         <p>شما به تمام سوالات نظرسنجی پاسخ داده‌اید.</p>
-                         <button className="auth-btn mt-4" onClick={() => navigate("/")}>بازگشت به صفحه اصلی</button>
-                    </div>
-               </>
-          );
-     }
-
-     // آیا کاربر به تمام سوالات این صفحه پاسخ داده است؟
-     const isCurrentPageValid = currentQuestions.every(q => answers[q.id]);
-     const isLastPage = currentPage === totalPages - 1;
-
-     const handleSelect = (questionId: number, value: AnswerValue) => {
-          setAnswers((prev) => ({ ...prev, [questionId]: value }));
+          const timer = window.setInterval(() => setClock(Date.now()), 60000);
+          return () => window.clearInterval(timer);
+     }, []);
+     useEffect(() => {
+          if (survey?.next_available_at && clock >= Date.parse(survey.next_available_at)) void refresh();
+     }, [clock, survey?.next_available_at, refresh]);
+     const questions = useMemo(() => visible(survey?.questions ?? [], answers), [survey, answers]);
+     const current = survey?.topics.find(t => t.id === survey.current);
+     const done = survey?.topics.filter(t => t.done).length ?? 0;
+     const complete = questions.every(q => {
+          const a = answers[q.id];
+          return !!a?.answer?.trim() && !(q.kind === "rating" &&
+               ["very_little", "little"].includes(a.answer) && !a.explanation?.trim());
+     });
+     const update = (id: number, patch: Partial<SurveyAnswer>) => {
+          setMessage("");
+          setAnswers(prev => {
+               const next = { ...prev, [id]: { ...(prev[id] ?? { question_id: id, answer: "" }), ...patch } };
+               if (patch.answer && !["very_little", "little"].includes(patch.answer)) next[id].explanation = "";
+               return next;
+          });
      };
-
-     const handleNext = () => {
-          if (!isCurrentPageValid) {
-               MyNotification("", "لطفاً به تمام سوالات این صفحه پاسخ دهید", "error");
-               return;
-          }
-
-          if (isLastPage) {
-               handleSubmit();
-          } else {
-               setCurrentPage((p) => p + 1);
-               window.scrollTo(0, 0); // اسکرول به بالا در صفحه بعد
-          }
-     };
-
-     const handlePrev = () => {
-          if (currentPage > 0) {
-               setCurrentPage((p) => p - 1);
-               window.scrollTo(0, 0);
-          }
-     };
-
-     const handleSubmit = async () => {
-          const payload: SubmitReviewPayload[] = Object.entries(answers).map(([id, ans]) => ({
-               question_id: Number(id),
-               answer: ans,
-          }));
-
-          setSubmitting(true);
+     async function submit() {
+          if (!current || !survey?.available || busy || !complete) return;
+          setBusy(true); setMessage("");
           try {
-               await reviewRepository.submitAnswers(payload);
-               MyNotification("", "نظرسنجی شما با موفقیت ثبت شد", "success");
-               navigate("/");
-          } catch (err: unknown) {
-               let msg = "خطا در ثبت نظرسنجی";
-               if (err instanceof Error) msg = err.message;
-               MyNotification("خطا", msg, "error");
-          } finally {
-               setSubmitting(false);
-          }
-     };
-
-
-     return (
-          <>
-               <Header showBack showLogo={false} menuBg="transparent" />
-
-
-               <MyImage src={ICONS.satisfaction_header} className="w-100 review-banner" />
-
-
-               <div className="review-body">
-                    {/* تصویر بالای صفحه */}
-
-                    {/* ✅ اسلایدر (نوار پیشرفت طبق تصویر) */}
-                    <div className="review-progress-segments">
-                         {Array.from({ length: totalPages }).map((_, idx) => (
-                              <div
-                                   key={idx}
-                                   className={`rp-segment ${idx <= currentPage ? "active" : ""}`}
-                              />
-                         ))}
+               const result = await reviewRepository.submit(current.id, questions.map(q => answers[q.id]), feedback);
+               const next = survey.topics.find(t => !t.done && t.id !== current.id);
+               setReward({ points: result.points, completed: done + 1, total: survey.topics.length,
+                    nextTitle: next?.title ?? null, nextAvailableAt: result.next_available_at ?? null });
+               setAnswers({}); setFeedback({}); await refresh();
+               window.scrollTo({ top: 0, behavior: "smooth" });
+          } catch (e) { setMessage(e instanceof Error ? e.message : "ثبت پاسخ‌ها انجام نشد."); }
+          finally { setBusy(false); }
+     }
+     return <>
+          <Header title="نظرسنجی باشگاه آذر" showBack showLogo={false} />
+          <main className="survey-page" dir="rtl">
+               {loading && <p role="status">در حال دریافت نظرسنجی…</p>}
+               {error &&
+                    <div role="alert" className="survey-error">{error}
+                         <button onClick={() => void refresh()}>تلاش مجدد</button>
                     </div>
+               }
 
-                    {/* ✅ کارت سوالات (۳ سوال در هر صفحه) */}
-                    <div className="review-questions-list">
-                         {currentQuestions.map((q) => {
-                              const selectedAnswer = answers[q.id];
-
-                              return (
-                                   <div key={q.id} className="review-card">
-                                        <div className="review-question-header">
-                                             <BsCaretLeftFill className="rq-arrow" />
-                                             <h3 className="rq-text">{q.question}</h3>
-                                        </div>
-
-                                        <div className="review-options">
-                                             {OPTIONS.map((opt) => {
-                                                  const isSelected = selectedAnswer === opt.value;
-                                                  return (
-                                                       <div key={opt.value}
-                                                            className={`review-option ${isSelected ? "selected" : ""}`}
-                                                            onClick={() => handleSelect(q.id, opt.value)} >
-
-                                                            <div className="ro-icon"
-                                                                 style={{
-                                                                      color: isSelected ? "" : "#a0aec0",
-                                                                      background: isSelected ? `${opt.background}` : "#fff" // 15% opacity
-                                                                 }}
-                                                            >
-                                                                 {opt.svg}
-                                                            </div>
-                                                            <span className="ro-label">{opt.label}</span>
-                                                       </div>
-                                                  );
-                                             })}
-                                        </div>
+               {survey && !loading && !error &&
+                    <>
+                         <div className="survey-stats">
+                              <span><b>{fa(done)}</b> موضوع پاسخ داده شده</span>
+                              <span><b>{fa(survey.topics.length - done)}</b> موضوع باقی مانده</span>
+                         </div>
+                         <div className="survey-track" role="progressbar" aria-label="موضوع‌های تکمیل شده"
+                              aria-valuenow={done} aria-valuemax={survey.topics.length} aria-valuemin={0}>
+                              {survey.topics.map(t => <i key={t.id} className={t.done ? "done" : t.id === survey.current && survey.available ? "current" : ""} />)}
+                         </div>
+                         {survey.available && current ? <>
+                              <div className="survey-hero">
+                                   <div>
+                                        <div className="survey-muted">موضوع {fa(done + 1)} از {fa(survey.topics.length)}</div>
+                                        <h1>{current.title}</h1>
+                                        {/* <span className="survey-chip">{fa(survey.points_per_question)} امتیاز برای هر سؤال</span> */}
                                    </div>
-                              );
-                         })}
-                    </div>
-               </div>
+                                   {current.image && <img src={imageUrl(current.image)} alt="" />}
+                              </div>
 
-               {/* ✅ دکمه‌های ناوبری */}
-               <div className="review-actions">
-                    <button
-                         className="review-btn secondary"
-                         onClick={handlePrev}
-                         disabled={currentPage === 0 || submitting}
-                    >
-                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                              <path d="M9 18l6-6-6-6" />
-                         </svg>
-                         قبلی
-                    </button>
+                              <p className="fs-14 m-0">از هر مورد چقدر رضایت دارید؟</p>
+
+                              {questions.map((q, idx) =>
+                                   <article className="survey-question" key={q.id}>
+                                        <div className="survey-label">
+                                             <small>{fa(idx + 1)}.</small>
+                                             <strong className="fs-15">{q.question}</strong>
+                                        </div>
+                                        {q.kind === "rating" ?
+                                             <div className="survey-ratings" role="group" aria-label={q.question}>
+                                                  {faces.map((face, index) => {
+                                                       const label = q.options.find(o => o.value === face.value)?.label ?? face.value;
+                                                       const selected = answers[q.id]?.answer === face.value;
+                                                       return <>
+                                                            <button type="button" className={selected ? "selected" : ""} key={face.value}
+                                                                 aria-pressed={selected} onClick={() => update(q.id, { answer: face.value })}>
+                                                                 <Face index={index} selected={selected} />
+                                                                 <span className="fs-10">{label}</span>
+                                                            </button>
+                                                       </>
+                                                  })}
+                                             </div>
+                                             : q.kind === "choice"
+                                                  ?
+                                                  <div className="survey-choices">
+                                                       {q.options.map(o => <button key={o.value} type="button" aria-pressed={answers[q.id]?.answer === o.value}
+                                                            className={answers[q.id]?.answer === o.value ? "selected" : ""}
+                                                            onClick={() => update(q.id, { answer: o.value })}>{o.label}</button>)}
+                                                  </div>
+                                                  :
+                                                  <textarea aria-label={q.question} maxLength={500} value={answers[q.id]?.answer ?? ""} onChange={e => update(q.id, { answer: e.target.value })} placeholder="پاسخ خود را بنویسید" />
+                                        }
 
 
-                    <button
-                         className="review-btn primary"
-                         onClick={handleNext}
-                         disabled={submitting}
-                    >
-                         {isLastPage
-                              ? (submitting ? "در حال ارسال..." : "ثبت نهایی")
-                              : "بعدی"}
-                         {!isLastPage && (
-                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                   <path d="M15 18l-6-6 6-6" />
-                              </svg>
-                         )}
-                    </button>
+                                        {q.kind === "rating" && ["very_little", "little"].includes(answers[q.id]?.answer) &&
+                                             <label className="survey-reason">دلیل نارضایتی <span>*</span>
+                                                  <textarea required maxLength={800} value={answers[q.id]?.explanation ?? ""} onChange={e => update(q.id, { explanation: e.target.value })} placeholder="دلیل نارضایتی‌تان را بنویسید" />
+                                             </label>
+                                        }
+                                   </article>)
+                              }
 
-               </div>
-          </>
-     );
+                              {survey.feedback_fields.map((label, index) =>
+                                   <label className="survey-reason" key={index}>
+                                        {label} (اختیاری)
+                                        <textarea maxLength={800} value={feedback[String(index)] ?? ""} onChange={e => setFeedback(prev => ({ ...prev, [index]: e.target.value }))} />
+                                   </label>)
+                              }
+
+                              {message && <p role="alert" className="survey-error">{message}</p>}
+
+                              <p className="survey-muted" aria-live="polite">
+                                   {!complete ? "به همه سؤال‌ها و توضیحات لازم پاسخ دهید." : "پاسخ‌ها آماده ثبت هستند."}
+                              </p>
+
+                              <button type="button" className="survey-submit" disabled={!complete || busy} onClick={() => void submit()}>
+                                   {busy ? "در حال ثبت…" : "ثبت پاسخ‌ها"}
+                              </button>
+
+                         </> :
+                              <div className="survey-wait">
+                                   <div className="survey-wait-icon">{survey.current ? "◷" : "✓"}</div>
+                                   <h1>{survey.current ? "پاسخ‌ها ثبت شدند" : "سپاس از همراهی شما"}</h1>
+                                   <p>{survey.current ? "موضوع بعدی از شنبه در دسترس خواهد بود." : "همه موضوعات نظرسنجی را تکمیل کرده‌اید."}</p>
+                                   {current &&
+                                        <div className="survey-next">موضوع بعدی
+                                             <strong>{current.title}</strong>
+                                             {survey.next_available_at && <small>{new Date(survey.next_available_at).toLocaleDateString("fa-IR", { timeZone: "Asia/Tehran" })}</small>}
+                                        </div>
+                                   }
+                              </div>
+                         }
+                    </>
+               }
+          </main>
+          {reward !== null && <SurveyRewardModal reward={reward} onClose={() => setReward(null)} />}
+     </>
 }

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import type { ProjectType, Project } from "../interface/project.types";
-import { PersianDatePicker } from "../../../shared/utils/persianDatePicker";
+import { PersianCalendarPicker } from "../../../shared/utils/persian_date/calendarPicker";
 import MyImage from "../../../shared/components/image-show";
 import { ICONS } from "../../../shared/constants/icons";
 import { MobileNumberInput } from "../../../shared/components/inputs/Mobile";
@@ -166,7 +166,7 @@ export default function ProjectForm({ initialData, requireProducts = false, onCh
                          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) touch("completion_at");
                     }}>
                          <label className="proj-label">تاریخ اتمام پروژه</label>
-                         <PersianDatePicker value={completionDate} onChange={setCompletionDate} placeholder="انتخاب تاریخ"
+                         <PersianCalendarPicker value={completionDate} onChange={setCompletionDate} placeholder="انتخاب تاریخ"
                               containerClassName={fieldError("completion_at") ? "project-date-field is-invalid" : "project-date-field"} />
                          {fieldError("completion_at") && (
                               <p className="field-validation-message project-field-error" role="alert">{fieldError("completion_at")}</p>

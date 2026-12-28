@@ -1,241 +1,398 @@
-/* src/shared/styles/review.css */
-
-.review-body {
-     padding: 15px;
-     display: flex;
-     flex-direction: column;
-     position: relative;
-     top: -35px;
-     margin-bottom: -20px;
-     background: var(--bg-1);
-     border-radius: 25px 25px 0 0;
-}
-
-/* --- اسلایدر (نوار پیشرفت) --- */
-.review-progress-container {
-     position: relative;
-     width: 80%;
-     height: 4px;
-     margin: 10px auto 30px;
-}
-
-.rp-track {
-     position: absolute;
-     inset: 0;
-     /* خط‌چین کردن خط پس‌زمینه */
-     background-image: linear-gradient(to right, #cbd5e1 50%, transparent 50%);
-     background-size: 10px 100%;
-     background-repeat: repeat-x;
-}
-
-.rp-fill {
-     position: absolute;
-     top: 0;
-     right: 0;
-     /* چون راست‌چین است، از راست پر می‌شود */
-     height: 100%;
-     background: var(--primary-color);
-     transition: width 0.3s ease-in-out;
-     border-radius: 4px;
-}
-
-/* --- لیست سوالات --- */
-.review-questions-list {
-     display: flex;
-     flex-direction: column;
-     gap: 16px;
-}
-
-.review-card {
-     background: var(--bg-1);
-     padding: 13px;
-     border-bottom: 1px solid #cdcdcd;
-}
-
-.review-card:last-child {
-     border-bottom: none;
-}
-
-.review-question-header {
-     display: flex;
-     align-items: center;
-     gap: 8px;
+.survey-page {
+     box-sizing: border-box;
+     padding: 5px 10px;
+     color: #10386a;
+     line-height: 1.75;
+     background: #fff;
+     /* min-height: calc(100dvh - 60px) */
      margin-bottom: 20px;
-     justify-content: flex-start;
-     /* راست‌چین کردن سوال */
 }
 
-.rq-arrow {
-     stroke: #9dafcb;
-     fill: #9dafcb;
-     stroke-width: 0;
-     height: 1em;
-     width: 1em;
+.survey-page *,
+.survey-reward-backdrop * {
+     box-sizing: border-box
 }
 
-.rq-text {
-     font-size: 16px;
-     font-weight: 600;
-     color: var(--primary-color);
-     margin: 0;
-     text-align: right;
-}
-
-/* --- ایموجی‌ها --- */
-.review-options {
+.survey-stats {
      display: flex;
      justify-content: space-between;
-     align-items: flex-start;
-     gap: 4px;
-}
-
-.review-option {
-     display: flex;
-     flex-direction: column;
-     align-items: center;
      gap: 8px;
-     cursor: pointer;
-     flex: 1;
-}
-
-.ro-icon {
-     border-radius: 50%;
-     display: flex;
-     align-items: center;
-     justify-content: center;
-     transition: all 0.2s ease;
-}
-
-.review-option.selected .ro-icon {
-     border-color: transparent;
-     transform: scale(1.05);
-}
-
-.ro-label {
+     color: #516985;
      font-size: 13px;
-     font-weight: 400;
-     color: #6b7794;
-     text-align: center;
-     display: none;
+     margin: 0 0 8px
 }
 
-.review-option.selected .ro-label {
-     color: var(--primary-color);
-     display: block;
+.survey-stats b {
+     color: #123e76;
+     font-size: 15px
 }
 
-/* --- دکمه‌های پایین صفحه --- */
-.review-actions {
-     padding: 16px 20px 24px;
+.survey-track {
      display: flex;
-     justify-content: center;
-     gap: 30px;
-     max-width: 430px;
-     margin: 0 auto;
+     gap: 6px;
+     margin-bottom: 20px
 }
 
-.review-btn {
-     height: 34px;
-     border-radius: 38px;
+.survey-track i {
+     height: 7px;
+     flex: 1;
+     background: #e2ebf6;
+     border-radius: 10px
+}
+
+.survey-track .done {
+     background: #86abce
+}
+
+.survey-track .current {
+     background: #174782
+}
+
+.survey-hero {
      display: flex;
      align-items: center;
-     justify-content: center;
-     gap: 7px;
-     font-size: 14px;
-     font-weight: 700;
-     font-family: inherit;
-     cursor: pointer;
-     transition: 0.2s;
-     padding: 0px 22px;
+     justify-content: space-between;
+     gap: 8px;
+     background: linear-gradient(110deg, #e8f1fc, #f2f7fe);
+     border-radius: 18px;
+     padding: 8px 14px;
+     margin-bottom: 15px
 }
 
-.review-btn.primary {
-     background: var(--primary-color);
+.survey-hero img {
+     width: clamp(90px, 31vw, 144px);
+     height: clamp(90px, 31vw, 144px);
+     object-fit: contain;
+     mix-blend-mode: multiply
+}
+
+.survey-hero h1,
+.survey-wait h1 {
+     font-size: 21px;
+     line-height: 1.6;
+     margin: 2px 0 8px;
+     font-weight: 700
+}
+
+.survey-muted {
+     color: #537092;
+     font-size: 13px
+}
+
+.survey-chip {
+     display: inline-block;
+     background: #e1edfc;
+     color: #315b90;
+     border-radius: 20px;
+     padding: 3px 9px;
+     font-size: 12px
+}
+
+.survey-page p,
+.survey-modal p {
+     color: #4e6785;
+     margin: 10px 0 4px
+}
+
+.survey-question {
+     padding: 17px 0;
+     border-bottom: 1px solid #e8edf4;
+     scroll-margin: 20px
+}
+
+.survey-label {
+     display: flex;
+     align-items: baseline;
+     gap: 6px;
+     color: #183855;
+     font-size: 15px;
+     line-height: 1.85
+}
+
+.survey-label small {
+     color: #7593b6;
+     flex: none
+}
+
+.survey-ratings {
+     display: grid;
+     grid-template-columns: repeat(6, minmax(0, 1fr));
+     gap: 2px;
+     margin-top: 12px
+}
+
+.survey-ratings button {
+     display: flex;
+     flex-direction: column;
+     align-items: center;
+     justify-content: flex-start;
+     gap: 4px;
+     min-width: 0;
+     padding: 3px 0 5px;
+     background: none;
+     border: 0;
+     border-bottom: 2px solid transparent;
+     color: #60758e;
+     font: inherit;
+     font-size: clamp(9px, 2.7vw, 12px);
+     line-height: 1.4;
+     cursor: pointer
+}
+
+.survey-ratings button:last-child {
+     border-inline-start: 1px solid #e2eaf3
+}
+
+.survey-ratings button.selected {
+     color: #10386a;
+     border-bottom-color: #3e78b6;
+     font-weight: 700
+}
+
+.survey-face {
+     width: 31px;
+     height: 31px;
+     max-width: 100%
+}
+
+.survey-page button:focus-visible,
+.survey-reward-backdrop button:focus-visible,
+.survey-page textarea:focus-visible {
+     outline: 2px solid #2982cb;
+     outline-offset: 2px
+}
+
+.survey-choices {
+     display: flex;
+     flex-wrap: wrap;
+     gap: 8px;
+     margin-top: 12px
+}
+
+.survey-choices button {
+     background: #eff4fc;
+     border: 1px solid #d5e0ee;
+     color: #173c6d;
+     border-radius: 10px;
+     padding: 8px 12px;
+     font: inherit;
+     cursor: pointer
+}
+
+.survey-choices .selected {
+     background: #123b76;
+     color: white;
+     border-color: #123b76
+}
+
+.survey-reason {
+     display: block;
+     color: #a13743;
+     font-size: 13px;
+     margin-top: 12px
+}
+
+.survey-page textarea {
+     display: block;
+     width: 100%;
+     min-height: 74px;
+     padding: 10px;
+     border: 1px solid #cfdaea;
+     background: #f7faff;
+     color: #17365e;
+     border-radius: 10px;
+     resize: vertical;
+     font: inherit;
+     font-size: 15px;
+     margin-top: 7px
+}
+
+.survey-submit {
+     display: block;
+     width: 100%;
+     border: 0;
+     border-radius: 14px;
+     background: #113e7b;
      color: #fff;
-     border: none;
+     padding: 12px 16px;
+     font: inherit;
+     font-weight: 700;
+     margin-top: 12px;
+     cursor: pointer
 }
 
-.review-btn.primary:disabled {
-     background: #c5cee0;
-     cursor: not-allowed;
+.survey-submit:disabled {
+     background: #dae4f1;
+     color: #536781;
+     cursor: default
 }
 
-.review-btn.secondary {
-     background: #fff;
-     color: var(--primary-color);
-     border: 1.5px solid var(--primary-color);
+.survey-error {
+     color: #b82f3a !important
 }
 
-.review-btn.secondary:disabled {
-     border-color: #e2e8f0;
-     color: #c5cee0;
-     cursor: not-allowed;
+.survey-wait {
+     text-align: center;
+     padding: 35px 0
 }
 
-/* --- حالت خالی --- */
-.review-empty-state {
+.survey-wait-icon {
+     display: grid;
+     place-items: center;
+     margin: 0 auto 15px;
+     width: 78px;
+     height: 78px;
+     border-radius: 24px;
+     color: #174782;
+     background: #e8f1fc;
+     font-size: 38px
+}
+
+.survey-next {
+     background: #edf5ff;
+     border-radius: 16px;
+     padding: 20px;
+     margin-top: 18px;
+     color: #537092
+}
+
+.survey-next strong,
+.survey-next small {
+     display: block;
+     color: #123e76
+}
+
+@media(max-width:370px) {
+     .survey-page {
+          padding: 14px 10px 24px
+     }
+
+     .survey-face {
+          width: 30px;
+          height: 30px
+     }
+
+     .survey-hero h1 {
+          font-size: 18px
+     }
+}
+
+/* Survey reward dialog */
+.survey-reward-backdrop {
+     position: fixed;
+     inset: 0;
+     z-index: 2000;
+     display: grid;
+     place-items: center;
+     padding: 10px 4px;
+     background: rgba(26, 48, 77, .70);
+}
+.survey-reward-dialog {
+     box-sizing: border-box;
+     max-height: calc(100dvh - 20px);
+     overflow-y: auto;
+     text-align: center;
+     color: #123b70;
+     background: #fafafa;
+     border-radius: 26px;
+     box-shadow: 0 12px 35px rgba(10, 34, 65, .12);
+     font-family: inherit;
+}
+.survey-reward-dialog.has-next {
+     width: min(344px, calc(100vw - 8px));
+     padding: 22px 22px 21px;
+}
+.survey-reward-dialog.is-complete {
+     width: min(310px, calc(100vw - 8px));
+     padding: 17px 21px 21px;
+}
+.survey-reward-gem {
+     display: grid;
+     place-items: center;
+     height: 108px;
+     background: radial-gradient(ellipse at center, #fff3d4 0%, rgba(255,243,212,.45) 34%, transparent 72%);
+}
+.survey-reward-gem img {
+     width: 72px;
+     height: 82px;
+     object-fit: contain;
+}
+.survey-reward-dialog h2 {
+     color: #123d77;
+     font-size: 22px;
+     font-weight: 500;
+     line-height: 1.65;
+     margin: 8px 0 0;
+}
+.survey-reward-dialog p {
+     color: #526b87;
+     font-size: 15px;
+     line-height: 1.65;
+     margin: 2px 0 0;
+}
+.survey-reward-stats {
+     display: flex;
+     justify-content: space-between;
+     gap: 5px;
+     margin: 16px 0 5px;
+     color: #526b87;
+     font-size: 11px;
+     line-height: 1.6;
+}
+.survey-reward-stats b { font-weight: 500; }
+.survey-reward-track {
+     display: flex;
+     gap: 7px;
+     margin-bottom: 20px;
+}
+.survey-reward-track i {
+     display: block;
+     flex: 1;
+     height: 7px;
+     border-radius: 8px;
+     background: #dce5f1;
+}
+.survey-reward-track i.done { background: #82a8ca; }
+.survey-reward-next {
      display: flex;
      flex-direction: column;
      align-items: center;
      justify-content: center;
-     padding: 60px 20px;
-     text-align: center;
+     gap: 1px;
+     min-height: 109px;
+     padding: 12px 8px;
+     border-radius: 17px;
+     background: #e8f0fb;
+     color: #204a80;
+     font-size: 14px;
+     line-height: 1.7;
 }
-
-.res-icon {
-     font-size: 48px;
-     margin-bottom: 16px;
-}
-
-.review-empty-state h2 {
+.survey-reward-next strong {
+     color: #123b70;
      font-size: 18px;
-     color: var(--primary-color);
-     margin: 0 0 8px;
+     font-weight: 600;
 }
-
-.review-empty-state p {
-     font-size: 13px;
-     color: #6b7794;
-     margin: 0;
+.survey-reward-close {
+     display: block;
+     width: 100%;
+     min-height: 51px;
+     margin-top: 20px;
+     border: 0;
+     border-radius: 14px;
+     background: #153f7b;
+     color: #fff;
+     font: inherit;
+     font-size: 16px;
+     font-weight: 700;
+     cursor: pointer;
 }
-
-
-/* =========================================================
-   اسلایدر تکه‌تکه (Segmented Progress)
-   ========================================================= */
-.review-progress-segments {
-     display: flex;
-     justify-content: center;
-     align-items: center;
-     gap: 5px;
-     width: 90%;
-     margin: 10px auto 25px;
-}
-
-.rp-segment {
-     flex: 1;
-     height: 5px;
-     border-radius: 10px;
-     background-color: #d5d5d5;
-     transition: background-color 0.3s ease;
-}
-
-.rp-segment.active {
-     background-color: var(--primary-color);
-     /* رنگ آبی تیره (فعال) */
-}
-
-
-.review-replay-icon {
-     position: relative;
-     /* right: 10px; */
-}
-
-/* ################################################# */
-/* ################################################# */
-/* ################################################# */
-@media (min-width:768px) {
-     .review-banner {
-          height: 500px;
-     }
+.survey-reward-close:focus-visible { outline: 2px solid #68a4ec; outline-offset: 3px; }
+.is-complete .survey-reward-gem { height: 72px; }
+.is-complete .survey-reward-gem img { width: 62px; height: 70px; }
+.is-complete h2 { font-size: 19px; font-weight: 600; margin-top: 5px; }
+.is-complete p { font-size: 14px; margin-top: 2px; }
+.is-complete .survey-reward-close { min-height: 43px; margin-top: 13px; font-size: 14px; }
+@media (max-width: 340px) {
+     .survey-reward-dialog.has-next { padding-inline: 16px; }
+     .survey-reward-stats { font-size: 10px; }
 }

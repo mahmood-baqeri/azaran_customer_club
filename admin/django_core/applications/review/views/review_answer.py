@@ -30,7 +30,7 @@ logger = logging.getLogger(__name__)
 # Filter helper
 # ═══════════════════════════════════════════════════════════
 def _filtered_answers_qs(request):
-    qs = ReviewAnswer.objects.select_related("user", "question")
+    qs = ReviewAnswer.objects.select_related("user", "question", "submission")
 
     q = (request.GET.get("q") or "").strip()
     if q:
@@ -43,6 +43,10 @@ def _filtered_answers_qs(request):
         if q.isdigit():
             cond |= Q(id=int(q))
         qs = qs.filter(cond)
+
+    topic_id = request.GET.get("topic")
+    if topic_id and str(topic_id).isdigit():
+        qs = qs.filter(question__topic_id=int(topic_id))
 
     question_id = request.GET.get("question")
     if question_id and str(question_id).isdigit():
@@ -99,7 +103,7 @@ def answer_export(request):
     ws.title = "پاسخ‌های نظرسنجی"
     ws.sheet_view.rightToLeft = True
 
-    headers = ["#", "کاربر", "موبایل", "سوال", "پاسخ", "تاریخ پاسخ"]
+    headers = ["#", "کاربر", "موبایل", "موضوع", "سؤال", "پاسخ", "توضیحات", "یادداشت مدیر", "تاریخ پاسخ"]
     ws.append(headers)
 
     head_font = Font(bold=True, color="FFFFFF")
@@ -114,8 +118,11 @@ def answer_export(request):
             a.id,
             a.user.full_name if a.user else "",
             a.user.mobile if a.user else "",
-            a.question.question if a.question else "",
+            a.submission.topic_title if a.submission else "",
+            a.question_text or a.question.question,
             a.get_answer_display(),
+            a.explanation,
+            a.admin_note,
             a.created_at.strftime("%Y-%m-%d %H:%M") if a.created_at else "",
         ])
 

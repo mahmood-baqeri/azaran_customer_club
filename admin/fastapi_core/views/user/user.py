@@ -53,7 +53,7 @@ from applications.support.models import Support
 from applications.gallery.models import Gallery
 from applications.visit.models import RequestVisit
 from applications.faq.models import FAQ
-from applications.review.models import ReviewQuestion
+from applications.review.models import ReviewQuestion, ReviewTopic, ReviewSubmission
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -504,8 +504,10 @@ def _get_full_information(user_id: int):
 
     # نظرسنجی
     # نکته: برای بررسی تعداد سوالات فعال، یک کوئری جدا می‌زنیم (چون برای هر کاربر واکشی نمی‌شود)
-    total_active_reviews = ReviewQuestion.objects.filter(is_active=True).count()
-    has_answered_all_reviews = (len(reviews) >= total_active_reviews) if total_active_reviews > 0 else True
+    published_topics = ReviewTopic.objects.filter(is_active=True, questions__is_active=True).distinct()
+    total_active_reviews = published_topics.count()
+    completed_reviews = ReviewSubmission.objects.filter(user=user, topic__in=published_topics).count()
+    has_answered_all_reviews = completed_reviews >= total_active_reviews
 
     invitation_stats = {
         "total_sent": len(invitations),
@@ -531,7 +533,7 @@ def _get_full_information(user_id: int):
         "visits": visits_stats,
         "faqs_count": len(faqs),
         "reviews": {
-            "answered_count": len(reviews),
+            "answered_count": completed_reviews,
             "total_active": total_active_reviews,
             "has_answered_all": has_answered_all_reviews,
         },

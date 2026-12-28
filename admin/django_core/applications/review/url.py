@@ -8,13 +8,22 @@ from . import views
 
 app_name = "app_review"
 
+from .views import topics
+
 urlpatterns = [
+    path("topics/", topics.topic_index, name="topic_index"),
+    path("topics/create/", topics.topic_edit, name="topic_create"),
+    path("topics/<int:id>/", topics.topic_edit, name="topic_edit"),
+    path("topics/<int:topic_id>/questions/create/", topics.question_edit, name="question_topic_create"),
+    path("topics/<int:topic_id>/questions/<int:id>/", topics.question_edit, name="question_topic_edit"),
+    path("topics/<int:topic_id>/questions/<int:id>/switch/", topics.question_switch, name="question_topic_switch"),
+    path("answers/<int:id>/note/", topics.answer_note, name="answer_note"),
     # Questions
     path("questions/", views.question_index, name="question_index"),
     path("questions/export/", views.question_export, name="question_export"),
-    path("questions/create/", views.question_create, name="question_create"),
+    path("questions/create/", topics.legacy_create, name="question_create"),
     path("questions/<int:id>/", views.question_detail, name="question_detail"),
-    path("questions/<int:id>/update/", views.question_update, name="question_update"),
+    path("questions/<int:id>/update/", topics.legacy_update, name="question_update"),
     path("questions/<int:id>/delete/", views.question_delete, name="question_delete"),
     path("questions/<int:id>/toggle-active/", views.question_toggle_active, name="question_toggle_active"),
 

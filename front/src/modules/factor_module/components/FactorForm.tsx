@@ -1,7 +1,7 @@
 // src/modules/factor_module/components/FactorForm.tsx
 
 import { useState, useEffect } from "react";
-import { PersianDatePicker } from "../../../shared/utils/persianDatePicker";
+import { PersianDatePicker } from "../../../shared/utils/persian_date/datePicker";
 import { DOMAIN } from "../../../shared/constants/env";
 import type { Factor, FactorFormData } from "../interface/factor.types";
 import { CurrencyInput } from "../../../shared/components/inputs/Currency";

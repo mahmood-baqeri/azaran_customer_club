@@ -68,4 +68,6 @@ def answer__delete(answer_id):
     item = ReviewAnswer.objects.select_for_update().filter(id=answer_id).first()
     if not item:
         raise ValueError("پاسخ یافت نشد")
+    if item.submission_id:
+        raise ValueError("پاسخ ثبت‌شده قابل حذف نیست.")
     item.delete()

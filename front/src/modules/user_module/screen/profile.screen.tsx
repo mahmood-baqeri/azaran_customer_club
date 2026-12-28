@@ -9,7 +9,7 @@ import { useCities, useProvinces } from "../../settings_module/hooks/use-locatio
 import { MyNotification } from "../../../shared/utils/notification";
 import Header from "../../../app/layouts/header";
 import SelectElement, { type Option } from "../../../shared/tools/select";
-import { PersianDatePicker } from "../../../shared/utils/persianDatePicker";
+import { PersianCalendarPicker } from "../../../shared/utils/persian_date/calendarPicker";
 import "../../../shared/styles/AuthTemplate.css";
 import "../../../shared/styles/react-select.css";
 import { convertToJalaliDate } from "../../../shared/utils/date";
@@ -270,7 +270,7 @@ export default function ProfileScreen() {
                                         <div className="auth-form-row cols-2">
                                              <div style={{ marginBottom: 10 }}>
                                                   <div className="auth-label" style={{ fontSize: 12 }}>تاریخ تولد</div>
-                                                  <PersianDatePicker value={form.birth_day} onChange={(d) => update("birth_day", d)} placeholder="انتخاب تاریخ تولد" variant="birth" />
+                                                  <PersianCalendarPicker value={form.birth_day} onChange={(d) => update("birth_day", d)} placeholder="انتخاب تاریخ تولد" />
                                              </div>
                                         </div>
                                    </>
