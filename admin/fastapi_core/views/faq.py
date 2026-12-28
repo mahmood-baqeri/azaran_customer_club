@@ -61,7 +61,7 @@ def faq_serialize(f: FAQ, current_user_id: int, include_answers: bool = False) -
             "name": f.user.full_name,
             "avatar": f.user.avatar.url if f.user.avatar else None,
         },
-        "answers_count": f.answers.count()
+        "answers_count": f.answers_verified.count()
     }
     if include_answers:
         data["answers"] = [

@@ -36,7 +36,9 @@ def question_data(q):
 
 def survey_state(user_id):
     topics = list(published_topics())
-    completed = set(ReviewSubmission.objects.filter(user_id=user_id).values_list("topic_id", flat=True))
+    submissions = list(ReviewSubmission.objects.filter(user_id=user_id)
+                       .order_by("-created_at", "-pk").values_list("topic_id", "topic_title"))
+    completed = {topic_id for topic_id, _ in submissions}
     current = next((t for t in topics if t.pk not in completed), None)
     week = week_start()
     submitted = ReviewSubmission.objects.filter(user_id=user_id, week_start=week).exists()
@@ -46,6 +48,7 @@ def survey_state(user_id):
         "topics": [{"id": t.pk, "title": t.title, "image": t.image.url if t.image else None,
                     "done": t.pk in completed} for t in topics],
         "current": current.pk if current else None, "available": available,
+        "last_completed_title": submissions[0][1] if submissions else None,
         "next_available_at": next_saturday(week).isoformat() if submitted and current else None,
         "points_per_question": POINTS_PER_QUESTION,
         "feedback_fields": current.feedback_fields if available else [],

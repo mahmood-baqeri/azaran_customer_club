@@ -34,6 +34,10 @@ class FAQ(BaseModel):
 
     def __str__(self):
         return self.question[:50]
+    
+    @property
+    def answers_verified(self):
+        return self.answers.filter(is_active=True)
 
 
 class Answer(BaseModel): 

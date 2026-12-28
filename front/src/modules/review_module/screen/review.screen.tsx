@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import Header from "../../../app/layouts/header";
 import { DOMAIN } from "../../../shared/constants/env";
 import { useReview } from "../hooks/use-review";
+import { SurveyEndState } from "../components/SurveyEndState";
+import { SurveyLoadState } from "../components/SurveyLoadState";
 import { SurveyRewardModal, type SurveyReward } from "../components/SurveyRewardModal";
 import { reviewRepository } from "../repository/review.repository";
 import type { SurveyAnswer, SurveyQuestion } from "../interface/review.types";
@@ -37,6 +39,11 @@ function visible(questions: SurveyQuestion[], answers: Record<number, SurveyAnsw
 }
 function imageUrl(url: string) { return new URL(url, DOMAIN).href; }
 function fa(n: number) { return n.toLocaleString("fa-IR"); }
+function daysUntil(date: string | null) {
+     if (!date) return null;
+     const timestamp = Date.parse(date);
+     return Number.isFinite(timestamp) ? Math.max(1, Math.ceil((timestamp - Date.now()) / 86400000)) : null;
+}
 
 export default function ReviewScreen() {
      const { survey, loading, error, refresh } = useReview();
@@ -56,6 +63,7 @@ export default function ReviewScreen() {
      const questions = useMemo(() => visible(survey?.questions ?? [], answers), [survey, answers]);
      const current = survey?.topics.find(t => t.id === survey.current);
      const done = survey?.topics.filter(t => t.done).length ?? 0;
+     const daysLeft = daysUntil(survey?.next_available_at ?? null);
      const complete = questions.every(q => {
           const a = answers[q.id];
           return !!a?.answer?.trim() && !(q.kind === "rating" &&
@@ -85,15 +93,12 @@ export default function ReviewScreen() {
      return <>
           <Header title="نظرسنجی باشگاه آذر" showBack showLogo={false} />
           <main className="survey-page" dir="rtl">
-               {loading && <p role="status">در حال دریافت نظرسنجی…</p>}
-               {error &&
-                    <div role="alert" className="survey-error">{error}
-                         <button onClick={() => void refresh()}>تلاش مجدد</button>
-                    </div>
-               }
+               {(loading || error) && <SurveyLoadState loading={loading} message={error}
+                    onRetry={() => void refresh()} />}
 
                {survey && !loading && !error &&
                     <>
+                         {survey.available && current && <>
                          <div className="survey-stats">
                               <span><b>{fa(done)}</b> موضوع پاسخ داده شده</span>
                               <span><b>{fa(survey.topics.length - done)}</b> موضوع باقی مانده</span>
@@ -102,6 +107,7 @@ export default function ReviewScreen() {
                               aria-valuenow={done} aria-valuemax={survey.topics.length} aria-valuemin={0}>
                               {survey.topics.map(t => <i key={t.id} className={t.done ? "done" : t.id === survey.current && survey.available ? "current" : ""} />)}
                          </div>
+                         </>}
                          {survey.available && current ? <>
                               <div className="survey-hero">
                                    <div>
@@ -172,17 +178,21 @@ export default function ReviewScreen() {
                               </button>
 
                          </> :
-                              <div className="survey-wait">
-                                   <div className="survey-wait-icon">{survey.current ? "◷" : "✓"}</div>
-                                   <h1>{survey.current ? "پاسخ‌ها ثبت شدند" : "سپاس از همراهی شما"}</h1>
-                                   <p>{survey.current ? "موضوع بعدی از شنبه در دسترس خواهد بود." : "همه موضوعات نظرسنجی را تکمیل کرده‌اید."}</p>
-                                   {current &&
-                                        <div className="survey-next">موضوع بعدی
+                              survey.current ?
+                                   <div className="survey-wait" role="status">
+                                        <img className="survey-wait-art" src="/assets/img/survey/waiting.png" alt="" />
+                                        <h1>پاسخ‌ها ثبت شدند</h1>
+                                        <p>{survey.last_completed_title
+                                             ? `نظرسنجی «${survey.last_completed_title}» را تکمیل کردی.`
+                                             : "موضوع قبلی با موفقیت ثبت شده است."}</p>
+                                        {current && <div className="survey-next">
+                                             <span>موضوع بعدی</span>
                                              <strong>{current.title}</strong>
-                                             {survey.next_available_at && <small>{new Date(survey.next_available_at).toLocaleDateString("fa-IR", { timeZone: "Asia/Tehran" })}</small>}
-                                        </div>
-                                   }
-                              </div>
+                                             {daysLeft !== null && <small>{fa(daysLeft)} روز دیگر فعال می‌شود.</small>}
+                                        </div>}
+                                   </div> :
+                                   <SurveyEndState completed={survey.topics.length > 0}
+                                        onRefresh={() => void refresh()} />
                          }
                     </>
                }

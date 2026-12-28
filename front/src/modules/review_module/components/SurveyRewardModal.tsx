@@ -45,7 +45,7 @@ export function SurveyRewardModal({ reward, onClose }: { reward: SurveyReward; o
                          <img src="/assets/img/survey/gem.png" alt="" />
                     </div>
                     <h2 id="survey-reward-heading">{reward.points.toLocaleString("fa-IR")} {next ? "آذرین" : "امتیاز"} گرفتی!</h2>
-                    <p id="survey-reward-description">پاسخ‌ها ثبت شدند.</p>
+                    <p id="survey-reward-description">{next ? "پاسخ‌ها ثبت شدند." : "همه موضوعات نظرسنجی را تکمیل کردی."}</p>
                     {next && <>
                          <div className="survey-reward-stats">
                               <span><b>{reward.completed.toLocaleString("fa-IR")}</b> موضوع پاسخ داده شده</span>

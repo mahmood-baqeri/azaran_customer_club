@@ -9,6 +9,7 @@ export interface SurveyState {
   topics: SurveyTopic[]; current: number | null; available: boolean;
   next_available_at: string | null; points_per_question: number; questions: SurveyQuestion[];
   feedback_fields: string[];
+  last_completed_title: string | null;
 }
 export interface SurveyAnswer { question_id: number; answer: string; explanation?: string }
 export interface SurveyResult { points: number; balance: number; next_available_at: string }

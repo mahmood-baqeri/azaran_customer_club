@@ -54,6 +54,7 @@ class SurveyTests(TestCase):
         self.assertEqual(result["points"], 2)
         self.assertEqual(UserScore.objects.get(user=self.user).current_balance, 2)
         self.assertFalse(survey_state(self.user.pk)["available"])
+        self.assertEqual(survey_state(self.user.pk)["last_completed_title"], self.topic.title)
         with self.assertRaises(ValueError):
             submit_survey(self.user.pk, self.topic.pk, [{"question_id": self.q.pk, "answer": "average"}])
         with self.assertRaises(ValueError):
