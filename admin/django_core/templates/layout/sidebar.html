@@ -1,322 +1,190 @@
-<!-- Path: templates/layout/sidebar.html -->
-
 {% load static %}
-{% load customTags %}
-<div class="main-sidebar main-sidebar-sticky side-menu">
-  <div class="sidemenu-logo">
-    <a class="main-logo" href="{% url 'app_dashboard:dashboard' %}"><img src="/media/{{ sitSettings.Logo }}" class="header-brand-img desktop-logo" alt="logo" /></a>
-  </div>
-  <div class="main-sidebar-body">
-    <ul class="nav">
-      <li class="nav-item">
-        <a class="nav-link" href="{% url 'app_dashboard:dashboard' %}">
-          <span class="shape1"></span><span class="shape2"></span><i class="ti-home sidemenu-icon"></i>
-          <span class="sidemenu-label">داشبورد</span>
+<aside id="az-sidebar" aria-label="منوی مدیریت">
+  <a class="az-brand" href="{% url 'app_dashboard:dashboard' %}"><img src="{% static 'azar-admin/images/logo.png' %}" alt="باشگاه مشتریان آذر"></a>
+  <nav aria-label="بخش‌های پنل" data-view="{{ request.resolver_match.view_name }}">
+    <a href="{% url 'app_dashboard:dashboard' %}" data-view="app_dashboard:dashboard">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>داشبورد
         </a>
-      </li>
-
-      {% if 'AdminRead' in adminAccess or 'RoleRead' in adminAccess %}
-        <li class="nav-item">
-          <a class="nav-link with-sub" href="#">
-            <span class="shape1"></span><span class="shape2"></span><i class="ti-user sidemenu-icon"></i>
-            <span class="sidemenu-label">مدیران سایت</span>
-            <i class="angle fe fe-chevron-left"></i>
-          </a>
-          <ul class="nav-sub">
-            {% if 'AdminRead' in adminAccess %}
-              <li class="nav-sub-item">
-                <a class="nav-sub-link" href="{% url 'app_user:manager_index' %}">مدیران</a>
-              </li>
-            {% endif %}
-            {% if 'RoleRead' in adminAccess %}
-              <li class="nav-sub-item">
-                <a class="nav-sub-link" href="{% url 'role:index' %}">نقش</a>
-              </li>
-            {% endif %}
-            {% if 'LogRead' in adminAccess %}
-              <li class="nav-sub-item">
-                <a class="nav-sub-link" href="{% url 'log:index' %}">لاگ</a>
-              </li>
-            {% endif %}
-          </ul>
-        </li>
-      {% endif %}
-
-      {% if 'SettingRead' in adminAccess %}
-        <li class="nav-item">
-          <a class="nav-link with-sub" href="#">
-            <span class="shape1"></span>
-            <span class="shape2"></span>
-            <i class="ti-settings sidemenu-icon"></i>
-            <span class="sidemenu-label">مدیریت سایت</span>
-            <i class="angle fe fe-chevron-left"></i>
-          </a>
-          <ul class="nav-sub">
-            <li class="nav-sub-item">
-              <a class="nav-sub-link" href="{% url 'setting:index' %}">تنظیمات</a>
-            </li>
-            <li class="nav-sub-item">
-              <a class="nav-sub-link" href="{% url 'setting:indexSlider' %}">اسلایدر</a>
-            </li>
-          </ul>
-        </li>
-      {% endif %}
-
-      {% comment %} {% if 'PageRead' in adminAccess %}
-        <li class="nav-item">
-          <a class="nav-link with-sub" href="#">
-            <span class="shape1"></span>
-            <span class="shape2"></span>
-            <i class="ti-settings sidemenu-icon"></i>
-            <span class="sidemenu-label">مدیریت صفحات</span>
-            <i class="angle fe fe-chevron-left"></i>
-          </a>
-          <ul class="nav-sub">
-            <li class="nav-sub-item">
-              <a class="nav-sub-link" href="{% url 'pagemanagement:admin_page_list' %}">صفحات</a>
-            </li>
-          </ul>
-        </li>
-      {% endif %} {% endcomment %}
-
-      {% comment %}########################################{% endcomment %}
-      {% comment %}########################################{% endcomment %}
-      {% comment %}########################################{% endcomment %}
-      {% comment %}########################################{% endcomment %}
-      {% comment %}########################################{% endcomment %}
-      {% comment %}########################################{% endcomment %}
-      {% comment %}########################################{% endcomment %}
-
+    {% if 'UserRead' in adminAccess %}
+    <details>
+      <summary>مدیریت کاربران<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary>
       {% if 'UserRead' in adminAccess %}
-        <li class="nav-item">
-          <a class="nav-link with-sub" href="#">
-            <span class="shape1"></span><span class="shape2"></span>
-            <i class="ti-user sidemenu-icon"></i>
-            <span class="sidemenu-label">کاربران</span>
-            <i class="angle fe fe-chevron-left"></i>
-          </a>
-          <ul class="nav-sub">
-            <li class="nav-sub-item">
-              <a class="nav-sub-link" href="{% url 'app_user:user_index' %}">لیست کاربران</a>
-            </li>
-          </ul>
-        </li>
+        <a href="{% url 'app_user:user_index' %}" data-view="app_user:user_index">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21v-2a6 6 0 0 1 12 0v2 M9 3a4 4 0 1 0 .1 0 M17 4q6 4 0 8 M18 14q4 1 4 7"/></svg>کاربران
+        </a>
       {% endif %}
-
-      {% if 'ScoreRuleRead' in adminAccess or 'ScoreLogRead' in adminAccess or 'UserScoreRead' in adminAccess %}
-        <li class="nav-item">
-          <a class="nav-link with-sub" href="#">
-            <span class="shape1"></span><span class="shape2"></span>
-            <i class="ti-star sidemenu-icon"></i>
-            <span class="sidemenu-label">امتیازات</span>
-            <i class="angle fe fe-chevron-left"></i>
-          </a>
-          <ul class="nav-sub">
-            {% if 'ScoreRuleRead' in adminAccess %}
-              <li class="nav-sub-item">
-                <a class="nav-sub-link" href="{% url 'app_score:rule_index' %}">قواعد امتیاز</a>
-              </li>
-            {% endif %}
-            {% if 'UserScoreRead' in adminAccess %}
-              <li class="nav-sub-item">
-                <a class="nav-sub-link" href="{% url 'app_score:user_score_index' %}">امتیاز کاربران</a>
-              </li>
-            {% endif %}
-            {% if 'ScoreLogRead' in adminAccess %}
-              <li class="nav-sub-item">
-                <a class="nav-sub-link" href="{% url 'app_score:log_index' %}">تاریخچه تراکنش‌ها</a>
-              </li>
-            {% endif %}
-          </ul>
-        </li>
+    </details>
+    {% endif %}
+    {% if 'UserScoreRead' in adminAccess or 'ScoreLogRead' in adminAccess or 'ScoreRuleRead' in adminAccess %}
+    <details open>
+      <summary>امتیازات<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary>
+      {% if 'UserScoreRead' in adminAccess %}
+        <a href="{% url 'app_score:user_score_index' %}" data-view="app_score:user_score_index">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v15H3z M3 10h18 M15 15h3"/></svg>امتیازات کاربران
+        </a>
       {% endif %}
-
-      {% if 'GiftRead' in adminAccess or 'GiftOrderRead' in adminAccess %}
-        <li class="nav-item">
-          <a class="nav-link with-sub" href="#">
-            <span class="shape1"></span>
-            <span class="shape2"></span>
-            <i class="ti-settings sidemenu-icon"></i>
-            <span class="sidemenu-label">هدایای باشگاه</span>
-            <i class="angle fe fe-chevron-left"></i>
-          </a>
-          <ul class="nav-sub">
-            {% if 'GiftRead' in adminAccess %}
-              <li class="nav-sub-item">
-                <a class="nav-sub-link" href="{% url 'app_gift:gift_index' %}">هدایا</a>
-              </li>
-            {% endif %}
-            {% if 'GiftOrderRead' in adminAccess %}
-              <li class="nav-sub-item">
-                <a class="nav-sub-link" href="{% url 'app_gift:order_index' %}">سفارشات</a>
-              </li>
-            {% endif %}
-          </ul>
-        </li>
+      {% if 'ScoreLogRead' in adminAccess %}
+        <a href="{% url 'app_score:log_index' %}" data-view="app_score:log_index">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8 M3 5v6h6 M12 7v5l4 2"/></svg>لاگ امتیازگیری
+        </a>
       {% endif %}
-
-      {% if 'PromotionRead' in adminAccess or 'PromotionOrderRead' in adminAccess %}
-        <li class="nav-item">
-          <a class="nav-link with-sub" href="#">
-            <span class="shape1"></span><span class="shape2"></span>
-            <i class="ti-package sidemenu-icon"></i>
-            <span class="sidemenu-label">پک تبلیغاتی</span>
-            <i class="angle fe fe-chevron-left"></i>
-          </a>
-          <ul class="nav-sub">
-            {% if 'PromotionRead' in adminAccess %}
-              <li class="nav-sub-item">
-                <a class="nav-sub-link" href="{% url 'app_promotion:promotion_index' %}">پک‌ها</a>
-              </li>
-            {% endif %}
-            {% if 'PromotionOrderRead' in adminAccess %}
-              <li class="nav-sub-item">
-                <a class="nav-sub-link" href="{% url 'app_promotion:order_index' %}">سفارشات</a>
-              </li>
-            {% endif %}
-          </ul>
-        </li>
+      {% if 'ScoreRuleRead' in adminAccess %}
+        <a href="{% url 'app_score:rule_index' %}" data-view="app_score:rule_index">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z"/></svg>قواعد امتیاز
+        </a>
       {% endif %}
-
-      <!-- اعلانات -->
-      {% if 'NotificationRead' in adminAccess %}
-        <li class="nav-item">
-          <a class="nav-link" href="{% url 'notification:notification_index' %}">
-            <span class="shape1"></span><span class="shape2"></span>
-            <i class="ti-bell sidemenu-icon"></i>
-            <span class="sidemenu-label">اعلانات</span>
-          </a>
-        </li>
+    </details>
+    {% endif %}
+    {% if 'UserRead' in adminAccess or 'ProjectRead' in adminAccess or 'FactorRead' in adminAccess %}
+    <details>
+      <summary>بررسی و تأیید<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary>
+      {% if 'UserRead' in adminAccess %}
+        <a href="{% url 'app_user:certificates' %}" data-view="app_user:certificates">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4z M8 8h8 M8 12h4 M9 16l2 2 5-5"/></svg>مدارک شغلی
+        </a>
       {% endif %}
-
-      <!-- پروژه -->
       {% if 'ProjectRead' in adminAccess %}
-        <li class="nav-item">
-          <a class="nav-link" href="{% url 'project:project_index' %}">
-            <span class="shape1"></span><span class="shape2"></span>
-            <i class="ti-briefcase sidemenu-icon"></i>
-            <span class="sidemenu-label">پروژه‌ها</span>
-          </a>
-        </li>
+        <a href="{% url 'project:project_index' %}" data-view="project:project_index">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7V5h8l2 3h10v12H2z M8 14h8 M12 10v8"/></svg>پروژه‌ها
+        </a>
       {% endif %}
-
-      <!-- فاکتور -->
       {% if 'FactorRead' in adminAccess %}
-        <li class="nav-item">
-          <a class="nav-link" href="{% url 'app_factor:factor_index' %}">
-            <span class="shape1"></span><span class="shape2"></span>
-            <i class="ti-receipt sidemenu-icon"></i>
-            <span class="sidemenu-label">فاکتورها</span>
-          </a>
-        </li>
+        <a href="{% url 'app_factor:factor_index' %}" data-view="app_factor:factor_index">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h14v20l-4-2-3 2-3-2-4 2z M8 7h8 M8 12h8"/></svg>فاکتورها
+        </a>
       {% endif %}
-
-      <!-- آموزش -->
-      {% if 'LearnRead' in adminAccess %}
-        <li class="nav-item">
-          <a class="nav-link" href="{% url 'app_learn:learn_index' %}">
-            <span class="shape1"></span><span class="shape2"></span>
-            <i class="ti-book sidemenu-icon"></i>
-            <span class="sidemenu-label">آموزش‌ها</span>
-          </a>
-        </li>
-      {% endif %}
-
-      <!-- پشتیبانی -->
-      {% if 'SupportRead' in adminAccess %}
-        <li class="nav-item">
-          <a class="nav-link" href="{% url 'app_support:support_index' %}">
-            <span class="shape1"></span><span class="shape2"></span>
-            <i class="ti-headphone-alt sidemenu-icon"></i>
-            <span class="sidemenu-label">پشتیبانی</span>
-          </a>
-        </li>
-      {% endif %}
-
-      <!-- چالش های رزوانه -->
+    </details>
+    {% endif %}
+    {% if 'ChallengeRead' in adminAccess or 'FaqRead' in adminAccess or 'GalleryRead' in adminAccess or 'ReviewRead' in adminAccess or 'UserRead' in adminAccess %}
+    <details>
+      <summary>تعامل و مشارکت<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary>
       {% if 'ChallengeRead' in adminAccess %}
-        <li class="nav-item">
-          <a class="nav-link" href="{% url 'app_challenge:index' %}">
-            <span class="shape1"></span><span class="shape2"></span>
-            <i class="ti-help-alt sidemenu-icon"></i>
-            <span class="sidemenu-label">چالش های رزوانه</span>
-          </a>
-        </li>
+        <a href="{% url 'app_challenge:index' %}" data-view="app_challenge:index">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3z M7 2v6 M17 2v6 M7 14l4 4 6-7"/></svg>چالش‌های روزانه
+        </a>
       {% endif %}
-
-      <!-- بازدید -->
-      {% if 'VisitRead' in adminAccess %}
-        <li class="nav-item">
-          <a class="nav-link with-sub" href="#">
-            <span class="shape1"></span><span class="shape2"></span>
-            <i class="ti-eye sidemenu-icon"></i>
-            <span class="sidemenu-label">بازدید از کارخانه</span>
-            <i class="angle fe fe-chevron-left"></i>
-          </a>
-          <ul class="nav-sub">
-            <li class="nav-sub-item">
-              <a class="nav-sub-link" href="{% url 'app_visit:visit_index' %}">تنظیمات</a>
-            </li>
-            <li class="nav-sub-item">
-              <a class="nav-sub-link" href="{% url 'app_visit:request_index' %}">درخواست ها</a>
-            </li>
-          </ul>
-        </li>
-      {% endif %}
-
-      <!-- گالری -->
-      {% if 'GalleryRead' in adminAccess %}
-        <li class="nav-item">
-          <a class="nav-link" href="{% url 'app_gallery:gallery_index' %}">
-            <span class="shape1"></span><span class="shape2"></span>
-            <i class="ti-gallery sidemenu-icon"></i>
-            <span class="sidemenu-label">گالری</span>
-          </a>
-        </li>
-      {% endif %}
-
-      <!-- بازنگری -->
-      {% if 'ReviewRead' in adminAccess %}
-        <li class="nav-item">
-          <a class="nav-link with-sub" href="#">
-            <span class="shape1"></span><span class="shape2"></span>
-            <i class="ti-reload sidemenu-icon"></i>
-            <span class="sidemenu-label">بازخورد</span>
-            <i class="angle fe fe-chevron-left"></i>
-          </a>
-          <ul class="nav-sub">
-            <li class="nav-sub-item">
-              <a class="nav-sub-link" href="{% url 'app_review:question_index' %}">سوالات</a>
-            </li>
-            <li class="nav-sub-item">
-              <a class="nav-sub-link" href="{% url 'app_review:answer_index' %}">جواب ها</a>
-            </li>
-          </ul>
-        </li>
-      {% endif %}
-
-      <!-- سوالات -->
       {% if 'FaqRead' in adminAccess %}
-        <li class="nav-item">
-          <a class="nav-link with-sub" href="#">
-            <span class="shape1"></span><span class="shape2"></span>
-            <i class="ti-help-alt sidemenu-icon"></i>
-            <span class="sidemenu-label">سوالات متداول</span>
-            <i class="angle fe fe-chevron-left"></i>
-          </a>
-          <ul class="nav-sub">
-            <li class="nav-sub-item">
-              <a class="nav-sub-link" href="{% url 'app_faq:category_index' %}">دسته بندی ها</a>
-            </li>
-            <li class="nav-sub-item">
-              <a class="nav-sub-link" href="{% url 'app_faq:faq_index' %}">سوالات</a>
-            </li>
-            {% comment %} <li class="nav-sub-item">
-              <a class="nav-sub-link" href="{% url 'app_faq:answer_create' %}">جواب ها</a>
-            </li> {% endcomment %}
-          </ul>
-        </li>
+        <a href="{% url 'app_faq:category_index' %}" data-view="app_faq:category_index">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4z M8 8h8 M8 14l3 3 6-6"/></svg>دسته‌بندی پرسش‌ها
+        </a>
       {% endif %}
-    </ul>
-  </div>
-</div>
+      {% if 'FaqRead' in adminAccess %}
+        <a href="{% url 'app_faq:faq_index' %}" data-view="app_faq:faq_index">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15v-4a9 9 0 0 1 18 0v6h-4v-6h4 M3 11h4v6H3z M18 17q0 5-7 4"/></svg>پرسش از اهل فن
+        </a>
+      {% endif %}
+      {% if 'GalleryRead' in adminAccess %}
+        <a href="{% url 'app_gallery:gallery_index' %}" data-view="app_gallery:gallery_index">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3z M4 17l6-6 4 4 3-3 4 5 M16 6a1 1 0 1 0 .1 0"/></svg>گالری
+        </a>
+      {% endif %}
+      {% if 'ReviewRead' in adminAccess %}
+        <a href="{% url 'app_review:topic_index' %}" data-view="app_review:topic_index">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9 M11 20V3 M18 20v-6"/></svg>نظرسنجی‌ها
+        </a>
+      {% endif %}
+      {% if 'ReviewRead' in adminAccess %}
+        <a href="{% url 'app_review:answer_index' %}" data-view="app_review:answer_index">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4z M8 3h8v4H8z M8 12h8 M8 16h6"/></svg>پاسخ‌های نظرسنجی
+        </a>
+      {% endif %}
+      {% if 'UserRead' in adminAccess %}
+        <a href="{% url 'app_user:referrals' %}" data-view="app_user:referrals">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2 M19 6v8 M15 10h8"/></svg>دعوت از همکاران
+        </a>
+      {% endif %}
+    </details>
+    {% endif %}
+    {% if 'LearnRead' in adminAccess or 'SupportRead' in adminAccess or 'NotificationRead' in adminAccess or 'VisitRead' in adminAccess %}
+    <details>
+      <summary>آموزش و پشتیبانی<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary>
+      {% if 'LearnRead' in adminAccess %}
+        <a href="{% url 'app_learn:learn_index' %}" data-view="app_learn:learn_index">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3z M10 8l6 4-6 4z"/></svg>آموزش‌ها
+        </a>
+      {% endif %}
+      {% if 'SupportRead' in adminAccess %}
+        <a href="{% url 'app_support:support_index' %}" data-view="app_support:support_index">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15v-4a9 9 0 0 1 18 0v6h-4v-6h4 M3 11h4v6H3z M18 17q0 5-7 4"/></svg>پشتیبانی
+        </a>
+      {% endif %}
+      {% if 'NotificationRead' in adminAccess %}
+        <a href="{% url 'notification:notification_index' %}" data-view="notification:notification_index">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18l-3-4V9a6 6 0 0 0-12 0v5z M10 21h4"/></svg>اعلانات
+        </a>
+      {% endif %}
+      {% if 'VisitRead' in adminAccess %}
+        <a href="{% url 'app_visit:visit_index' %}" data-view="app_visit:visit_index">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V4h4v9l7-5v5l7-5v13z"/></svg>بازدید از کارخانه
+        </a>
+      {% endif %}
+      {% if 'VisitRead' in adminAccess %}
+        <a href="{% url 'app_visit:request_index' %}" data-view="app_visit:request_index">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4z M8 3h8v4H8z M8 12h8 M8 16h6"/></svg>درخواست‌های بازدید
+        </a>
+      {% endif %}
+    </details>
+    {% endif %}
+    {% if 'GiftRead' in adminAccess or 'GiftOrderRead' in adminAccess or 'PromotionRead' in adminAccess or 'PromotionOrderRead' in adminAccess %}
+    <details>
+      <summary>اقلام و هدایا<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary>
+      {% if 'GiftRead' in adminAccess %}
+        <a href="{% url 'app_gift:gift_index' %}" data-view="app_gift:gift_index">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v5H3z M5 13v8h14v-8 M12 8v13 M12 8C1 8 7-3 12 8C17-3 23 8 12 8"/></svg>هدایا
+        </a>
+      {% endif %}
+      {% if 'GiftOrderRead' in adminAccess %}
+        <a href="{% url 'app_gift:order_index' %}" data-view="app_gift:order_index">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4z M8 3h8v4H8z M8 12h8 M8 16h6"/></svg>سفارش‌های هدایا
+        </a>
+      {% endif %}
+      {% if 'PromotionRead' in adminAccess %}
+        <a href="{% url 'app_promotion:promotion_index' %}" data-view="app_promotion:promotion_index">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v5H3z M5 13v8h14v-8 M12 8v13 M12 8C1 8 7-3 12 8C17-3 23 8 12 8"/></svg>اقلام تبلیغاتی
+        </a>
+      {% endif %}
+      {% if 'PromotionOrderRead' in adminAccess %}
+        <a href="{% url 'app_promotion:order_index' %}" data-view="app_promotion:order_index">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4z M8 3h8v4H8z M8 12h8 M8 16h6"/></svg>سفارش‌های تبلیغاتی
+        </a>
+      {% endif %}
+    </details>
+    {% endif %}
+    {% if 'SettingRead' in adminAccess %}
+    <details>
+      <summary>تنظیمات سایت<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary>
+      {% if 'SettingRead' in adminAccess %}
+        <a href="{% url 'setting:indexSlider' %}" data-view="setting:indexSlider">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3z M4 17l6-6 4 4 3-3 4 5 M16 6a1 1 0 1 0 .1 0"/></svg>اسلایدرها
+        </a>
+      {% endif %}
+      {% if 'SettingRead' in adminAccess %}
+        <a href="{% url 'setting:index' %}" data-view="setting:index">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18 M3 12h18 M3 18h18 M8 4v4 M17 10v4 M10 16v4"/></svg>تنظیمات عمومی
+        </a>
+      {% endif %}
+    </details>
+    {% endif %}
+    {% if 'AdminRead' in adminAccess or 'RoleRead' in adminAccess %}
+    <details>
+      <summary>مدیران سایت<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary>
+      {% if 'AdminRead' in adminAccess %}
+        <a href="{% url 'app_user:manager_index' %}" data-view="app_user:manager_index">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21v-2a6 6 0 0 1 12 0v2 M9 3a4 4 0 1 0 .1 0 M17 4q6 4 0 8 M18 14q4 1 4 7"/></svg>مدیران
+        </a>
+      {% endif %}
+      {% if 'RoleRead' in adminAccess %}
+        <a href="{% url 'role:index' %}" data-view="role:index">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 4v6q0 6-9 10-9-4-9-10V6z M8 12l3 3 5-6"/></svg>نقش‌ها
+        </a>
+      {% endif %}
+      {% if 'LogRead' in adminAccess %}
+        <a href="{% url 'log:index' %}" data-view="log:index">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8 M3 5v6h6 M12 7v5l4 2"/></svg>لاگ
+        </a>
+      {% endif %}
+    </details>
+    {% endif %}
+  </nav>
+</aside>
+<button id="az-shade" type="button" aria-label="بستن منو" hidden></button>

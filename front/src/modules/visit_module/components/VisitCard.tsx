@@ -1,6 +1,6 @@
 // src/modules/visit_module/components/VisitTimeline.tsx
 
-import { convertToJalaliDate } from "../../../shared/utils/date";
+
 import type { RequestVisit } from "../interface/visit.types";
 
 export default function VisitCard({ visit }: { visit: RequestVisit }) {
@@ -15,14 +15,15 @@ export default function VisitCard({ visit }: { visit: RequestVisit }) {
                     </p>
                </div>
                <div className="vsc-row color-primary fs-12">
+                    <strong className="text-break">{visit.visit.title}</strong>
+               </div>
+               <div className="vsc-row color-primary fs-12">
                     <span>تاریخ بازدید:</span>
-                    <span className="fs-11">دوشنبه : {convertToJalaliDate(visit.visit.date)}</span>
+                    <span className="fs-11">{visit.visit.date ? new Date(visit.visit.date).toLocaleString("fa-IR", { timeZone:"Asia/Tehran", weekday:"long", year:"numeric", month:"long", day:"numeric", hour:"2-digit", minute:"2-digit" }) : "—"}</span>
                </div>
                <div className="vsc-row color-primary fs-12">
                     <span>تعداد بازدید کننده:</span>
-                    {visit.companion &&
-                         <span className="fs-11">2نفر (شما و یک همراه)</span>
-                    }
+                    <span className="fs-11">{visit.have_companion ? "۲ نفر (شما و یک همراه)" : "۱ نفر"}</span>
                </div>
           </>
      );

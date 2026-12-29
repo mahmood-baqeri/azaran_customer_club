@@ -1,155 +1,118 @@
-# Path: applications/role/views.py
+from collections import Counter, defaultdict
 
-from django.shortcuts import render, redirect
-from django.urls import reverse
 from django.contrib import messages
-from django.http import HttpResponse, JsonResponse
-import uuid
-import json
-import random
-from django.db.models import Q
 from django.core.paginator import Paginator
+from django.db import IntegrityError, transaction
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
+
 from applications.core.decorators import is_admin_required
 from applications.core.requiredAccess import RequiredAccess
-from applications.core.utils import redirect_back
-from applications.role.models import Role, Actions, formFields
+from applications.core.utils import response_msg
 from applications.user.models import User
+from .models import Actions, Role
+
+
+GROUPS = {
+    "Admin": "مدیران", "User": "اعضا", "Backend": "پنل مدیریت", "Role": "نقش‌ها",
+    "Log": "گزارش فعالیت", "Setting": "تنظیمات", "Page": "صفحات", "Gift": "هدایا",
+    "GiftOrder": "سفارش هدایا", "Promotion": "اقلام تبلیغاتی", "PromotionOrder": "سفارش اقلام",
+    "ScoreRule": "قوانین امتیاز", "ScoreLog": "سوابق امتیاز", "UserScore": "امتیاز اعضا",
+    "Notification": "اعلان‌ها", "Project": "پروژه‌ها", "Factor": "فاکتورها", "Learn": "آموزش",
+    "Gallery": "گالری", "Faq": "سؤالات متداول", "Review": "نظرسنجی", "Support": "پشتیبانی",
+    "Visit": "بازدید از کارخانه", "Challenge": "چالش‌ها",
+}
+
+
+def assignments():
+    counts = Counter()
+    for ids in User.objects.filter(role_ids__isnull=False).exclude(role_ids=[]).values_list("role_ids", flat=True).iterator():
+        counts.update(set(map(str, ids or [])))
+    return counts
 
 
 @is_admin_required
 def index(request):
-    RequiredAccess(request, 'RoleRead')
-    
-    data = {}
-    data["pageTitle"] = 'نقش ها'
-    data["newUrl"] = reverse('role:create')
-    data["searchUrl"] = reverse('role:index')
+    RequiredAccess(request, "RoleRead")
+    q = request.GET.get("q", "").strip()
+    roles = Role.objects.filter(title__icontains=q) if q else Role.objects.all()
+    roles = roles.order_by("id" if request.GET.get("sort") == "asc" else "-id")
+    try:
+        size = max(1, min(100, int(request.GET.get("count", 10))))
+    except ValueError:
+        size = 10
+    page = Paginator(roles, size).get_page(request.GET.get("page"))
+    counts = assignments()
+    actions = dict(Actions.objects.values_list("pk", "title"))
+    for role in page:
+        role.users = counts[str(role.pk)]
+        role.labels = [actions[i] for i in role.action_ids if i in actions]
+    return render(request, "pages/role/index.html", {"page": page})
 
-    data["paginateUrl"] = ''
 
-    allRole = Role.objects.all()
-    if request.GET.get('q'):
-        data["paginateUrl"] = f"q={request.GET.get('q')}&"
-        allRole = allRole.filter(title__icontains=request.GET.get('q'))
-
-    data["paginateUrl"] += f"count={request.GET.get('count')}&"
-    data["paginateUrl"] += f"sort={request.GET.get('sort')}&"
-    if request.GET.get('sort') == 'asc':
-        allRole = allRole.order_by('id')
-    if request.GET.get('sort') == 'desc':
-        allRole = allRole.order_by('-id')
-
-    data["searchCount"] = (int(request.GET.get('count')) if request.GET.get('count').isnumeric() else 10) if request.GET.get('count') else 10
-    paginator = Paginator(allRole, data["searchCount"])
-    page_number = request.GET.get('page')
-    data["all"] = paginator.get_page(page_number)
-    data["total"] = allRole.count
-
-    data["searchSort"] = request.GET.get('sort')
-    data["searchText"] = request.GET.get('q') if request.GET.get('q') else ''
-
-    data["faFields"] = ['نام']
-    data["EnFields"] = ['title']
-    data["editUrl"] = 'role:update'
-    data["deleteUrl"] = 'role:delete'
-
-    return render(request, "pages/all.html", {"data": data})
+def editor(request, role=None):
+    groups = defaultdict(list)
+    valid = set()
+    for action in Actions.objects.order_by("model", "pk"):
+        groups[GROUPS.get(action.model, action.model or "سایر")].append(action)
+        valid.add(action.pk)
+    title = role.title if role else ""
+    selected = set(role.action_ids if role else [])
+    error = ""
+    if request.method == "POST":
+        title = request.POST.get("title", "").strip()
+        submitted = set(request.POST.getlist("actions"))
+        selected = {i for i in valid if str(i) in submitted}
+        if not title or len(title) > 255:
+            error = "عنوان نقش باید بین ۱ تا ۲۵۵ نویسه باشد."
+        elif role and role.title == "مدیر عامل" and title != role.title:
+            error = "نام این نقش قابل تغییر نیست."
+        elif len(selected) != len(submitted) or request.POST.get("complete") != "1":
+            error = "فهرست دسترسی‌ها معتبر نیست. صفحه را دوباره باز کنید."
+        elif Role.objects.exclude(pk=role.pk if role else None).filter(title=title).exists():
+            error = "این عنوان قبلاً ثبت شده است."
+        else:
+            try:
+                with transaction.atomic():
+                    target = Role.objects.select_for_update().get(pk=role.pk) if role else Role()
+                    target.title = title
+                    target.action_ids = sorted(selected)
+                    target.save()
+            except (IntegrityError, Role.DoesNotExist):
+                error = "ذخیره انجام نشد. فهرست نقش‌ها را دوباره بررسی کنید."
+            else:
+                response_msg(request, messages.SUCCESS, "نقش با موفقیت ذخیره شد.")
+                return redirect("role:index")
+    return render(request, "pages/role/editor.html", {
+        "role": role, "title": title, "groups": groups.items(),
+        "selected": selected, "error": error,
+    })
 
 
 @is_admin_required
 def create(request):
-    RequiredAccess(request, 'RoleCreate')
-    data = {}
-    data["pageTitle"] = 'اضافه کردن نقش جدید'
-    data["backUrl"] = reverse('role:index')
-    data["storeUrl"] = reverse('role:create')
-    data["items"] = formFields(request.POST)
-
-    if request.method == "POST":
-        title = request.POST.get('title')
-
-        if title == '':
-            messages.add_message(request, messages.ERROR, json.dumps({'text': 'عنوان الزامیست'}))
-
-        else:
-            ids = []
-            for x in range(1000):
-                item = f"action_id#{x}"
-                if request.POST.get(item):
-                    ids.append(x)
-
-            role = Role.objects.filter(title=title).first()
-            if role:
-                messages.add_message(request, messages.ERROR, json.dumps({'text': 'این نقش قبلا ایجاد شده است'}))
-
-            else:
-                role = Role(
-                    title=title,
-                    action_ids=ids
-                )
-                role.save()
-                messages.add_message(request, messages.SUCCESS, json.dumps({'text': 'نقش با موفقیت ایجاد شد'}))
-                return redirect('role:index')
-
-    return render(request, "pages/form.html", {"data": data})
+    RequiredAccess(request, "RoleCreate")
+    return editor(request)
 
 
 @is_admin_required
 def update(request, id):
-    RequiredAccess(request, 'RoleUpdate')
-    role = Role.objects.filter(id=id).first()
-    if role is None:
-        messages.add_message(request, messages.ERROR, json.dumps({'text': 'نقش یافت نشد'}))
-        return redirect_back(request)
-
-    data = {}
-    data["pageTitle"] = 'بروزرسانی نقش'
-    data["backUrl"] = reverse('role:index')
-    data["storeUrl"] = reverse('role:update', kwargs={"id": role.id})
-    data["items"] = formFields(request.POST, role)
-
-    if request.method == "POST":
-        title = request.POST.get('title')
-
-        if title == '':
-            messages.add_message(request, messages.ERROR, json.dumps({'text': 'عنوان الزامیست'}))
-        else:
-            if Role.objects.filter(title=title).exclude(id=id).first():
-                messages.add_message(request, messages.ERROR, json.dumps({'text': 'عنوان قبلا استفاده شده است'}))
-            else:
-                if role.title in ["مدیر عامل"] and title != role.title:
-                    messages.add_message(request, messages.ERROR, json.dumps({'text': 'عنوان قابل ویرایش نیست'}))
-                else:
-                    ids = []
-                    for x in range(1000):
-                        item = f"action_id#{x}"
-                        if request.POST.get(item):
-                            ids.append(x)
-
-                    role.action_ids = ids
-                    role.title = title
-                    role.save()
-
-                    messages.add_message(request, messages.SUCCESS, json.dumps({'text': 'نقش با موفقیت بروزرسانی شد'}))
-                    return redirect('role:index')
-
-    return render(request, "pages/form.html", {"data": data})
+    RequiredAccess(request, "RoleUpdate")
+    return editor(request, get_object_or_404(Role, pk=id))
 
 
 @is_admin_required
+@require_POST
+@transaction.atomic
 def delete(request, id):
-    RequiredAccess(request, 'RoleDelete')
-    if request.method == "POST":
-        role = Role.objects.filter(id=id).first()
-        if role is None:
-            messages.add_message(request, messages.ERROR, json.dumps({'text': 'نقش یافت نشد'}))
-
-        if role.title in ["مدیر عامل"]:
-            messages.add_message(request, messages.ERROR, json.dumps({'text': 'این نقش قابل حذف نیست'}))
-        else:
-            role.delete()
-            messages.add_message(request, messages.SUCCESS, json.dumps({'text': 'نقش با موفقیت حذف شد'}))
+    RequiredAccess(request, "RoleDelete")
+    role = get_object_or_404(Role.objects.select_for_update(), pk=id)
+    if role.title == "مدیر عامل":
+        response_msg(request, messages.ERROR, "نقش مدیر عامل قابل حذف نیست.")
+    elif assignments()[str(id)]:
+        response_msg(request, messages.ERROR, "ابتدا این نقش را از حساب‌های مرتبط بردارید.")
     else:
-        messages.add_message(request, messages.ERROR, json.dumps({'text': 'درخواست نا معتبر است'}))
+        role.delete()
+        response_msg(request, messages.SUCCESS, "نقش حذف شد.")
+    return redirect("role:index")
 
-    return redirect('role:index')

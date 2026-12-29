@@ -16,8 +16,8 @@ def sliders_for_audience(nature):
         audiences.append(nature)
     return list(
         Slider.objects.filter(is_active=True, audience__in=audiences)
-        .order_by("id")
-        .values("id", "title", "paragraph", "photo", "audience")
+        .order_by("position", "id")
+        .values("id", "title", "paragraph", "photo", "audience", "destination", "position")
     )
 
 

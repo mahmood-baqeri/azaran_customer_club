@@ -98,6 +98,8 @@ def approve_factor(
     admin: User,
     *,
     auto_award: bool = True,
+    manual_points: int | None = None,
+    note: str = "",
 ) -> Factor:
     factor = (
         Factor.objects
@@ -117,18 +119,23 @@ def approve_factor(
     if auto_award and (factor.amount is None or factor.amount <= 0):
         raise FactorError("برای تأیید فاکتور، مبلغ فاکتور باید ثبت شده باشد")
 
+    if manual_points is not None:
+        if factor.user.deleted_at:
+            raise FactorError("عضو حذف شده است.")
+        if not 1 <= manual_points <= 2147483647:
+            raise FactorError("امتیاز باید عدد صحیح مثبت باشد.")
     factor.status = Factor.Status.APPROVED
     factor.approved_by = admin
     factor.approved_at = timezone.now()
     factor.save(update_fields=["status", "approved_by", "approved_at"])
 
     if auto_award:
-        _award_factor_scores(factor)
+        _award_factor_scores(factor, manual_points, note)
 
     return factor
 
 
-def _award_factor_scores(factor: Factor) -> None:
+def _award_factor_scores(factor: Factor, manual_points=None, note="") -> None:
     """
     امتیاز INVOICE به ثبت‌کننده.
     base_value = مبلغ فاکتور → PERCENT در ScoreRule.
@@ -143,9 +150,14 @@ def _award_factor_scores(factor: Factor) -> None:
         extra={
             "factor_id": factor.id,
             "invoice_amount": int(factor.amount),
+            "review_note": note,
         },
-        strict=True,
+        amount_override=manual_points,
+        created_by=factor.approved_by,
+        source=UserScoreLog.Source.ADMIN,
     )
+    if manual_points is not None and (not owner_log or owner_log.amount != manual_points):
+        raise FactorError("امتیاز ثبت نشد. وضعیت و قوانین امتیازدهی را بررسی کنید.")
 
     logger.info(
         "INVOICE award: factor=%s user=%s amount=%s points=%s",

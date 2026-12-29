@@ -1,83 +1,12 @@
-<!-- Path: templates/pages/score/all_user_scores.html -->
-
-{% extends 'layout/app.html' %}
-{% load static %}
-{% load customTags %}
-
-{% block title %}
-  {{ data.pageTitle }}
-{% endblock %}
-
-{% block content %}
-  <div class="main-content side-content pt-0">
-    <div class="container-fluid">
-      <div class="inner-body">
-        {% include 'layout/pageHeader.html' %}
-
-        <div class="card custom-card">
-          <div class="card-body">
-            {% if data.searchUrl %}
-              {% include 'components/filter_form.html' %}
-            {% endif %}
-
-            <div class="table-responsive mt-3">
-              <table class="table-hover align-middle table text-nowrap table-striped mg-b-0">
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>کاربر</th>
-                    <th>موبایل</th>
-                    <th>موجودی فعلی</th>
-                    <th>کل کسب</th>
-                    <th>کل مصرف</th>
-                    <th>سطح</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {% for u in data.all %}
-                    <tr>
-                      <td>{{ u.id }}</td>
-                      <td>{{ u.full_name }}</td>
-                      <td>
-                        <span style="direction:ltr">{{ u.mobile }}</span>
-                      </td>
-                      <td>
-                        <strong class="{% if u.relation_score.current_balance > 0 %}text-success{% endif %}">{{ u.relation_score.current_balance|default:'0' }}</strong>
-                      </td>
-                      <td class="text-info">{{ u.relation_score.total_earned|default:'0' }}</td>
-                      <td class="text-danger">{{ u.relation_score.total_spent|default:'0' }}</td>
-                      <td>
-                        {% if u.is_ostadkar %}
-                          <span class="badge bg-primary">استادکار</span>
-                        {% else %}
-                          <span class="badge bg-secondary">کاردان</span>
-                        {% endif %}
-                      </td>
-                      <td>
-                        <a href="{% url 'app_score:user_score_detail' u.id %}" class="btn btn-sm btn-outline-primary">جزئیات</a>
-                      </td>
-                    </tr>
-                  {% empty %}
-                    <tr>
-                      <td colspan="8" class="text-center text-muted py-4">کاربری یافت نشد</td>
-                    </tr>
-                  {% endfor %}
-                </tbody>
-              </table>
-
-              {% if data.searchCount %}
-                <div class="paginateSection">
-                  {% include 'components/pagination.html' with all=data.all %}
-                </div>
-              {% endif %}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-{% endblock %}
-
-{% block js %}
+{% extends "pages/score/report.html" %}
+{% block rows %}
+<thead><tr><th>عضو</th><th>موبایل</th><th>کل امتیاز کسب‌شده</th><th>خرج‌شده</th><th>مانده</th><th>سطح</th><th></th></tr></thead>
+<tbody>{% for person in page %}
+<tr>
+<td><a data-editor class="person" href="{% url 'app_score:user_score_detail' person.pk %}"><span class="avatar">{{ person.full_name|first }}</span>{{ person.full_name }}</a><small data-num>کد {{ person.referral_code|default:"—" }}</small></td>
+<td data-num>{{ person.mobile }}</td><td data-quantity>{{ person.earned }}</td><td data-quantity>{{ person.spent }}</td><td><b class="{% if person.balance < 0 %}bad{% else %}good{% endif %}" data-quantity>{{ person.balance }}</b></td>
+<td><span class="tag score-info">{{ person.level_info.current_level_display }}</span></td>
+<td>{% if 'ScoreLogRead' in adminAccess %}<a class="link" data-ledger href="{% url 'app_score:log_index' %}?user={{ person.pk }}&amp;tab=all&amp;back={{ request.GET.urlencode|urlencode }}">ریز تراکنش‌ها</a>{% else %}<a class="link" data-editor href="{% url 'app_score:user_score_detail' person.pk %}">جزئیات</a>{% endif %}</td>
+</tr>
+{% empty %}<tr><td colspan="7" class="inside">عضوی با این مشخصات پیدا نشد.</td></tr>{% endfor %}</tbody>
 {% endblock %}

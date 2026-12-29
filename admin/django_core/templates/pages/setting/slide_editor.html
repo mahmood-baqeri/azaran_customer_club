@@ -1,0 +1,19 @@
+{% extends "pages/setting/base.html" %}
+{% block settings %}
+<form data-editor-body class="editor box site-editor" method="post" enctype="multipart/form-data" action="{{ request.path }}">
+{% csrf_token %}
+<div class="head"><h2 id="editor-title">اسلایدر صفحهٔ اصلی</h2><a class="close" href="{{ slides }}" data-back aria-label="بستن">×</a></div>
+<div class="inside grid">
+{% if error %}<p class="full bad" role="alert">{{ error }}</p>{% endif %}
+<label class="full">عنوان بنر<input name="title" value="{{ values.title }}" maxlength="255" required></label>
+<label>مخاطب<select name="audience">{% for key,name in roles %}<option value="{{ key }}" {% if values.audience == key %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+<label>مقصد<select name="destination" required><option value="">انتخاب مقصد</option>
+{% for key,name in destinations %}<option value="{{ key }}" {% if values.destination == key %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+<label>وضعیت<select name="is_active"><option value="1">فعال</option><option value="0" {% if not values.is_active %}selected{% endif %}>غیرفعال</option></select></label>
+<label>ترتیب نمایش<input type="number" min="1" max="{{ limit }}" required name="position" value="{{ values.position }}"></label>
+<label class="full">تصویر بنر<input type="file" name="photo" accept="image/png,image/webp,image/jpeg" {% if not slide.photo %}required{% endif %}><small>JPG، PNG یا WebP تا ۵ مگابایت</small></label>
+<img class="full site-preview" data-site-preview {% if slide.photo %}src="{{ slide.photo.url }}"{% else %}hidden{% endif %} alt="پیش‌نمایش بنر">
+</div>
+<footer><button class="primary">ذخیره</button><a class="btn" data-back href="{{ slides }}">انصراف</a></footer>
+</form>
+{% endblock %}

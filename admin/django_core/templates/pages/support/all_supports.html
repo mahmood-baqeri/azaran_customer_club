@@ -1,118 +1,39 @@
-<!-- Path: templates/pages/support/all_supports.html -->
-
-{% extends 'layout/app.html' %}
-{% load static %}
-{% load customTags %}
-
-{% block title %}
-  {{ data.pageTitle }}
-{% endblock %}
-
-{% block content %}
-  <div class="main-content side-content pt-0">
-    <div class="container-fluid">
-      <div class="inner-body">
-        {% include 'layout/pageHeader.html' %}
-
-        <div class="card custom-card">
-          <div class="card-body">
-            {% if data.searchUrl %}
-              {% include 'components/filter_form.html' %}
-            {% endif %}
-
-            <div class="table-responsive mt-3">
-              <table class="table-hover align-middle mt-3 table text-nowrap text-md-nowrap table-striped mg-b-0">
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>موضوع</th>
-                    <th>کاربر</th>
-                    <th>دسته</th>
-                    <th>اولویت</th>
-                    <th>وضعیت</th>
-                    <th>پیام‌ها</th>
-                    <th>آخرین پیام</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {% for t in data.all %}
-                    <tr>
-                      <td>
-                        {{ t.id }}
-                        {% if t.messages.count and not t.status == 'closed' %}
-                          {# نشانگر نخوانده #}
-                          {% with unread=t.messages.all %}
-                            {# overkill — از field استفاده نمی‌کنیم چون N+1 #}
-                          {% endwith %}
-                        {% endif %}
-                      </td>
-                      <td>
-                        <strong>{{ t.subject|truncatechars:40 }}</strong>
-                      </td>
-                      <td>
-                        <a href="{% url 'app_user:user_detail' t.user.id %}" class="text-decoration-none">{{ t.user.full_name }}</a>
-                        <br />
-                        <small class="text-muted" style="direction:ltr">{{ t.user.mobile }}</small>
-                      </td>
-                      <td>
-                        <small>{{ t.get_category_display }}</small>
-                      </td>
-                      <td>
-                        {% if t.priority == 'urgent' %}
-                          <span class="badge badge-danger"><i class="fe fe-alert-octagon mr-1"></i>فوری</span>
-                        {% elif t.priority == 'high' %}
-                          <span class="badge badge-warning"><i class="fe fe-arrow-up mr-1"></i>زیاد</span>
-                        {% elif t.priority == 'normal' %}
-                          <span class="badge badge-info"><i class="fe fe-minus mr-1"></i>عادی</span>
-                        {% else %}
-                          <span class="badge badge-secondary"><i class="fe fe-arrow-down mr-1"></i>کم</span>
-                        {% endif %}
-                      </td>
-                      <td>
-                        {% if t.status == 'open' %}
-                          <span class="badge badge-warning"><i class="fe fe-inbox mr-1"></i>باز</span>
-                        {% elif t.status == 'in_progress' %}
-                          <span class="badge badge-primary"><i class="fe fe-refresh-cw mr-1"></i>در حال بررسی</span>
-                        {% elif t.status == 'resolved' %}
-                          <span class="badge badge-success"><i class="fe fe-check mr-1"></i>حل شده</span>
-                        {% else %}
-                          <span class="badge badge-secondary"><i class="fe fe-lock mr-1"></i>بسته</span>
-                        {% endif %}
-                      </td>
-                      <td>
-                        <small class="text-muted">{{ t.msg_count }} پیام</small>
-                      </td>
-                      <td>
-                        <small>{{ t.last_message_at|date:'Y/m/d H:i' }}</small>
-                      </td>
-                      <td class="text-right">
-                        <a href="{% url 'app_support:support_detail' t.id %}" class="btn btn-sm btn-outline-primary"><i class="fe fe-message-square mr-1"></i> چت</a>
-                      </td>
-                    </tr>
-                  {% empty %}
-                    <tr>
-                      <td colspan="9" class="text-center text-muted py-4">
-                        <i class="fe fe-inbox d-block mb-2" style="font-size:2rem;"></i>
-                        تیکتی یافت نشد
-                      </td>
-                    </tr>
-                  {% endfor %}
-                </tbody>
-              </table>
-
-              {% if data.searchCount %}
-                <div class="paginateSection">
-                  {% include 'components/pagination.html' with all=data.all %}
-                </div>
-              {% endif %}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-{% endblock %}
-{% block js %}
-
+{% extends "pages/support/base.html" %}
+{% block tickets %}
+<h1>پشتیبانی</h1>
+<p>پاسخ به درخواست‌ها و پیگیری گفت‌وگوهای اعضا</p>
+<div class="bar">
+  <input type="search" data-search value="{{ query }}" maxlength="150" aria-label="جست‌وجوی تیکت" placeholder="موضوع، متن پیام، نام یا موبایل عضو…">
+  <button data-open="ticket-filters" data-num>فیلترها{% if chips %} ({{ chips|length }}){% endif %}</button>
+  <a class="btn" href="{% url 'app_support:support_export' %}{% querystring page=None %}">خروجی اکسل</a>
+  {% if 'SupportCreate' in adminAccess %}<a class="btn primary" data-editor href="{% url 'app_support:support_create' %}">＋ تیکت جدید</a>{% endif %}
+</div>
+{% if chips or filters.errors %}<div class="row">{% for chip in chips %}<span class="tag" data-num>{{ chip }}</span>{% endfor %}<a class="link" href="{{ tickets_url }}">پاک کردن</a></div>{% endif %}
+<nav class="tabs">
+  <a href="{% querystring status=None page=None %}" {% if not state %}class="on"{% endif %}>همه</a>
+  {% for key,title,count in tabs %}<a href="{% querystring status=key page=None %}" {% if key == state %}class="on"{% endif %}>{{ title }} <span data-num>{{ count }}</span></a>{% endfor %}
+</nav>
+<div class="box"><table class="ticket-table">
+  <thead><tr><th>موضوع</th><th>عضو</th><th>دسته‌بندی</th><th>اولویت</th><th>وضعیت</th><th>آخرین پیام</th><th></th></tr></thead>
+  <tbody>{% for t in page %}
+    <tr>
+      <td><b>{{ t.subject }}</b><small data-num>کد {{ t.pk }} · {{ t.msg_count }} پیام{% if t.unread %} · خوانده نشده{% endif %}</small></td>
+      <td>{{ t.user.full_name }}{% if t.user.full_name != t.user.mobile %}<small data-num>{{ t.user.mobile }}</small>{% endif %}</td>
+      <td>{{ t.get_category_display }}</td>
+      <td>{% if t.priority == 'urgent' %}<span class="tag bad">فوری</span>{% else %}{{ t.get_priority_display }}{% endif %}</td>
+      <td><span class="tag {% if t.status == 'open' %}wait{% elif t.status == 'resolved' %}good{% elif t.status == 'in_progress' %}link{% endif %}">{{ t.get_status_display }}</span></td>
+      <td><time datetime="{{ t.last_message_at|date:'c' }}"></time><small data-num>{{ t.last_message_at|date:"H:i" }}</small></td>
+      <td><a class="link" data-editor href="{% url 'app_support:support_detail' t.pk %}">گفت‌وگو</a></td>
+    </tr>
+  {% empty %}<tr><td colspan="7">تیکتی یافت نشد.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "pages/user/_pager.html" with unit="مورد" %}
+<dialog id="ticket-filters" {% if filters.errors %}data-errors{% endif %}>
+  <form method="get" class="ticket">
+    <div class="head"><h2>فیلترهای پشتیبانی</h2><button class="close" type="button" aria-label="بستن" data-close>×</button></div>
+    <input type="hidden" name="q" value="{{ query }}"><input type="hidden" name="status" value="{{ state }}">
+    <div class="inside grid">{% for field in filters %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}</div>
+    <footer><button class="primary">اعمال فیلترها</button><a class="link" href="{{ tickets_url }}">حذف فیلترها</a></footer>
+  </form>
+</dialog>
 {% endblock %}

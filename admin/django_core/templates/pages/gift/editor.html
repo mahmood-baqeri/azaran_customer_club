@@ -1,0 +1,21 @@
+{% extends "pages/gift/base.html" %}
+{% block gifts %}
+<form class="editor box" data-editor-body enctype="multipart/form-data" method="post" action="{{ request.path }}">
+{% csrf_token %}
+<div class="head"><h2 id="editor-title">{% if gift %}ویرایش هدیه{% else %}افزودن هدیه{% endif %}</h2><a class="close" data-back href="{{ gifts }}" aria-label="بستن">×</a></div>
+<div class="inside grid">
+{% for error in errors %}<p role="alert" class="bad full">{{ error }}</p>{% endfor %}
+{% if gift %}<input type="hidden" name="version" value="{{ gift.updated_at.isoformat }}"><input type="hidden" name="original_stock" value="{{ gift.stock }}">{% endif %}
+<label>عنوان هدیه<input required name="title" maxlength="200" value="{{ values.title }}"></label>
+<label>گروه اعضا<select name="for_user" required>{% for key,label in choices %}<option value="{{ key }}" {% if key == values.for_user %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+<label>ارزش (امتیاز)<input name="azar_value" inputmode="numeric" required value="{{ values.azar_value }}"></label>
+<label>موجودی (عدد)<input name="stock" inputmode="numeric" required value="{{ values.stock }}"></label>
+<label class="full">توضیحات<textarea name="description">{{ values.description|default:"" }}</textarea></label>
+<label>تصویر اصلی<input type="file" name="photo" accept="image/png,image/webp,image/jpeg">{% if gift.photo %}<img class="gift-photo" alt="تصویر فعلی" src="{{ gift.photo.url }}">{% endif %}</label>
+<label>تصاویر بیشتر<input type="file" multiple name="gallery" accept="image/png,image/webp,image/jpeg"></label>
+<small class="full">JPG، PNG یا WebP · حداکثر ۵ مگابایت برای هر تصویر</small>
+{% if gift.gallery %}<div class="row full">{% for path in gift.gallery %}<label class="check"><img class="gift-photo" src="{{ media }}{{ path }}" alt=""><input type="checkbox" name="remove" value="{{ path }}">حذف</label>{% endfor %}</div>{% endif %}
+<label class="check"><input type="checkbox" name="is_active" {% if values.is_active %}checked{% endif %}>فعال در ویترین</label>
+</div><footer><button class="primary">ذخیره</button><a class="btn" data-back href="{{ gifts }}">انصراف</a></footer>
+</form>
+{% endblock %}

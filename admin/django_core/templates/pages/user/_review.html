@@ -1,0 +1,44 @@
+<dialog id="certificate-{{ cert.pk }}" aria-labelledby="title-{{ cert.pk }}">
+  <form method="post" data-review action="{% url 'app_user:user_certificate_approve' cert.user_id cert.pk %}" data-reject="{% url 'app_user:user_certificate_reject' cert.user_id cert.pk %}">
+    {% csrf_token %}
+    {% if page %}
+      <input type="hidden" name="origin" value="queue"><input type="hidden" name="page" value="{{ page.number }}">
+      <input type="hidden" name="q" value="{{ query }}"><input type="hidden" name="status" value="{{ state }}">
+    {% endif %}
+    <div class="head"><h2 id="title-{{ cert.pk }}">مدرک شغلی شماره <span data-num>{{ cert.pk }}</span></h2>
+      <button type="button" class="close" data-close aria-label="بستن">×</button>
+    </div>
+    <div class="inside">
+      <div class="row"><a class="person" href="{% url 'app_user:user_detail' cert.user_id %}"><span class="avatar">{{ owner.full_name|first }}</span>{{ owner.full_name }}</a>
+        {% include "pages/user/_status.html" %}<small data-num>{{ cert.created_at_jalali }}</small>
+      </div>
+      <small>{{ owner.get_nature_display }} · کد باشگاه {{ owner.referral_code|default:"—" }} · <span data-num>{{ owner.mobile }}</span></small>
+      <div class="grid proof">
+        <div>
+          <h3>{{ cert.get_type_display }}</h3>
+          {% if cert.file %}
+            {% if cert.file.name|lower|slice:"-4:" == ".pdf" %}
+              <a class="btn" href="{{ cert.file.url }}" target="_blank" rel="noopener">مشاهده فایل PDF</a>
+            {% else %}
+              <button type="button" data-zoom><img data-src="{{ cert.file.url }}" alt="تصویر مدرک"><span>بزرگ‌نمایی مدرک</span></button>
+              <a href="{{ cert.file.url }}" target="_blank" rel="noopener">مشاهده فایل اصلی</a>
+            {% endif %}
+          {% else %}<p>فایلی ثبت نشده است.</p>{% endif %}
+        </div>
+        <div>
+          {% if 'UserUpdate' in adminAccess %}
+            <label>وضعیت بررسی<select name="decision" required>
+              <option value="">انتخاب وضعیت</option>
+              <option value="approved" {% if cert.is_verified %}selected{% endif %}>تأیید شده</option>
+              <option value="rejected" {% if cert.rejection_reason %}selected{% endif %}>رد شده</option>
+            </select></label>
+            <label>علت رد<textarea name="reason" rows="4" maxlength="500">{{ cert.rejection_reason }}</textarea></label>
+            <div class="note" data-impact>برای رد مدرک، درج علت الزامی است.</div>
+          {% elif cert.rejection_reason %}<div class="note">علت رد مدرک<br>{{ cert.rejection_reason }}</div>{% endif %}
+          {% if cert.verified_at %}<small>زمان تأیید <time datetime="{{ cert.verified_at|date:'c' }}">{{ cert.verified_at }}</time></small>{% endif %}
+        </div>
+      </div>
+    </div>
+    <footer>{% if 'UserUpdate' in adminAccess %}<button class="primary">ثبت</button>{% endif %}<button type="button" data-close>بازگشت</button></footer>
+  </form>
+</dialog>

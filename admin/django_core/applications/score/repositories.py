@@ -126,7 +126,7 @@ def seed_default_rules():
 # MANUAL ADJUST
 # ═══════════════════════════════════════════════════════════
 @transaction.atomic
-def score__adjust(user, direction, amount, reason, changed_by):
+def score__adjust(user, direction, amount, reason, changed_by, *, token=None):
     """تنظیم دستی امتیاز با قفل روی UserScore — اتمیک و idempotent-safe.
 
     Raises:
@@ -134,11 +134,18 @@ def score__adjust(user, direction, amount, reason, changed_by):
     """
     score, _ = UserScore.objects.select_for_update().get_or_create(user=user)
 
+    key = f"score-panel:{changed_by.pk}:{token}" if token else None
+    if key and UserScoreLog.objects.filter(user=user, idempotency_key=key).exists():
+        raise ValueError("این درخواست قبلاً ثبت شده است.")
     balance_before = score.current_balance
+    current = max(balance_before, score.total_earned) if direction == "earned" else score.total_spent
+    if amount <= 0 or max(0, current) + amount > 2147483647:
+        raise ValueError("مقدار امتیاز خارج از محدوده است.")
 
     if direction == UserScoreLog.Direction.EARNED:
         balance_after = balance_before + amount
         UserScore.objects.filter(pk=score.pk).update(
+            updated_at=timezone.now(),
             current_balance=F("current_balance") + amount,
             total_earned=F("total_earned") + amount,
         )
@@ -149,6 +156,7 @@ def score__adjust(user, direction, amount, reason, changed_by):
             )
         balance_after = balance_before - amount
         UserScore.objects.filter(pk=score.pk).update(
+            updated_at=timezone.now(),
             current_balance=F("current_balance") - amount,
             total_spent=F("total_spent") + amount,
         )
@@ -162,6 +170,7 @@ def score__adjust(user, direction, amount, reason, changed_by):
         balance_after=balance_after,
         source=UserScoreLog.Source.ADMIN,
         created_by=changed_by,
+        idempotency_key=key,
         reason=reason,
     )
     return log

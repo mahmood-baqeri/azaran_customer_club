@@ -1,0 +1,3 @@
+{% for log in logs %}<div class="line"><time datetime="{{ log.created_at|date:'c' }}"></time>
+{% if 'ScoreLogRead' in adminAccess %}<a href="{% url 'app_score:log_detail' log.pk %}">{{ log.get_transaction_code_display }}</a>{% else %}{{ log.get_transaction_code_display }}{% endif %}
+{% include 'pages/score/amount.html' %}</div>{% empty %}<p>تراکنشی ثبت نشده است.</p>{% endfor %}

@@ -1,0 +1,11 @@
+{% extends "pages/faq/base.html" %}
+{% block qa %}
+<form class="editor box qa-detail" data-editor-body method="post" action="{{ request.path }}">{% csrf_token %}
+<div class="head"><h2 id="editor-title">افزودن پاسخ مدیر</h2><a class="close" data-back href="{% url 'app_faq:faq_detail' faq.pk %}">×</a></div>
+<div class="inside"><div class="qa-info">{{ faq.question }}</div>
+{% for error in errors %}<p role="alert" class="bad">{{ error }}</p>{% endfor %}
+<label>پاسخ<textarea name="answer" required rows="5" maxlength="10000">{{ request.POST.answer }}</textarea></label>
+<label class="check"><input type="checkbox" name="is_active" {% if request.method == 'GET' or request.POST.is_active %}checked{% endif %}>انتشار فوری</label></div>
+<footer><button class="primary">ثبت پاسخ</button><a class="btn" data-back data-qa-back href="{% url 'app_faq:faq_detail' faq.pk %}">بازگشت</a></footer>
+</form>
+{% endblock %}

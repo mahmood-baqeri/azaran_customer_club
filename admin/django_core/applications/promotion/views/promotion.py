@@ -2,7 +2,6 @@
 
 # applications/promotion/views/promotion.py
 
-import json
 import logging
 
 from django.contrib import messages
@@ -18,10 +17,12 @@ from openpyxl.styles import Alignment, Font, PatternFill
 
 from applications.core.decorators import is_admin_required
 from applications.core.requiredAccess import RequiredAccess
-from applications.core.utils import redirect_back, response_msg
+from applications.core.utils import response_msg
 
 from ..clean_data import promotion__clean__data, promotion_item__clean__data
-from ..forms import promotion__form, promotion_item__form
+from django.db import transaction
+from django.db.models.deletion import ProtectedError
+from applications.core.review_panel import validate_upload
 from ..models import Promotion, PromotionItem, PromotionOrder
 from ..repositories import (
     promotion__store,
@@ -40,7 +41,10 @@ def _filtered_promotions_qs(request):
 
     q = (request.GET.get("q") or "").strip()
     if q:
-        qs = qs.filter(title__icontains=q)
+        condition = Q(title__icontains=q) | Q(audience__icontains=q)
+        if q.isdecimal() and len(q) <= 10:
+            condition |= Q(stock=int(q))
+        qs = qs.filter(condition)
 
     sort = request.GET.get("sort", "desc")
     if sort == "asc":
@@ -69,11 +73,11 @@ def promotion_index(request):
     except ValueError:
         count = 10
 
-    paginator = Paginator(qs, count)
+    paginator = Paginator(qs, max(1, min(count, 100)))
     page = paginator.get_page(request.GET.get("page"))
 
     data = {
-        "pageTitle": "لیست پک‌های تبلیغاتی",
+        "pageTitle": "اقلام تبلیغاتی",
         "newUrl": reverse("app_promotion:promotion_create"),
         "searchUrl": reverse("app_promotion:promotion_index"),
         "exportUrl": reverse("app_promotion:promotion_export"),   # ← جدید
@@ -82,9 +86,9 @@ def promotion_index(request):
         "searchCount": count,
         "sortWithActiveDeactive": 1,
         "all": page,
-        "total": qs.count(),
+        "total": paginator.count,
     }
-    return render(request, "pages/promotion/all_promotions.html", {"data": data})
+    return render(request, "pages/promotion/all_promotions.html", {"data": data, "page": page})
 
 
 # ═══════════════════════════════════════════════════════════
@@ -113,7 +117,7 @@ def promotion_export(request):
 
     headers = [
         "#",
-        "عنوان",
+        "نام قلم", "مخاطب", "موجودی",
         "تعداد آیتم",
         "آیتم‌های فعال",
         "وضعیت",
@@ -131,7 +135,7 @@ def promotion_export(request):
     for p in qs.iterator():
         ws.append([
             p.id,
-            p.title,
+            p.title, p.audience, p.stock,
             p._items_count,
             p._active_items_count,
             "فعال" if p.is_active else "غیرفعال",
@@ -139,6 +143,9 @@ def promotion_export(request):
         ])
 
     for col_cells in ws.columns:
+        for cell in col_cells:
+            if cell.data_type == "f":
+                cell.data_type = "s"
         length = max(len(str(c.value or "")) for c in col_cells)
         ws.column_dimensions[col_cells[0].column_letter].width = min(max(length + 2, 10), 60)
 
@@ -157,102 +164,64 @@ def promotion_export(request):
 @is_admin_required
 def promotion_create(request):
     RequiredAccess(request, "PromotionCreate")
-
-    if request.method == "POST":
-        cleaned, errors = promotion__clean__data(request.POST)
-
-        if errors:
-            for err in errors:
-                response_msg(request, messages.ERROR, err)
-            return render(request, "pages/form.html", {
-                "data": {
-                    "pageTitle": "ایجاد پک تبلیغاتی",
-                    "backUrl": reverse("app_promotion:promotion_index"),
-                    "storeUrl": reverse("app_promotion:promotion_create"),
-                    "items": promotion__form(raw_data=request.POST),
-                }
-            })
-
-        try:
-            promotion = promotion__store(cleaned)
-        except Exception:
-            logger.exception("promotion_create failed")
-            response_msg(request, messages.ERROR, "خطا در ذخیره پک")
-            return render(request, "pages/form.html", {
-                "data": {
-                    "pageTitle": "ایجاد پک تبلیغاتی",
-                    "backUrl": reverse("app_promotion:promotion_index"),
-                    "storeUrl": reverse("app_promotion:promotion_create"),
-                    "items": promotion__form(raw_data=request.POST),
-                }
-            })
-
-        response_msg(request, messages.SUCCESS, "پک تبلیغاتی ایجاد شد. اکنون آیتم‌ها را اضافه کنید.")
-        return redirect("app_promotion:promotion_detail", id=promotion.id)
-
-    return render(request, "pages/form.html", {
-        "data": {
-            "pageTitle": "ایجاد پک تبلیغاتی",
-            "backUrl": reverse("app_promotion:promotion_index"),
-            "storeUrl": reverse("app_promotion:promotion_create"),
-            "items": promotion__form(),
-        }
-    })
+    return _editor(request)
 
 
-# ═══════════════════════════════════════════════════════════
-# PROMOTION UPDATE  (بدون تغییر)
-# ═══════════════════════════════════════════════════════════
 @is_admin_required
 def promotion_update(request, id):
     RequiredAccess(request, "PromotionUpdate")
-    promotion = get_object_or_404(Promotion, id=id)
+    return _editor(request, instance=get_object_or_404(Promotion, pk=id))
 
+
+@is_admin_required
+def promotion_item_create(request, id):
+    RequiredAccess(request, "PromotionUpdate")
+    return _editor(request, parent=get_object_or_404(Promotion, pk=id))
+
+
+@is_admin_required
+def promotion_item_update(request, id, item_id):
+    RequiredAccess(request, "PromotionUpdate")
+    parent = get_object_or_404(Promotion, pk=id)
+    return _editor(request, parent, get_object_or_404(PromotionItem, pk=item_id, promotion=parent))
+
+
+def _editor(request, parent=None, instance=None):
+    errors = []
+    values = instance or {"is_active": True, "audience": "همه اعضا"}
     if request.method == "POST":
-        cleaned, errors = promotion__clean__data(request.POST)
-
-        if errors:
-            for err in errors:
-                response_msg(request, messages.ERROR, err)
-            return render(request, "pages/form.html", {
-                "data": {
-                    "pageTitle": "ویرایش پک تبلیغاتی",
-                    "backUrl": reverse("app_promotion:promotion_index"),
-                    "storeUrl": reverse("app_promotion:promotion_update", kwargs={"id": promotion.id}),
-                    "items": promotion__form(promotion=promotion, raw_data=request.POST),
-                }
-            })
-
-        try:
-            promotion__store(cleaned, item=promotion)
-        except Exception:
-            logger.exception("promotion_update failed id=%s", id)
-            response_msg(request, messages.ERROR, "خطا در ذخیره پک")
-            return render(request, "pages/form.html", {
-                "data": {
-                    "pageTitle": "ویرایش پک تبلیغاتی",
-                    "backUrl": reverse("app_promotion:promotion_index"),
-                    "storeUrl": reverse("app_promotion:promotion_update", kwargs={"id": promotion.id}),
-                    "items": promotion__form(promotion=promotion, raw_data=request.POST),
-                }
-            })
-
-        response_msg(request, messages.SUCCESS, "پک تبلیغاتی به‌روزرسانی شد")
-        return redirect("app_promotion:promotion_detail", id=promotion.id)
-
-    return render(request, "pages/form.html", {
-        "data": {
-            "pageTitle": "ویرایش پک تبلیغاتی",
-            "backUrl": reverse("app_promotion:promotion_index"),
-            "storeUrl": reverse("app_promotion:promotion_update", kwargs={"id": promotion.id}),
-            "items": promotion__form(promotion=promotion),
-        }
+        values = request.POST
+        clean = promotion_item__clean__data if parent else promotion__clean__data
+        cleaned, errors = clean(values)
+        if not errors:
+            try:
+                if parent and "photo" in request.FILES:
+                    validate_upload(request.FILES["photo"], limit=5)
+                with transaction.atomic():
+                    if instance:
+                        current = get_object_or_404(type(instance).objects.select_for_update(), pk=instance.pk)
+                        if current.updated_at.isoformat() != values.get("version"):
+                            response_msg(request, messages.ERROR, "اطلاعات تغییر کرده است. مقادیر تازه را بررسی کنید.")
+                            return redirect(request.path)
+                        instance = current
+                    if parent:
+                        promotion_item__store(request, parent, cleaned, item=instance)
+                    else:
+                        promotion__store(cleaned, item=instance)
+            except ValueError as exc:
+                errors.append(str(exc))
+            except ProtectedError:
+                errors.append("امکان تغییر این مورد وجود ندارد.")
+            else:
+                response_msg(request, messages.SUCCESS, "تغییرات ذخیره شد.")
+                if parent:
+                    return redirect("app_promotion:promotion_detail", id=parent.pk)
+                return redirect("app_promotion:promotion_index")
+    return render(request, "pages/promotion/editor.html", {
+        "parent": parent, "instance": instance, "values": values, "errors": errors,
     })
 
 
-# ═══════════════════════════════════════════════════════════
-# PROMOTION DELETE  (بدون تغییر)
-# ═══════════════════════════════════════════════════════════
 @is_admin_required
 def promotion_delete(request, id):
     RequiredAccess(request, "PromotionDelete")
@@ -264,13 +233,17 @@ def promotion_delete(request, id):
 
     if promotion.promotion_items_relation.exists():
         response_msg(request, messages.ERROR, "این پک دارای آیتم است. ابتدا آیتم‌ها را حذف کنید.")
-        return redirect_back(request)
+        return redirect("app_promotion:promotion_index")
 
     if promotion.promotion_orders_relation.exists():
         response_msg(request, messages.ERROR, "این پک دارای سفارش است و قابل حذف نیست.")
-        return redirect_back(request)
+        return redirect("app_promotion:promotion_index")
 
-    promotion.delete()
+    try:
+        promotion.delete()
+    except ProtectedError:
+        response_msg(request, messages.ERROR, "این پک دارای آیتم یا سفارش است.")
+        return redirect("app_promotion:promotion_index")
     response_msg(request, messages.SUCCESS, "پک تبلیغاتی حذف شد")
     return redirect("app_promotion:promotion_index")
 
@@ -291,100 +264,6 @@ def promotion_detail(request, id):
 
 # ═══════════════════════════════════════════════════════════
 # PROMOTION ITEM — Create  (بدون تغییر)
-# ═══════════════════════════════════════════════════════════
-@is_admin_required
-def promotion_item_create(request, id):
-    RequiredAccess(request, "PromotionUpdate")
-    promotion = get_object_or_404(Promotion, id=id)
-
-    if request.method == "POST":
-        cleaned, errors = promotion_item__clean__data(request.POST)
-
-        if errors:
-            for err in errors:
-                response_msg(request, messages.ERROR, err)
-            return render(request, "pages/form.html", {
-                "data": {
-                    "pageTitle": f"افزودن آیتم به «{promotion.title}»",
-                    "backUrl": reverse("app_promotion:promotion_detail", kwargs={"id": promotion.id}),
-                    "storeUrl": reverse("app_promotion:promotion_item_create", kwargs={"id": promotion.id}),
-                    "items": promotion_item__form(raw_data=request.POST),
-                }
-            })
-
-        try:
-            promotion_item__store(request, promotion, cleaned)
-        except Exception:
-            logger.exception("promotion_item_create failed promotion=%s", id)
-            response_msg(request, messages.ERROR, "خطا در ذخیره آیتم")
-            return render(request, "pages/form.html", {
-                "data": {
-                    "pageTitle": f"افزودن آیتم به «{promotion.title}»",
-                    "backUrl": reverse("app_promotion:promotion_detail", kwargs={"id": promotion.id}),
-                    "storeUrl": reverse("app_promotion:promotion_item_create", kwargs={"id": promotion.id}),
-                    "items": promotion_item__form(raw_data=request.POST),
-                }
-            })
-
-        response_msg(request, messages.SUCCESS, "آیتم با موفقیت اضافه شد")
-        return redirect("app_promotion:promotion_detail", id=promotion.id)
-
-    return render(request, "pages/form.html", {
-        "data": {
-            "pageTitle": f"افزودن آیتم به «{promotion.title}»",
-            "backUrl": reverse("app_promotion:promotion_detail", kwargs={"id": promotion.id}),
-            "storeUrl": reverse("app_promotion:promotion_item_create", kwargs={"id": promotion.id}),
-            "items": promotion_item__form(),
-        }
-    })
-
-
-# ═══════════════════════════════════════════════════════════
-# PROMOTION ITEM — Update  (بدون تغییر)
-# ═══════════════════════════════════════════════════════════
-@is_admin_required
-def promotion_item_update(request, id, item_id):
-    RequiredAccess(request, "PromotionUpdate")
-    promotion = get_object_or_404(Promotion, id=id)
-    item = get_object_or_404(PromotionItem, id=item_id, promotion=promotion)
-
-    if request.method == "POST":
-        cleaned, errors = promotion_item__clean__data(request.POST)
-
-        if errors:
-            for err in errors:
-                response_msg(request, messages.ERROR, err)
-            return render(request, "pages/form.html", {
-                "data": {
-                    "pageTitle": f"ویرایش آیتم «{item.title}»",
-                    "backUrl": reverse("app_promotion:promotion_detail", kwargs={"id": promotion.id}),
-                    "storeUrl": reverse("app_promotion:promotion_item_update", kwargs={"id": promotion.id, "item_id": item.id}),
-                    "items": promotion_item__form(item=item, raw_data=request.POST),
-                }
-            })
-
-        try:
-            promotion_item__store(request, promotion, cleaned, item=item)
-        except Exception:
-            logger.exception("promotion_item_update failed item=%s", item_id)
-            response_msg(request, messages.ERROR, "خطا در ذخیره آیتم")
-            return redirect("app_promotion:promotion_detail", id=promotion.id)
-
-        response_msg(request, messages.SUCCESS, "آیتم به‌روزرسانی شد")
-        return redirect("app_promotion:promotion_detail", id=promotion.id)
-
-    return render(request, "pages/form.html", {
-        "data": {
-            "pageTitle": f"ویرایش آیتم «{item.title}»",
-            "backUrl": reverse("app_promotion:promotion_detail", kwargs={"id": promotion.id}),
-            "storeUrl": reverse("app_promotion:promotion_item_update", kwargs={"id": promotion.id, "item_id": item.id}),
-            "items": promotion_item__form(item=item),
-        }
-    })
-
-
-# ═══════════════════════════════════════════════════════════
-# PROMOTION ITEM — Delete  (بدون تغییر)
 # ═══════════════════════════════════════════════════════════
 @is_admin_required
 def promotion_item_delete(request, id, item_id):

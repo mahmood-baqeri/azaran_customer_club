@@ -50,8 +50,9 @@ def category__delete(category_id):
 # ═══════════════════════════════════════════════════════════
 # CATEGORY — Toggle active
 # ═══════════════════════════════════════════════════════════
+@transaction.atomic
 def category__toggle_active(category_id):
-    item = Category.objects.filter(id=category_id).first()
+    item = Category.objects.select_for_update().filter(id=category_id).first()
     if not item:
         raise ValueError("دسته‌بندی یافت نشد")
     item.is_active = not item.is_active
@@ -59,71 +60,15 @@ def category__toggle_active(category_id):
     return item.is_active
 
 
-# ═══════════════════════════════════════════════════════════
-# FAQ — Toggle active (تأیید/رد پرسش)
-# ═══════════════════════════════════════════════════════════
-def faq__toggle_active(faq_id):
-    item = FAQ.objects.filter(id=faq_id).first()
-    if not item:
-        raise ValueError("پرسش یافت نشد")
-    item.is_active = not item.is_active
-    item.save(update_fields=["is_active", "updated_at"])
-    return item.is_active
-
-
-# ═══════════════════════════════════════════════════════════
-# FAQ — Delete
-# ═══════════════════════════════════════════════════════════
 @transaction.atomic
-def faq__delete(faq_id):
-    item = FAQ.objects.select_for_update().filter(id=faq_id).first()
-    if not item:
-        raise ValueError("پرسش یافت نشد")
-    item.delete()
+def answer__store(cleaned, faq_id, user):
+    faq = FAQ.objects.select_for_update().get(pk=faq_id)
+    if not faq.is_active:
+        raise ValueError("قبل از ثبت پاسخ، سؤال باید منتشر شود.")
+    return Answer.objects.create(faq=faq, user=user, **cleaned)
 
 
-# ═══════════════════════════════════════════════════════════
-# ANSWER — Store (create by admin)
-# ═══════════════════════════════════════════════════════════
 @transaction.atomic
-def answer__store(cleaned, faq_id, user, item=None):
-    faq = FAQ.objects.filter(id=faq_id).first()
-    if not faq:
-        raise ValueError("پرسش یافت نشد")
-
-    if item is None:
-        item = Answer(
-            faq=faq,
-            user=user,
-            answer=cleaned["answer"],
-            is_active=cleaned["is_active"],
-        )
-    else:
-        item.answer = cleaned["answer"]
-        item.is_active = cleaned["is_active"]
-
-    item.save()
-    return item
-
-
-# ═══════════════════════════════════════════════════════════
-# ANSWER — Toggle active
-# ═══════════════════════════════════════════════════════════
-def answer__toggle_active(answer_id):
-    item = Answer.objects.filter(id=answer_id).first()
-    if not item:
-        raise ValueError("پاسخ یافت نشد")
-    item.is_active = not item.is_active
-    item.save(update_fields=["is_active", "updated_at"])
-    return item.is_active
-
-
-# ═══════════════════════════════════════════════════════════
-# ANSWER — Delete
-# ═══════════════════════════════════════════════════════════
-@transaction.atomic
-def answer__delete(answer_id):
-    item = Answer.objects.select_for_update().filter(id=answer_id).first()
-    if not item:
-        raise ValueError("پاسخ یافت نشد")
+def remove(model, pk):
+    item = model.objects.select_for_update().get(pk=pk)
     item.delete()

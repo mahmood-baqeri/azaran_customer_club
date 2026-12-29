@@ -6,7 +6,7 @@ from django.utils import timezone
 
 from applications.score.models import UserScore, UserScoreLog
 from applications.user.models import User
-from .models import ReviewTopic, ReviewQuestion, ReviewSubmission, ReviewAnswer
+from .models import ReviewTopic, ReviewQuestion, ReviewSubmission, ReviewAnswer, SurveySchedule
 
 TEHRAN = ZoneInfo("Asia/Tehran")
 POINTS_PER_QUESTION = 2
@@ -34,22 +34,27 @@ def question_data(q):
             "depends_on": q.depends_on_id, "condition_value": q.condition_value}
 
 
+def unlock_at(row):
+    if row.delay_days is None:
+        return next_saturday(row.week_start)
+    return row.created_at + timedelta(days=row.delay_days)
+
+
 def survey_state(user_id):
     topics = list(published_topics())
     submissions = list(ReviewSubmission.objects.filter(user_id=user_id)
-                       .order_by("-created_at", "-pk").values_list("topic_id", "topic_title"))
-    completed = {topic_id for topic_id, _ in submissions}
+                       .order_by("-created_at", "-pk").only("topic_id", "topic_title", "created_at", "delay_days", "week_start"))
+    completed = {row.topic_id for row in submissions}
     current = next((t for t in topics if t.pk not in completed), None)
-    week = week_start()
-    submitted = ReviewSubmission.objects.filter(user_id=user_id, week_start=week).exists()
-    available = bool(current and not submitted)
+    unlock = unlock_at(submissions[0]) if submissions else None
+    available = bool(current and (not unlock or timezone.now() >= unlock))
     questions = list(current.questions.filter(is_active=True).order_by("position", "pk")) if available else []
     return {
         "topics": [{"id": t.pk, "title": t.title, "image": t.image.url if t.image else None,
                     "done": t.pk in completed} for t in topics],
         "current": current.pk if current else None, "available": available,
-        "last_completed_title": submissions[0][1] if submissions else None,
-        "next_available_at": next_saturday(week).isoformat() if submitted and current else None,
+        "last_completed_title": submissions[0].topic_title if submissions else None,
+        "next_available_at": unlock.isoformat() if current and not available else None,
         "points_per_question": POINTS_PER_QUESTION,
         "feedback_fields": current.feedback_fields if available else [],
         "questions": [question_data(q) for q in questions],
@@ -73,9 +78,12 @@ def visible_questions(questions, answers):
 def submit_survey(user_id, topic_id, items, feedback=None):
     # Serialize submissions for this user, including concurrent requests for different topics.
     User.objects.select_for_update().get(pk=user_id)
-    week = week_start()
-    if ReviewSubmission.objects.filter(user_id=user_id, week_start=week).exists():
-        raise ValueError("این هفته پاسخ‌ها ثبت شده‌اند. موضوع بعدی شنبه فعال می‌شود.")
+    now = timezone.now()
+    week = week_start(now)
+    last = ReviewSubmission.objects.filter(user_id=user_id).order_by("-created_at", "-pk").first()
+    if last and now < unlock_at(last):
+        raise ValueError("تا زمان فعال شدن موضوع بعدی امکان ثبت مجدد وجود ندارد.")
+    delay = SurveySchedule.objects.filter(pk=1).values_list("delay_days", flat=True).first()
     done = ReviewSubmission.objects.filter(user_id=user_id).values_list("topic_id", flat=True)
     topic = published_topics().exclude(pk__in=done).first()
     if not topic or str(topic.pk) != str(topic_id):
@@ -127,7 +135,7 @@ def submit_survey(user_id, topic_id, items, feedback=None):
     saved_feedback = [{"label": topic.feedback_fields[int(k)], "value": v.strip()}
                       for k, v in feedback.items() if v.strip()]
     submission = ReviewSubmission.objects.create(user_id=user_id, topic=topic, week_start=week,
-                                                 topic_title=topic.title, points=points, feedback=saved_feedback)
+                                                 delay_days=delay, topic_title=topic.title, points=points, feedback=saved_feedback)
     for row in rows:
         row.submission = submission
     ReviewAnswer.objects.bulk_create(rows)
@@ -141,4 +149,4 @@ def submit_survey(user_id, topic_id, items, feedback=None):
         balance_after=score.current_balance, reference_type="review_submission",
         reference_id=str(submission.pk), idempotency_key=f"survey:{submission.pk}",
         source=UserScoreLog.Source.SYSTEM, reason=topic.title)
-    return {"points": points, "balance": score.current_balance, "next_available_at": next_saturday(week).isoformat()}
+    return {"points": points, "balance": score.current_balance, "next_available_at": unlock_at(submission).isoformat()}

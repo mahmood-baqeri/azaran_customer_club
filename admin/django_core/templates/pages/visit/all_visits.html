@@ -1,110 +1,41 @@
-<!-- Path: templates/pages/visit/all_visits.html -->
-
-{% extends 'layout/app.html' %}
-{% load static %}
-{% load customTags %}
-
-{% block title %}
-  {{ data.pageTitle }}
-{% endblock %}
-
-{% block content %}
-  <div class="main-content side-content pt-0">
-    <div class="container-fluid">
-      <div class="inner-body">
-        {% include 'layout/pageHeader.html' %}
-
-        <div class="card custom-card">
-          <div class="card-body">
-            {% if data.searchUrl %}
-              {% include 'components/filter_form.html' %}
-            {% endif %}
-
-            <div class="table-responsive mt-3">
-              <table class="table-hover align-middle table text-nowrap table-striped mg-b-0">
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>تاریخ بازدید</th>
-                    <th>ظرفیت</th>
-                    <th>تأیید‌شده</th>
-                    <th>در انتظار</th>
-                    <th>باقی‌مانده</th>
-                    <th>وضعیت</th>
-                    <th>تاریخ ایجاد</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {% for v in data.all %}
-                    <tr>
-                      <td>{{ v.id }}</td>
-                      <td>
-                        {% if v.date %}
-                          <i class="fe fe-calendar text-info mr-1"></i>{{ v.date|date:'Y/m/d H:i' }}
-                        {% else %}
-                          <span class="text-muted">—</span>
-                        {% endif %}
-                      </td>
-                      <td>
-                        {% if v.capacity %}
-                          <span class="badge badge-light text-dark border">{{ v.capacity }}</span>
-                        {% else %}
-                          <span class="text-muted">نامحدود</span>
-                        {% endif %}
-                      </td>
-                      <td>
-                        <span class="badge badge-success">{{ v.approved_count }}</span>
-                      </td>
-                      <td>
-                        <span class="badge badge-warning">{{ v.pending_count }}</span>
-                      </td>
-                      <td>
-                        {% if v.remaining is None %}
-                          <span class="text-muted">—</span>
-                        {% elif v.remaining == 0 %}
-                          <span class="badge badge-danger">تکمیل</span>
-                        {% else %}
-                          <span class="badge badge-info">{{ v.remaining }}</span>
-                        {% endif %}
-                      </td>
-                      <td>
-                        {% if v.is_active %}
-                          <span class="badge badge-success"><i class="fe fe-check mr-1"></i>فعال</span>
-                        {% else %}
-                          <span class="badge badge-secondary"><i class="fe fe-slash mr-1"></i>غیرفعال</span>
-                        {% endif %}
-                      </td>
-                      <td>
-                        <small>{{ v.created_at|date:'Y/m/d' }}</small>
-                      </td>
-                      <td class="text-right">
-                        <a href="{% url 'app_visit:visit_detail' v.id %}" class="btn btn-sm btn-outline-primary"><i class="fe fe-eye mr-1"></i> جزئیات</a>
-                      </td>
-                    </tr>
-                  {% empty %}
-                    <tr>
-                      <td colspan="9" class="text-center text-muted py-4">
-                        <i class="fe fe-inbox d-block mb-2" style="font-size:2rem;"></i>
-                        بازدیدی یافت نشد
-                      </td>
-                    </tr>
-                  {% endfor %}
-                </tbody>
-              </table>
-
-              {% if data.searchCount %}
-                <div class="paginateSection">
-                  {% include 'components/pagination.html' with all=data.all %}
-                </div>
-              {% endif %}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+{% extends "pages/visit/base.html" %}
+{% block visits %}
+<h1>بازدید از کارخانه</h1>
+<p>فهرست بازدید از کارخانه</p>
+<div class="bar">
+  <input type="search" data-search value="{{ request.GET.q }}" maxlength="200" placeholder="جست‌وجو…" aria-label="جست‌وجوی عنوان، تاریخ یا ظرفیت">
+  <button data-open="visit-filters">فیلترها</button>
+  <a class="btn" href="{% url 'app_visit:visit_export' %}{% querystring page=None %}">خروجی اکسل</a>
+  <a class="btn" href="{{ requests_url }}">درخواست‌ها</a>
+  {% if 'VisitCreate' in adminAccess %}<a class="btn primary" data-editor href="{% url 'app_visit:visit_create' %}">＋ افزودن</a>{% endif %}
+</div>
+{% if request.GET %}<a class="link" href="{{ visits_url }}">پاک کردن جست‌وجو و فیلترها</a>{% endif %}
+<div class="box"><table class="visit-list">
+  <thead><tr><th>عنوان</th><th>تاریخ</th><th>ظرفیت</th><th></th></tr></thead>
+  <tbody>{% for v in data.all %}
+    <tr>
+      <td>{{ v.title }} {% if not v.is_active %}<span class="tag bad">غیرفعال</span>{% endif %}</td>
+      <td>{% include "pages/visit/_date.html" with date=v.date %}</td>
+      <td>{% if v.capacity != None %}<span data-num>{{ v.capacity }} نفر</span>
+        <small data-num>{% if v.remaining %}{{ v.remaining }} نفر باقی‌مانده{% else %}تکمیل ظرفیت{% endif %}</small>{% else %}نامحدود{% endif %}</td>
+      <td><a class="link" data-editor href="{% url 'app_visit:visit_detail' v.pk %}">جزئیات</a></td>
+    </tr>
+  {% empty %}<tr><td colspan="4">برنامه‌ای برای بازدید یافت نشد.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "pages/user/_pager.html" with page=data.all unit="بازدید" %}
+<dialog id="visit-filters"><form>
+  <div class="head"><h2>فیلترهای بازدید</h2><button type="button" class="close" data-close aria-label="بستن">×</button></div>
+  <div class="inside grid">
+    <input type="hidden" name="q" value="{{ request.GET.q }}">
+    <label>وضعیت<select name="is_active"><option value="">همه</option><option value="1" {% if request.GET.is_active == '1' %}selected{% endif %}>فعال</option><option value="0" {% if request.GET.is_active == '0' %}selected{% endif %}>غیرفعال</option></select></label>
+    <label>از تاریخ<input name="date_from" data-jalali placeholder="۱۴۰۵/۰۱/۰۱" value="{{ request.GET.date_from }}"></label>
+    <label>ترتیب<select name="sort">
+      <option value="date_desc">تاریخ بازدید نزولی</option>
+      <option value="date_asc" {% if request.GET.sort == 'date_asc' %}selected{% endif %}>تاریخ بازدید صعودی</option>
+      <option value="created_desc" {% if request.GET.sort == 'created_desc' %}selected{% endif %}>جدیدترین ثبت</option>
+      <option value="created_asc" {% if request.GET.sort == 'created_asc' %}selected{% endif %}>قدیمی‌ترین ثبت</option>
+    </select></label>
   </div>
-{% endblock %}
-{% block js %}
-
+  <footer><button class="primary">اعمال فیلترها</button><a class="link" href="{{ visits_url }}">پاک کردن</a></footer>
+</form></dialog>
 {% endblock %}

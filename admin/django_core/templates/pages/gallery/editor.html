@@ -1,0 +1,17 @@
+{% extends "pages/gallery/base.html" %}
+{% block gallery %}
+<form data-editor-body class="editor box" action="{{ request.path }}" method="post" enctype="multipart/form-data">
+{% csrf_token %}
+<div class="head"><h2 id="editor-title">{% if item %}ویرایش عکس{% else %}افزودن عکس{% endif %}</h2><a class="close" href="{{ index }}" data-back aria-label="بستن">×</a></div>
+<div class="inside">
+{% for error in errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
+<div class="grid">
+{% if item %}<b>{{ item.user.full_name }}</b>{% else %}<label>موبایل عضو<input name="mobile" value="{{ mobile }}" inputmode="tel" maxlength="11" required></label>{% endif %}
+<label>توضیح عکس (حداکثر ۴ کلمه)<input name="caption" maxlength="200" value="{{ caption|default:'' }}"></label>
+<label>استان<select name="province" required data-gallery-province><option value="">انتخاب استان</option>{% for p in provinces %}<option value="{{ p.pk }}" {% if province == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.name }}</option>{% endfor %}</select></label>
+<label>شهر<select name="city" required><option value="">انتخاب شهر</option>{% for c in cities %}<option value="{{ c.pk }}" {% if city == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></label>
+<label class="full">عکس · JPG، PNG یا WebP تا ۵ مگابایت<input name="photo" type="file" accept=".jpg,.jpeg,.png,.webp" {% if not item.photo %}required{% endif %}>
+<img class="gallery-upload" alt="پیش‌نمایش عکس" {% if item.photo %}src="{{ item.photo.url }}"{% else %}hidden{% endif %}></label>
+</div></div><footer><button class="primary">ذخیره عکس</button><a class="btn" href="{{ index }}" data-back>بازگشت</a></footer>
+</form>
+{% endblock %}

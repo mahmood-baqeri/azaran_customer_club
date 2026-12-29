@@ -1,0 +1,10 @@
+{% extends "pages/user/base.html" %}
+{% load static %}
+{% block title %}{{ data.pageTitle }}{% endblock %}
+{% block css %}{{ block.super }}<link rel="stylesheet" href="{% static 'azar-admin/css/gifts.css' %}?v=18">{% endblock %}
+{% block js %}{{ block.super }}<script defer src="{% static 'azar-admin/js/gifts.js' %}?v=18"></script>{% endblock %}
+{% block panel %}
+{% url 'app_gift:gift_index' as gifts %}
+{% url 'app_gift:order_index' as orders %}
+{% block gifts %}{% endblock %}
+{% endblock %}

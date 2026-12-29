@@ -1,0 +1,8 @@
+.members .slide-panels{margin-bottom:20px}
+.members .slide-panels figure{margin:9px 0 0}
+.members .slide-panels img,.members .site-preview{display:block;width:100%;max-height:145px;object-fit:contain;border-radius:12px}
+.members .site-preview{max-height:220px}
+.members .site-editor [hidden]{display:none}
+.members .site-mark{display:block;width:116px;height:60px;object-fit:contain;background:#fff;border-radius:12px;padding:6px}
+.members .site-value{display:block;max-width:48ch;overflow-wrap:anywhere;white-space:pre-wrap}
+.members .site-editor input[type=file]{max-width:100%}

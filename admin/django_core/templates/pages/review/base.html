@@ -1,0 +1,38 @@
+{% extends "pages/user/base.html" %}
+{% load static %}
+{% block title %}نظرسنجی‌ها{% endblock %}
+{% block css %}{{ block.super }}<link rel="stylesheet" href="{% static 'azar-admin/css/surveys.css' %}?v=18">{% endblock %}
+{% block js %}{{ block.super }}<script defer src="{% static 'azar-admin/js/surveys.js' %}?v=18"></script>{% endblock %}
+{% block panel %}
+<div class="sv">
+{% if tab %}
+<div class="summary">
+<div><small>موضوع فعال</small><b data-num>{{ active|length }}</b></div>
+<div><small>سنجه‌های فعال</small><b data-num>{{ live_count }}</b></div>
+<div><small>پاداش هر سؤال</small><b data-num>{{ points }} آذرین</b></div>
+<div><small>فاصله پس از ثبت</small><b data-num>{% if delay %}{{ delay }} روز{% else %}تا شنبهٔ بعد{% endif %}</b></div>
+</div>
+{% endif %}
+<nav class="tools">
+<div class="actions">
+<a class="btn {% if tab == 'topics' %}primary{% endif %}" href="{% url 'app_review:topic_index' %}{% querystring page=None q=None question=None %}">ترتیب موضوع‌ها</a>
+<a class="btn {% if tab == 'reports' %}primary{% endif %}" href="{% url 'app_review:reports' %}{% querystring page=None q=None question=None %}">پاسخ‌های ثبت‌شده</a>
+<a class="btn {% if tab == 'schedule' %}primary{% endif %}" href="{% url 'app_review:schedule' %}{% querystring page=None q=None question=None %}">تنظیمات</a>
+<a class="btn" href="{% url 'app_review:question_index' %}">سؤال‌ها</a>
+<a class="btn" href="{% url 'app_review:answer_index' %}">ریز پاسخ‌ها</a>
+</div>
+{% if 'ReviewCreate' in adminAccess %}<a class="btn primary" data-editor href="{% url 'app_review:topic_create' %}">＋ موضوع جدید</a>{% endif %}
+</nav>
+{% if tab %}
+<section class="box inside">
+<div class="tools"><b>پیشرفت {{ member.full_name|default:"عضو" }}</b>
+<form class="actions" method="get"><input type="tel" name="mobile" aria-label="موبایل عضو" value="{{ mobile }}" placeholder="شماره موبایل عضو"><button>نمای عضو</button>{% if mobile %}<a href="{{ request.path }}">پاک کردن</a>{% endif %}</form></div>
+{% if mobile and not member %}<p role="alert">عضوی با این شماره پیدا نشد.</p>{% else %}
+<div class="meter">{% for t in active %}<i class="{% if t.pk in done %}past{% elif t == current %}now{% endif %}" title="{{ t.title }}"></i>{% endfor %}</div>
+<div class="tools"><span data-num>{% if member %}{{ done|length }} پاسخ داده شده · {{ remaining }} باقی مانده{% else %}نمای آغاز برای عضو جدید{% endif %}</span>
+{% if current %}<span>{% if state.next_available_at %}موضوع بعدی · {{ current.title }} · <time datetime="{{ state.next_available_at }}"></time>{% else %}موضوع فعلی · {{ current.title }}{% endif %}</span>{% elif active %}همهٔ موضوع‌ها تکمیل شدند{% else %}موضوع فعالی وجود ندارد{% endif %}</div>
+{% endif %}</section>
+{% endif %}
+{% block survey %}{% endblock %}
+</div>
+{% endblock %}

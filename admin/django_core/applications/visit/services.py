@@ -3,6 +3,8 @@
 # applications/visit/services.py
 
 import logging
+import re
+from .repositories import check_registration
 from django.db import transaction
 from django.utils import timezone
 
@@ -38,15 +40,16 @@ def create_request_visit(
     if not visit.is_active:
         raise VisitError("این برنامه بازدید در حال حاضر فعال نیست")
 
-    # ۳. بررسی ظرفیت (اختیاری)
-    if visit.capacity is not None:
-        # تعداد درخواست‌های تایید شده + در انتظار
-        current_requests = RequestVisit.objects.filter(
-            visit=visit, 
-            status__in=[RequestVisit.Status.APPROVED, RequestVisit.Status.PENDING]
-        ).count()
-        if current_requests >= visit.capacity:
-            raise VisitError("ظرفیت این بازدید تکمیل شده است")
+    try:
+        check_registration(visit, have_companion)
+    except ValueError as exc:
+        raise VisitError(str(exc)) from exc
+    if have_companion:
+        if not all(isinstance(v,str) and 0 < len(v.strip()) <= 255 for v in
+                   (companion_name,companion_family,companion_mobile)):
+            raise VisitError("اطلاعات همراه را کامل وارد کنید.")
+        if not re.fullmatch(r"09[0-9]{9}",companion_mobile):
+            raise VisitError("موبایل همراه معتبر نیست.")
 
     # ۴. بررسی درخواست تکراری
     if RequestVisit.objects.filter(user=user, visit=visit).exists():

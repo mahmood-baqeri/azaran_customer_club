@@ -24,6 +24,32 @@ class LearnCategory(models.Model):
 
 
 class Learn(ImageProcessingMixin, BaseModel):   
+    class Audience(models.TextChoices):
+        ALL = "all", "همه اعضا"
+        EXECUTIVE = "executive", "مجریان"
+        SELLER = "seller", "فروشندگان"
+
+    audience = models.CharField(max_length=16, choices=Audience.choices,
+                                default=Audience.ALL, verbose_name="مخاطب")
+
+    @classmethod
+    def published_for(cls, nature):
+        audiences = [cls.Audience.ALL]
+        if nature in (cls.Audience.SELLER, cls.Audience.EXECUTIVE):
+            audiences.append(nature)
+        return cls.objects.filter(is_active=True, category__is_active=True,
+                                  audience__in=audiences).exclude(video="")
+
+    @property
+    def publication_status(self):
+        if not self.category_id or not self.video:
+            return "ناقص"
+        if not self.is_active:
+            return "غیرفعال"
+        if not self.category.is_active:
+            return "دسته غیرفعال"
+        return "منتشر شده"
+
     class Size(models.TextChoices):
         HALF = "half", "نیم صفحه"
         FULL = "full", "تمام صفحه"

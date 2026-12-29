@@ -17,6 +17,7 @@ export type OrderStatus =
   | "approved"
   | "rejected"
   | "processing"
+  | "preparing"
   | "shipped"
   | "delivered"
   | "cancelled"
@@ -29,6 +30,9 @@ export interface GiftOrder {
   quantity: number;
   total_azar_value: number;
   tracking_code: string | null;
+  carrier_display?: string;
+  rejection_reason?: string;
+  sent_at?: string | null;
   internal_note: string | null;
   created_at: string | null;
   updated_at: string | null;

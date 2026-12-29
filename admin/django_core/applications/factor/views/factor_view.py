@@ -5,8 +5,10 @@
 import logging
 
 from django.contrib import messages
-from django.core.paginator import Paginator
-from django.db.models import Q
+from applications.core import review_panel
+from applications.score.models import UserScore
+from ..panel import save_factor
+from applications.user.member_panel import jalali
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -18,16 +20,13 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from applications.core.decorators import is_admin_required
 from applications.core.requiredAccess import RequiredAccess
 from applications.core.utils import response_msg
-from applications.user.models import User
 
-from ..clean_data import factor__clean__data, reject__clean__data
-from ..forms import factor__filters, factor__form
+from ..clean_data import reject__clean__data
 from ..models import Factor
 from ..repositories import (
     factor__approve,
     factor__delete,
     factor__reject,
-    factor__store,
 )
 from ..services import FactorError
 
@@ -37,90 +36,23 @@ logger = logging.getLogger(__name__)
 # ═══════════════════════════════════════════════════════════
 # Filter helper
 # ═══════════════════════════════════════════════════════════
-def _filtered_factors_qs(request):
-    qs = Factor.objects.select_related("user", "approved_by")
-
-    q = (request.GET.get("q") or "").strip()
-    if q:
-        cond = (
-            Q(invoice_number__icontains=q)
-            | Q(user__first_name__icontains=q)
-            | Q(user__last_name__icontains=q)
-            | Q(user__mobile__icontains=q)
-            | Q(shop_name__icontains=q)
-            | Q(seller_phone__icontains=q)
-        )
-        if q.isdigit():
-            cond |= Q(id=int(q))
-        qs = qs.filter(cond)
-
-    status = (request.GET.get("status") or "").strip()
-    if status in dict(Factor.Status.choices):
-        qs = qs.filter(status=status)
-
-    amount_min = request.GET.get("amount_min")
-    if amount_min and str(amount_min).isdigit():
-        qs = qs.filter(amount__gte=int(amount_min))
-    amount_max = request.GET.get("amount_max")
-    if amount_max and str(amount_max).isdigit():
-        qs = qs.filter(amount__lte=int(amount_max))
-
-    cf = request.GET.get("created_from")
-    ct = request.GET.get("created_to")
-    if cf:
-        qs = qs.filter(created_at__date__gte=cf)
-    if ct:
-        qs = qs.filter(created_at__date__lte=ct)
-
-    sort = request.GET.get("sort", "desc")
-    if sort == "asc":
-        qs = qs.order_by("created_at")
-    elif sort == "amount_desc":
-        qs = qs.order_by("-amount")
-    elif sort == "amount_asc":
-        qs = qs.order_by("amount")
-    else:
-        qs = qs.order_by("-created_at")
-
-    return qs
+def _filtered_factors_qs(request, *, include_status=True):
+    rows = Factor.objects.all().select_related("user", "approved_by")
+    return review_panel.filtered(rows, request.GET, False, include_status=include_status)
 
 
-# ═══════════════════════════════════════════════════════════
-# LIST
-# ═══════════════════════════════════════════════════════════
 @is_admin_required
 def factor_index(request):
     RequiredAccess(request, "FactorRead")
-    qs = _filtered_factors_qs(request)
-
-    try:
-        count = int(request.GET.get("count", "20"))
-    except ValueError:
-        count = 20
-
-    paginator = Paginator(qs, count)
-    page = paginator.get_page(request.GET.get("page"))
-
-    data = {
-        "pageTitle": "فاکتورها",
-        "newUrl": reverse("app_factor:factor_create"),
-        "searchUrl": reverse("app_factor:factor_index"),
-        "exportUrl": reverse("app_factor:factor_export"),
-        "filters": factor__filters(get_data=request.GET),
-        "searchCount": count,
-        "all": page,
-        "total": paginator.count,
-    }
-    return render(request, "pages/factor/all_factors.html", {"data": data})
+    qs = _filtered_factors_qs(request, include_status=False)
+    context = review_panel.listing(request, qs, False)
+    return render(request, "pages/factor/all_factors.html", context)
 
 
-# ═══════════════════════════════════════════════════════════
-# EXPORT
-# ═══════════════════════════════════════════════════════════
 @is_admin_required
 def factor_export(request):
     RequiredAccess(request, "FactorRead")
-    qs = _filtered_factors_qs(request)
+    qs = review_panel.scored(_filtered_factors_qs(request), False)
 
     wb = Workbook()
     ws = wb.active
@@ -132,7 +64,7 @@ def factor_export(request):
         "تاریخ صدور", "فروشگاه", "تلفن فروشنده", "وضعیت",
         "تأییدکننده", "تاریخ ایجاد", "دلیل رد",
     ]
-    ws.append(headers)
+    ws.append([*headers, "امتیاز"])
 
     head_font = Font(bold=True, color="FFFFFF")
     head_fill = PatternFill("solid", fgColor="4472C4")
@@ -155,8 +87,12 @@ def factor_export(request):
             f.approved_by.full_name if f.approved_by else "",
             f.created_at.strftime("%Y-%m-%d %H:%M") if f.created_at else "",
             f.rejection_reason or "",
-        ])
+        ] + [f.points])
 
+    for row in ws.iter_rows(min_row=2):
+        for cell in row:
+            if cell.data_type == "f":
+                cell.data_type = "s"
     for col_cells in ws.columns:
         length = max(len(str(c.value or "")) for c in col_cells)
         ws.column_dimensions[col_cells[0].column_letter].width = min(max(length + 2, 10), 60)
@@ -176,130 +112,54 @@ def factor_export(request):
 @is_admin_required
 def factor_create(request):
     RequiredAccess(request, "FactorCreate")
-
-    if request.method == "POST":
-        user_id = (request.POST.get("user") or "").strip()
-        user = User.objects.filter(pk=user_id).first() if user_id.isdigit() else None
-        if not user:
-            response_msg(request, messages.ERROR, "کاربر انتخاب‌شده معتبر نیست")
-            return render(request, "pages/form.html", {
-                "data": {
-                    "pageTitle": "ایجاد فاکتور",
-                    "backUrl": reverse("app_factor:factor_index"),
-                    "storeUrl": reverse("app_factor:factor_create"),
-                    "items": factor__form(raw_data=request.POST),
-                }
-            })
-
-        cleaned, errors = factor__clean__data(request.POST, request.FILES)
-        if errors:
-            for e in errors:
-                response_msg(request, messages.ERROR, e)
-            return render(request, "pages/form.html", {
-                "data": {
-                    "pageTitle": "ایجاد فاکتور",
-                    "backUrl": reverse("app_factor:factor_index"),
-                    "storeUrl": reverse("app_factor:factor_create"),
-                    "items": factor__form(raw_data=request.POST),
-                }
-            })
-
-        try:
-            factor = factor__store(request, cleaned=cleaned, user=user)
-        except FactorError as e:
-            response_msg(request, messages.ERROR, str(e))
-            return render(request, "pages/form.html", {
-                "data": {
-                    "pageTitle": "ایجاد فاکتور",
-                    "backUrl": reverse("app_factor:factor_index"),
-                    "storeUrl": reverse("app_factor:factor_create"),
-                    "items": factor__form(raw_data=request.POST),
-                }
-            })
-
-        response_msg(request, messages.SUCCESS, "فاکتور ثبت شد")
-        return redirect("app_factor:factor_detail", id=factor.id)
-
-    return render(request, "pages/form.html", {
-        "data": {
-            "pageTitle": "ایجاد فاکتور",
-            "backUrl": reverse("app_factor:factor_index"),
-            "storeUrl": reverse("app_factor:factor_create"),
-            "items": factor__form(),
-        }
-    })
+    if request.method == "GET" and "member" in request.GET:
+        return review_panel.owner_results(request, False)
+    return _editor(request)
 
 
-# ═══════════════════════════════════════════════════════════
-# UPDATE
-# ═══════════════════════════════════════════════════════════
 @is_admin_required
 def factor_update(request, id):
     RequiredAccess(request, "FactorUpdate")
-    factor = get_object_or_404(Factor, id=id)
+    item = get_object_or_404(Factor.objects.all().select_related("user"), pk=id)
+    if item.status != "pending":
+        response_msg(request, messages.ERROR, "فقط موارد در انتظار قابل ویرایش هستند.")
+        return redirect("app_factor:factor_detail", id=id)
+    return _editor(request, item)
 
-    if factor.status != Factor.Status.PENDING:
-        response_msg(request, messages.ERROR, "فقط فاکتورهای در انتظار قابل ویرایش هستند")
-        return redirect("app_factor:factor_detail", id=factor.id)
 
+def _editor(request, item=None):
+    error = ""
     if request.method == "POST":
-        cleaned, errors = factor__clean__data(
-            request.POST, request.FILES, current_factor=factor,
-        )
-        if errors:
-            for e in errors:
-                response_msg(request, messages.ERROR, e)
-            return render(request, "pages/form.html", {
-                "data": {
-                    "pageTitle": f"ویرایش فاکتور #{factor.invoice_number or factor.id}",
-                    "backUrl": reverse("app_factor:factor_detail", kwargs={"id": factor.id}),
-                    "storeUrl": reverse("app_factor:factor_update", kwargs={"id": factor.id}),
-                    "items": factor__form(factor=factor, raw_data=request.POST, show_user=False),
-                }
-            })
-
         try:
-            factor__store(request, cleaned=cleaned, user=factor.user, item=factor)
-        except FactorError as e:
-            response_msg(request, messages.ERROR, str(e))
-            return redirect("app_factor:factor_detail", id=factor.id)
+            saved = save_factor(request, item)
+        except (FactorError, ValueError) as exc:
+            error = str(exc)
+        except Exception:
+            logger.exception("Saving factor failed")
+            error = "ذخیره انجام نشد. اطلاعات و فایل‌ها را بررسی کنید."
+        else:
+            response_msg(request, messages.SUCCESS, "فاکتور ذخیره شد.")
+            return redirect("app_factor:factor_detail", id=saved.pk)
+    context = dict(
+        is_project=False, item=item, values=request.POST if request.method == "POST" else item,
+        error=error, owner=review_panel.selected_owner(request.POST, False) if not item else None,
+        date_value=request.POST.get("invoice_issue_at", jalali(item.invoice_issue_at) if item else ""),
+    )
 
-        response_msg(request, messages.SUCCESS, "فاکتور به‌روزرسانی شد")
-        return redirect("app_factor:factor_detail", id=factor.id)
-
-    return render(request, "pages/form.html", {
-        "data": {
-            "pageTitle": f"ویرایش فاکتور #{factor.invoice_number or factor.id}",
-            "backUrl": reverse("app_factor:factor_detail", kwargs={"id": factor.id}),
-            "storeUrl": reverse("app_factor:factor_update", kwargs={"id": factor.id}),
-            "items": factor__form(factor=factor, show_user=False),
-        }
-    })
+    return render(request, "pages/review_panel/editor.html", context)
 
 
-# ═══════════════════════════════════════════════════════════
-# DETAIL
-# ═══════════════════════════════════════════════════════════
 @is_admin_required
 def factor_detail(request, id):
     RequiredAccess(request, "FactorRead")
-    factor = get_object_or_404(
-        Factor.objects.select_related("user", "approved_by"),
-        id=id,
-    )
+    rows = Factor.objects.all().select_related("user", "approved_by")
+    item = get_object_or_404(review_panel.scored(rows, False), pk=id)
+    balance = UserScore.objects.filter(user_id=item.user_id).values_list("current_balance", flat=True).first() or 0
+    context = dict(item=item, balance=balance, is_project=False)
 
-    return render(request, "pages/factor/factor_detail.html", {
-        "factor": factor,
-        "can_edit": factor.status == Factor.Status.PENDING,
-        "can_approve": factor.status == Factor.Status.PENDING,
-        "can_reject": factor.status == Factor.Status.PENDING,
-        "can_delete": factor.status != Factor.Status.APPROVED,
-    })
+    return render(request, "pages/factor/factor_detail.html", context)
 
 
-# ═══════════════════════════════════════════════════════════
-# DELETE
-# ═══════════════════════════════════════════════════════════
 @is_admin_required
 def factor_delete(request, id):
     RequiredAccess(request, "FactorDelete")
@@ -330,8 +190,9 @@ def factor_approve_action(request, id):
         return redirect("app_factor:factor_detail", id=id)
 
     try:
-        factor__approve(id, admin=request.user)
-    except FactorError as e:
+        factor__approve(id, admin=request.user, manual_points=review_panel.manual_score(request.POST),
+                         note=request.POST.get("reason", "").strip()[:2000])
+    except (FactorError, ValueError) as e:
         response_msg(request, messages.ERROR, str(e))
         return redirect("app_factor:factor_detail", id=id)
     except Exception:

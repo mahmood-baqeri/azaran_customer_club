@@ -1,0 +1,19 @@
+{% extends "pages/visit/base.html" %}
+{% block visits %}
+<form class="editor box visit-editor" data-editor-body method="post" action="{% url 'app_visit:request_create' %}">
+  {% csrf_token %}
+  <div class="head"><h2 id="editor-title">ثبت درخواست بازدید</h2><a class="close" aria-label="بستن" data-back href="{{ requests_url }}">×</a></div>
+  <div class="inside grid">
+    {% if form.non_field_errors %}<div class="full">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="full">{{ form.visit.label_tag }}{{ form.visit }}{{ form.visit.errors }}</div>
+    <div>{{ form.mobile.label_tag }}{{ form.mobile }}{{ form.mobile.errors }}</div>
+    <label class="check">{{ form.have_companion }} همراه دارد</label>
+    <div class="full grid" data-companion {% if not form.have_companion.value %}hidden{% endif %}>
+      <div>{{ form.companion_name.label_tag }}{{ form.companion_name }}{{ form.companion_name.errors }}</div>
+      <div>{{ form.companion_family.label_tag }}{{ form.companion_family }}{{ form.companion_family.errors }}</div>
+      <div class="full">{{ form.companion_mobile.label_tag }}{{ form.companion_mobile }}{{ form.companion_mobile.errors }}</div>
+    </div>
+  </div>
+  <footer><button class="primary">ثبت درخواست</button><a class="btn" data-back href="{{ requests_url }}">انصراف</a></footer>
+</form>
+{% endblock %}

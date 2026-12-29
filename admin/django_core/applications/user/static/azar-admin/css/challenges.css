@@ -1,0 +1,35 @@
+.members .cw-wrap{flex-wrap:wrap}
+@media(max-width:760px){
+ .members .cw-week :is(table,tbody){display:block}
+ .members .cw-week thead{display:none}
+ .members .cw-week tr{display:grid;grid-template-columns:auto 1fr auto;align-items:center;padding:12px;gap:8px;border-bottom:1px solid var(--l)}
+ .members .cw-week td{border:0;padding:0;white-space:normal;overflow-wrap:anywhere}
+ .members .cw-week td:nth-child(3),.members .cw-week td:last-child{grid-column:1/-1}
+ .members .cw-week td:nth-child(4){grid-column:3;grid-row:1}
+ .members .cw-week .cw-content{max-width:100%;padding:0;text-align:right}
+}
+.members .cw-push{margin-inline-start:auto}
+.members .cw-cycle{margin-bottom:20px}
+.members .cw-cycle .bar{margin-bottom:0}
+.members .cw-wall{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}
+.members .cw-card{display:flex;flex-direction:column;overflow-wrap:anywhere;gap:8px;min-width:0}
+.members .cw-card form{margin-top:auto;border-top:1px solid var(--l);padding-top:12px;gap:6px}
+.members .cw-card button{padding:5px 9px}
+.members .cw-chosen{border-color:var(--a);box-shadow:0 0 0 1px var(--a)}
+.members .cw-option{border-radius:10px;padding:8px 12px;width:100%;margin:3px 0;background:var(--s);text-align:start;white-space:normal}
+.members .cw-answer{background:#dff5ee;color:#08684d}
+.members .cw-image{width:100%;max-height:245px;object-fit:contain}
+.members .cw-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.members .cw-tiles img{width:100%;height:88px;object-fit:contain;border-radius:10px}
+.members .cw-tiles button{white-space:normal;overflow-wrap:anywhere}
+.members .cw-content{display:inline-flex;align-items:center;gap:9px;white-space:normal;text-align:start}
+.members .cw-result{color:var(--a);min-height:28px;font-weight:bold}
+.members .cw-form [hidden]{display:none}
+.members .cw-form .errorlist{padding:0;list-style:none;color:#c5374e}
+.members .cw-form input[type=file]{max-width:100%}
+.members .cw-form img{max-height:96px;max-width:100%;object-fit:contain}
+.members .cw-card :disabled,.members .cw-demo :disabled{opacity:.45;cursor:default}
+.members .cw-form .grid>div{min-width:0}
+.members .cw-form .check{display:flex;align-items:center;gap:10px}
+.members .cw-form input[type=checkbox]{width:19px;height:19px}
+@media(max-width:600px){.members .cw-cycle .bar,.members .cw-wrap{gap:7px}.members .cw-wrap h1{width:100%}}

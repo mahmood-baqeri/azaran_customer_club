@@ -6,7 +6,7 @@ import logging
 
 from asgiref.sync import sync_to_async
 from fastapi import APIRouter, Depends
-from django.db.models import Count, Q
+from applications.visit.repositories import seats
 from django.utils import timezone
 
 from applications.visit.models import Visit, RequestVisit
@@ -35,6 +35,7 @@ def _serialize_visit(v: Visit) -> dict:
 
     return {
         "id": v.id,
+        "title": v.title,
         "date": v.date.isoformat() if v.date else None,
         "capacity": v.capacity,
         "remaining_capacity": remaining_capacity,
@@ -61,6 +62,7 @@ def _serialize_request_visit(r: RequestVisit, full: bool = False) -> dict:
         } if r.have_companion else None,
         "visit": {
             "id": r.visit.id,
+            "title": r.visit.title,
             "date": r.visit.date.isoformat() if r.visit.date else None,
         }
     }
@@ -90,15 +92,7 @@ def _list_available_visits_db():
             is_active=True,
             date__gte=now
         )
-        .annotate(
-            current_requests_count=Count(
-                'requests', 
-                filter=Q(requests__status__in=[
-                    RequestVisit.Status.PENDING, 
-                    RequestVisit.Status.APPROVED
-                ])
-            )
-        )
+        .annotate(current_requests_count=seats('requests__'))
         .order_by('date')
         [:6]
     )

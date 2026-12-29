@@ -1,101 +1,46 @@
-<!-- Path: templates/pages/faq/all_faqs.html -->
-
-{% extends 'layout/app.html' %}
-{% load static %}
-{% load customTags %}
-
-{% block title %}
-  {{ data.pageTitle }}
-{% endblock %}
-
-{% block content %}
-  <div class="main-content side-content pt-0">
-    <div class="container-fluid">
-      <div class="inner-body">
-        {% include 'layout/pageHeader.html' %}
-
-        <div class="card custom-card">
-          <div class="card-body">
-            {% if data.searchUrl %}
-              {% include 'components/filter_form.html' %}
-            {% endif %}
-
-            <div class="table-responsive mt-3">
-              <table class="table-hover align-middle table text-nowrap table-striped mg-b-0">
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>متن پرسش</th>
-                    <th>دسته</th>
-                    <th>کاربر</th>
-                    <th>پاسخ</th>
-                    <th>وضعیت</th>
-                    <th>تاریخ</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {% for f in data.all %}
-                    <tr>
-                      <td>{{ f.id }}</td>
-                      <td>
-                        <strong>{{ f.question|truncatechars:80 }}</strong>
-                      </td>
-                      <td>
-                        <span class="badge badge-light text-dark border">{{ f.category.title }}</span>
-                      </td>
-                      <td>
-                        <a href="{% url 'app_user:user_detail' f.user.id %}" class="text-decoration-none">{{ f.user.full_name }}</a>
-                        <br />
-                        <small class="text-muted" style="direction:ltr">{{ f.user.mobile }}</small>
-                      </td>
-                      <td>
-                        {% if f.answers_count > 0 %}
-                          <span class="badge badge-info">
-                            <i class="fe fe-message-square mr-1"></i>
-                            {{ f.active_answers_count }} / {{ f.answers_count }}
-                          </span>
-                        {% else %}
-                          <span class="badge badge-warning"><i class="fe fe-clock mr-1"></i>بدون پاسخ</span>
-                        {% endif %}
-                      </td>
-                      <td>
-                        {% if f.is_active %}
-                          <span class="badge badge-success"><i class="fe fe-check mr-1"></i>فعال</span>
-                        {% else %}
-                          <span class="badge badge-secondary"><i class="fe fe-clock mr-1"></i>در انتظار</span>
-                        {% endif %}
-                      </td>
-                      <td>
-                        <small>{{ f.created_at|date:'Y/m/d H:i' }}</small>
-                      </td>
-                      <td class="text-right">
-                        <a href="{% url 'app_faq:faq_detail' f.id %}" class="btn btn-sm btn-outline-primary"><i class="fe fe-eye mr-1"></i> جزئیات</a>
-                      </td>
-                    </tr>
-                  {% empty %}
-                    <tr>
-                      <td colspan="8" class="text-center text-muted py-4">
-                        <i class="fe fe-inbox d-block mb-2" style="font-size:2rem;"></i>
-                        پرسشی یافت نشد
-                      </td>
-                    </tr>
-                  {% endfor %}
-                </tbody>
-              </table>
-
-              {% if data.searchCount %}
-                <div class="paginateSection">
-                  {% include 'components/pagination.html' with all=data.all %}
-                </div>
-              {% endif %}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-{% endblock %}
-{% block js %}
-
+{% extends "pages/faq/base.html" %}
+{% block qa %}
+<h1>پرسش از اهل فن</h1>
+<p data-num>با تأیید شما، {% if answers %}پاسخ منتشر می‌شود{% if points %} و پاسخ‌دهنده {{ points }} امتیاز می‌گیرد{% endif %}{% else %}سؤال منتشر می‌شود{% if points %} و پرسشگر {{ points }} امتیاز می‌گیرد{% endif %}{% endif %}.</p>
+<nav class="qa-nav">
+<a href="{{ questions_url }}" {% if not answers %}aria-current="page"{% endif %}>مدیریت سؤالات <span data-num>{{ questions_due }}</span></a>
+<a href="{{ answers_url }}" {% if answers %}aria-current="page"{% endif %}>مدیریت پاسخ‌ها <span data-num>{{ answers_due }}</span></a>
+</nav>
+<div class="bar">
+<input type="search" data-search value="{{ request.GET.q }}" aria-label="جست‌وجو" placeholder="{% if answers %}جست‌وجو در پاسخ، سؤال مرتبط، نام عضو یا شماره پاسخ…{% else %}جست‌وجو در سؤال، نام عضو یا شماره سؤال…{% endif %}">
+<button data-open="qa-filters">فیلترها</button>
+<a class="btn" href="{% if answers %}{% url 'app_faq:answer_export' %}{% else %}{% url 'app_faq:faq_export' %}{% endif %}{% querystring page=None %}">خروجی اکسل</a>
+<a class="btn" href="{{ categories_url }}">دسته‌بندی‌ها</a>
+</div>
+<dialog id="qa-filters"><form method="get">
+<div class="head"><h2>فیلترها</h2><button class="close" type="button" data-close>×</button></div>
+<div class="inside grid">
+<input type="hidden" name="q" value="{{ request.GET.q }}"><input type="hidden" name="state" value="{{ request.GET.state }}">
+<label>دسته‌بندی<select name="category"><option value="">همه</option>{% for category in categories %}<option value="{{ category.pk }}" {% if request.GET.category == category.pk|stringformat:"s" %}selected{% endif %}>{{ category.title }}</option>{% endfor %}</select></label>
+<label>از تاریخ<input name="created_from" type="date" value="{{ request.GET.created_from }}"></label>
+{% if not answers %}<label>پاسخ<select name="has_answer"><option value="">همه</option><option value="1" {% if request.GET.has_answer == '1' %}selected{% endif %}>دارای پاسخ</option><option value="0" {% if request.GET.has_answer == '0' %}selected{% endif %}>بدون پاسخ</option></select></label>{% endif %}
+<label>ترتیب<select name="sort"><option value="">در انتظار تأیید در ابتدا</option>
+<option value="desc" {% if request.GET.sort == 'desc' %}selected{% endif %}>جدیدترین</option><option value="asc" {% if request.GET.sort == 'asc' %}selected{% endif %}>قدیمی‌ترین</option>
+{% if not answers %}<option value="answers_desc" {% if request.GET.sort == 'answers_desc' %}selected{% endif %}>بیشترین پاسخ</option><option value="answers_asc" {% if request.GET.sort == 'answers_asc' %}selected{% endif %}>کمترین پاسخ</option>{% endif %}</select></label>
+<label>تعداد در صفحه<input type="number" min="1" max="100" name="count" value="{{ page.paginator.per_page }}"></label>
+</div><footer><button class="primary">اعمال فیلتر</button><a class="btn" href="{{ request.path }}">پاک کردن</a></footer>
+</form></dialog>
+<nav class="tabs">
+<a data-num class="{% if not request.GET.state %}on{% endif %}" href="{% querystring state=None page=None is_active=None %}">همه　{{ counts.total }}</a>
+<a data-num class="{% if request.GET.state == 'pending' %}on{% endif %}" href="{% querystring state='pending' page=None is_active=None %}">در انتظار تأیید　{{ counts.pending }}</a>
+<a data-num class="{% if request.GET.state == 'published' %}on{% endif %}" href="{% querystring state='published' page=None is_active=None %}">منتشرشده　{{ counts.published }}</a>
+<a data-num class="{% if request.GET.state == 'rejected' %}on{% endif %}" href="{% querystring state='rejected' page=None is_active=None %}">ردشده　{{ counts.rejected }}</a>
+</nav>
+<div class="box qa-list"><table><thead><tr>
+{% if answers %}<th>پاسخ و سؤال مرتبط</th><th>پاسخ‌دهنده</th>{% else %}<th>متن سؤال</th><th>پرسشگر</th>{% endif %}
+<th>شماره</th>{% if not answers %}<th>پاسخ منتشرشده</th>{% endif %}<th>وضعیت</th><th>عملیات</th></tr></thead>
+<tbody>{% for item in page %}<tr>
+<td class="qa-text">{% if answers %}{{ item.answer|truncatechars:240 }}<small>سؤال {{ item.faq.question|truncatechars:120 }}</small>{% else %}{{ item.question|truncatechars:240 }}{% endif %}</td>
+<td>{% include "pages/faq/person.html" %}</td><td data-num>شماره {{ item.pk }}</td>
+{% if not answers %}<td data-num>{% if item.is_active %}{{ item.published_count }} پاسخ{% else %}—{% endif %}</td>{% endif %}
+<td>{% include "pages/faq/status.html" %}</td>
+<td><a data-editor href="{% if answers %}{% url 'app_faq:answer_detail' item.pk %}{% else %}{% url 'app_faq:faq_detail' item.pk %}{% endif %}" {% if item.state == 'pending' and 'FaqUpdate' in adminAccess %}class="btn primary">بررسی{% else %}class="link">مشاهده{% endif %}</a></td></tr>
+{% empty %}<tr><td colspan="{% if answers %}5{% else %}6{% endif %}">موردی پیدا نشد.</td></tr>{% endfor %}
+</tbody></table></div>
+{% include "pages/user/_pager.html" with unit="مورد" %}
 {% endblock %}

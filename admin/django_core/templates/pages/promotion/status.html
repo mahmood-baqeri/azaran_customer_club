@@ -1,0 +1,1 @@
+<span class="tag {% if order.status == 'pending' %}wait{% elif order.status == 'delivered' %}good{% elif order.status == 'rejected' or order.status == 'cancelled' or order.status == 'returned' %}bad{% else %}gift-transit{% endif %}">{{ order.get_status_display }}</span>

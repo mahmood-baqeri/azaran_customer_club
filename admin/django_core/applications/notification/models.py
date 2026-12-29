@@ -18,15 +18,20 @@ class NotificationQuerySet(models.QuerySet):
     def for_user(self, user):
         """نوتیفیکیشن‌هایی که این کاربر باید ببیند (sent + منقضی‌نشده)"""
         now = timezone.now()
+        audience = Q(target_type=Notification.TargetType.ALL)
+        if user.nature in ("seller", "executive"):
+            audience |= Q(target_type=user.nature)
+        audience |= Q(target_type__in=["user", "users"]) & Q(Exists(
+            NotificationTarget.objects.filter(notification_id=OuterRef("pk"), user_id=user.pk)
+        ))
         return (
             self.filter(
-                Q(target_type=Notification.TargetType.ALL)
-                | Q(targets__user=user),
+                audience,
                 status=Notification.Status.SENT,
                 sent_at__lte=now,
             )
             .filter(Q(expires_at__isnull=True) | Q(expires_at__gt=now))
-            .distinct()
+
         )
 
     def with_read_status(self, user):
@@ -68,7 +73,9 @@ class Notification(BaseModel):
     class TargetType(models.TextChoices):
         USER = "user", "کاربر خاص"
         USERS = "users", "چند کاربر"
-        ALL = "all", "همه کاربران"
+        ALL = "all", "همه اعضا"
+        EXECUTIVE = "executive", "مجریان"
+        SELLER = "seller", "فروشندگان"
 
     class NotificationType(models.TextChoices):
         SYSTEM = "system", "سیستمی"
@@ -83,6 +90,7 @@ class Notification(BaseModel):
         OTHER = "other", "سایر"
 
     class Status(models.TextChoices):
+        TEST = "test", "ارسال آزمایشی"
         DRAFT = "draft", "پیش‌نویس"
         SCHEDULED = "scheduled", "زمان‌بندی شده"
         SENDING = "sending", "در حال ارسال"
@@ -92,7 +100,7 @@ class Notification(BaseModel):
 
     class Priority(models.TextChoices):
         LOW = "low", "کم"
-        NORMAL = "normal", "معمولی"
+        NORMAL = "normal", "عادی"
         HIGH = "high", "فوری"
 
     # ─────────────── محتوا ───────────────
@@ -151,10 +159,10 @@ class Notification(BaseModel):
 
     def clean(self):
         """اعتبارسنجی سازگاری target_type و رکوردهای NotificationTarget"""
-        if self.target_type == self.TargetType.ALL:
+        if self.target_type not in (self.TargetType.USER, self.TargetType.USERS):
             if self.pk and self.targets.exists():
                 raise ValidationError(
-                    "برای target_type=ALL نباید گیرنده مشخص داشته باشید"
+                    "برای گروه نباید گیرندهٔ فردی تعیین شود"
                 )
         else:
             if self.pk and not self.targets.exists():

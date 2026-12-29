@@ -1,0 +1,40 @@
+<dialog aria-labelledby="metric-title">
+  <div class="detail-body"></div>
+  <form method="dialog"><button>بستن</button></form>
+</dialog>
+<template id="detail-members">
+  <h3 id="metric-title">کل اعضای باشگاه</h3>
+  <p>از {{ data.members.total }} عضو، {{ data.members.active }} نفر فعال و {{ data.members.inactive }} نفر غیرفعال هستند. حساب‌های مدیریتی و حذف‌شده در این آمار محاسبه نمی‌شوند.</p>
+</template>
+<template id="detail-project">
+  <h3 id="metric-title">نرخ ثبت پروژه در {{ data.windows.period }} روز اخیر</h3>
+  <p>از {{ data.members.executives }} مجری فعال، {{ data.projects.recent }} نفر دست‌کم یک پروژه ثبت کرده‌اند. پیش‌نویس‌ها در این محاسبه لحاظ نمی‌شوند.</p>
+</template>
+<template id="detail-factor">
+  <h3 id="metric-title">نرخ ثبت فاکتور در {{ data.windows.period }} روز اخیر</h3>
+  <p>از {{ data.members.sellers }} فروشنده فعال، {{ data.factors.recent }} نفر دست‌کم یک فاکتور ثبت کرده‌اند. هر فروشنده فقط یک بار شمارش می‌شود.</p>
+</template>
+<dialog id="invoice-report" aria-labelledby="invoice-title">
+  <form method="dialog" class="invoice-head">
+    <h2 id="invoice-title">فاکتورهای تأییدشده</h2>
+    <button aria-label="بستن" autofocus>×</button>
+  </form>
+  <div class="invoice-body">
+    {% with f=data.factors %}
+      <dl>
+        <div><dt>تأییدشده در صفحه اصلی</dt><dd>{{ f.approved }}</dd></div>
+        <div><dt>تأییدشده در گزارش فاکتورها</dt><dd>{{ f.approved }}</dd></div>
+        <div><dt>ردشده در گزارش فاکتورها</dt><dd>{{ f.rejected }}</dd></div>
+        <div><dt>ثبت ماهانه در گزارش فاکتورها</dt><dd>{{ f.monthly }}</dd></div>
+        <div><dt>اعضای دارای فاکتور</dt><dd>{{ f.authors }}</dd></div>
+      </dl>
+      <p>صفحه اصلی و گزارش بدون فیلتر، فاکتورهای تأییدشده را از یک منبع می‌خوانند. آمار ثبت ماهانه از ابتدای ماه شمسی تا امروز محاسبه می‌شود.</p>
+      <small>گزارش فاکتورهای باشگاه · {{ f.report_date }}</small>
+    {% endwith %}
+  </div>
+  <form method="dialog" class="invoice-foot"><button>بازگشت</button></form>
+</dialog>
+<template id="detail-gifts">
+  <h3 id="metric-title">هدایای ارسالی</h3>
+  <p>{{ data.gifts.sent }} سفارش به ارزش {{ data.gifts.cost }} آذر ارسال شده است. میانگین ارزش هر ارسال {{ data.gifts.average }} آذر است.</p>
+</template>

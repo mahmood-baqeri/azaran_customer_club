@@ -1,120 +1,15 @@
-<!-- Path: templates/pages/review/all_answers.html -->
+{% extends "pages/review/base.html" %}
+{% block survey %}
+<form class="actions" method="get">
+<input name="q" placeholder="نام، موبایل یا سؤال" value="{{ request.GET.q }}">
+{% if request.GET.question %}<input type="hidden" name="question" value="{{ request.GET.question }}">{% endif %}
+<select name="topic"><option value="">همه موضوع‌ها</option>{% for t in data.topics %}<option value="{{ t.pk }}" {% if request.GET.topic == t.pk|stringformat:"s" %}selected{% endif %}>{{ t.title }}</option>{% endfor %}</select>
+<select name="answer"><option value="">همه پاسخ‌ها</option>{% for k,v in data.ratings %}<option value="{{ k }}" {% if request.GET.answer == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+<select name="sort"><option value="desc">جدیدترین</option><option value="asc" {% if request.GET.sort == 'asc' %}selected{% endif %}>قدیمی‌ترین</option></select>
+<button class="primary">جست‌وجو</button><a href="{{ request.path }}">پاک کردن</a><a class="btn" href="{{ data.exportUrl }}{% querystring page=None %}">خروجی اکسل</a></form>
+<div class="box"><table><thead><tr><th>عضو</th><th>موضوع و سؤال</th><th>پاسخ و توضیح</th><th>تاریخ</th><th>عملیات</th></tr></thead><tbody>
+{% for a in data.all %}<tr><td>{{ a.user.full_name }}<small>{{ a.user.mobile }}</small></td><td>{{ a.submission.topic_title }}<small>{{ a.question_text|default:a.question.question }}</small></td><td>{{ a.get_answer_display }}<small>{{ a.explanation }}</small></td><td><time datetime="{{ a.created_at|date:'c' }}"></time></td><td><div class="actions"><a data-editor href="{% url 'app_review:answer_note' a.pk %}">جزئیات و یادداشت</a>
+{% if not a.submission_id and 'ReviewDelete' in adminAccess %}<form method="post" action="{% url 'app_review:answer_delete' a.pk %}" data-confirm="این پاسخ حذف شود؟">{% csrf_token %}<button>حذف</button></form>{% endif %}</div></td></tr>
+{% empty %}<tr><td colspan="5">پاسخی یافت نشد.</td></tr>{% endfor %}</tbody></table>
+{% include "pages/user/_pager.html" with page=data.all unit="پاسخ" %}</div>{% endblock %}
 
-{% extends 'layout/app.html' %}
-{% load static %}
-{% load customTags %}
-
-{% block title %}
-  {{ data.pageTitle }}
-{% endblock %}
-
-{% block content %}
-  <div class="main-content side-content pt-0">
-    <div class="container-fluid">
-      <div class="inner-body">
-        {% include 'layout/pageHeader.html' %}
-        <a class="btn btn-primary mb-3" href="{% url 'app_review:topic_index' %}">مدیریت موضوعات نظرسنجی</a>
-
-        <div class="card custom-card">
-          <div class="card-body">
-            {% if data.searchUrl %}
-              {% include 'components/filter_form.html' %}
-            {% endif %}
-
-            <div class="table-responsive mt-3">
-              <table class="table-hover align-middle table text-nowrap table-striped mg-b-0">
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>کاربر</th>
-                    <th>سوال</th>
-                    <th>پاسخ</th>
-                    <th>تاریخ</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {% for a in data.all %}
-                    <tr>
-                      <td>{{ a.id }}</td>
-                      <td>
-                        <a href="{% url 'app_user:user_detail' a.user.id %}" class="text-decoration-none">{{ a.user.full_name }}</a>
-                        <br />
-                        <small class="text-muted" style="direction:ltr">{{ a.user.mobile }}</small>
-                      </td>
-                      <td>
-                        {% if a.submission %}<small class="d-block text-muted">{{ a.submission.topic_title }}</small>{% endif %}
-                        <a href="{% url 'app_review:question_detail' a.question.id %}" class="text-decoration-none">{{ a.question_text|default:a.question.question|truncatechars:100 }}</a>
-                      </td>
-                      <td>
-                        <span class="badge badge-info">{{ a.get_answer_display }}</span>
-                        {% if a.explanation %}<div class="mt-2 text-wrap">{{ a.explanation }}</div>{% endif %}
-                      </td>
-                      <td>
-                        <small>{{ a.created_at|date:'Y/m/d H:i' }}</small>
-                      </td>
-                      <td class="text-right">
-                        <a class="btn btn-sm btn-outline-primary" href="{% url 'app_review:answer_note' a.id %}">بررسی</a>
-                        {% if not a.submission_id %}<button type="button" class="btn btn-sm btn-outline-danger" data-toggle="modal" data-target="#deleteAnswerModal{{ a.id }}"><i class="fe fe-trash-2"></i></button>{% endif %}
-                      </td>
-                    </tr>
-                  {% empty %}
-                    <tr>
-                      <td colspan="6" class="text-center text-muted py-4">
-                        <i class="fe fe-inbox d-block mb-2" style="font-size:2rem;"></i>
-                        پاسخی یافت نشد
-                      </td>
-                    </tr>
-                  {% endfor %}
-                </tbody>
-              </table>
-
-              {% if data.searchCount %}
-                <div class="paginateSection">
-                  {% include 'components/pagination.html' with all=data.all %}
-                </div>
-              {% endif %}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  {# ═══ مودال‌های حذف پاسخ ═══ #}
-  {% for a in data.all %}
-    <div class="modal fade" id="deleteAnswerModal{{ a.id }}" tabindex="-1" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content" style="border-color:#f5c6cb;">
-          <div class="modal-header border-0" style="background-color:#f8d7da;">
-            <h5 class="modal-title fw-bold text-danger"><i class="fe fe-alert-triangle mr-2"></i> حذف پاسخ</h5>
-            <button type="button" class="close" data-dismiss="modal" aria-label="بستن"><span aria-hidden="true">&times;</span></button>
-          </div>
-          <div class="modal-body">
-            <p class="mb-2">
-              آیا از حذف پاسخ
-              <strong>{{ a.user.full_name }}</strong>
-              مطمئن هستید؟
-            </p>
-            <div class="alert alert-info small mb-0">
-              <i class="fe fe-info mr-1"></i>
-              با حذف این پاسخ، کاربر می‌تواند دوباره به این سوال پاسخ دهد.
-            </div>
-          </div>
-          <div class="modal-footer border-0">
-            <form method="post" action="{% url 'app_review:answer_delete' a.id %}" class="w-100">
-              {% csrf_token %}
-              <div class="d-flex">
-                <button type="button" class="btn btn-light flex-fill mr-1" data-dismiss="modal">انصراف</button>
-                <button type="submit" class="btn btn-danger flex-fill ml-1"><i class="fe fe-trash-2 mr-1"></i> بله، حذف کن</button>
-              </div>
-            </form>
-          </div>
-        </div>
-      </div>
-    </div>
-  {% endfor %}
-{% endblock %}
-{% block js %}
-
-{% endblock %}

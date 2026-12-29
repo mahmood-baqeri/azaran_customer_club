@@ -1,0 +1,34 @@
+{% extends "pages/user/base.html" %}
+{% block title %}{{ data.pageTitle }}{% endblock %}
+{% block panel %}
+<form class="box editor" method="post" enctype="multipart/form-data" action="{{ data.storeUrl }}">
+{% csrf_token %}
+<div class="head"><h2>{{ data.pageTitle }}</h2><a href="{{ data.backUrl }}">بازگشت</a></div>
+<div class="inside grid">
+{% for item in data.items %}
+{% if item.b == 'province_city.html' %}
+<label>استان<select name="province" id="manager-province"><option value="">انتخاب استان</option>{% for p in item.provinces %}<option value="{{ p.id }}" {% if p.id == item.provinceValue %}selected{% endif %}>{{ p.label }}</option>{% endfor %}</select></label>
+<label>شهر<select name="city" id="manager-city"><option value="">انتخاب شهر</option>{% for c in item.cities %}<option value="{{ c.id }}" {% if c.id == item.cityValue %}selected{% endif %}>{{ c.label }}</option>{% endfor %}</select></label>
+{{ item.locations|json_script:"manager-locations" }}
+<script>
+document.getElementById('manager-province').addEventListener('change',function(){
+ const city=document.getElementById('manager-city');
+ city.replaceChildren(new Option('انتخاب شهر',''));
+ for(const c of JSON.parse(document.getElementById('manager-locations').textContent)){
+   if(String(c.province_id)===this.value) city.add(new Option(c.name,c.id));
+ }
+});
+</script>
+{% elif item.n == 'role_ids' %}
+<div class="full"><strong>{{ item.l }} *</strong><div class="row">{% for role in item.data %}<label style="display:flex;align-items:center;gap:8px"><input style="width:18px;height:18px" type="checkbox" name="role_ids" value="{{ role.id }}" {% if role.id in item.v %}checked{% endif %}>{{ role.label }}</label>{% empty %}ابتدا یک نقش تعریف کنید.{% endfor %}</div></div>
+{% elif item.b == 'switch.html' %}
+<label style="display:flex;align-items:center;gap:8px"><input style="width:18px;height:18px" type="checkbox" name="{{ item.n }}" {% if item.checked %}checked{% endif %}>{{ item.l }}</label>
+{% elif item.b == 'date.html' %}<label>{{ item.l }}<input type="date" name="{{ item.n }}" value="{{ item.hiddenValue }}"></label>
+{% elif item.n == 'avatar' %}<label>{{ item.l }}<input type="file" name="avatar" accept="image/*"></label>
+{% elif item.n == 'gender' %}<label>{{ item.l }}<select name="gender"><option value="">انتخاب جنسیت</option>{% for g in item.data %}<option value="{{ g.id }}" {% if g.id == item.v %}selected{% endif %}>{{ g.label }}</option>{% endfor %}</select></label>
+{% else %}<div>{% include 'components/input.html' %}</div>{% endif %}
+{% endfor %}
+</div>
+<footer><button class="primary">ذخیره</button><a class="btn" href="{{ data.backUrl }}">انصراف</a></footer>
+</form>
+{% endblock %}

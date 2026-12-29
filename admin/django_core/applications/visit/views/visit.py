@@ -19,7 +19,11 @@ from applications.core.decorators import is_admin_required
 from applications.core.requiredAccess import RequiredAccess
 from applications.core.utils import response_msg
 
-from ..clean_data import visit__clean__data
+from ..panel import VisitForm
+from ..repositories import seats
+from applications.user.member_panel import digits, parse_date, jalali
+from applications.core.processors import adminAccess
+from django.views.decorators.http import require_http_methods, require_GET
 from ..forms import visit__filters, visit__form
 from ..models import RequestVisit, Visit
 from ..repositories import (
@@ -36,7 +40,7 @@ logger = logging.getLogger(__name__)
 # Filter helper
 # ═══════════════════════════════════════════════════════════
 def _filtered_visits_qs(request):
-    qs = Visit.objects.annotate(
+    qs = Visit.objects.annotate(people=seats("requests__"),
         approved_count=Count(
             "requests",
             filter=Q(requests__status=RequestVisit.Status.APPROVED),
@@ -50,8 +54,18 @@ def _filtered_visits_qs(request):
     )
 
     q = (request.GET.get("q") or "").strip()
-    if q and q.isdigit():
-        qs = qs.filter(id=int(q))
+    if q:
+        q = digits(q[:200])
+        match = Q(title__icontains=q)
+        if q.isdecimal() and len(q) <= 18:
+            match |= Q(id=int(q))
+            if len(q) < 10:
+                match |= Q(capacity=int(q))
+        try:
+            match |= Q(date__date=parse_date(q))
+        except (ValueError,TypeError,OverflowError):
+            pass
+        qs = qs.filter(match)
 
     is_active = (request.GET.get("is_active") or "").strip()
     if is_active == "1":
@@ -61,7 +75,10 @@ def _filtered_visits_qs(request):
 
     date_from = request.GET.get("date_from")
     if date_from:
-        qs = qs.filter(date__date__gte=date_from)
+        try:
+            qs = qs.filter(date__date__gte=parse_date(date_from))
+        except (ValueError,TypeError,OverflowError):
+            return qs.none()
 
     sort = request.GET.get("sort", "date_desc")
     if sort == "date_asc":
@@ -89,24 +106,15 @@ def visit_index(request):
     except ValueError:
         count = 20
 
-    paginator = Paginator(qs, count)
+    paginator = Paginator(qs, max(1,min(100,count)))
     page = paginator.get_page(request.GET.get("page"))
 
     for v in page:
         v.remaining = (
-            max(0, v.capacity - v.approved_count) if v.capacity else None
+            max(0, v.capacity - v.people) if v.capacity is not None else None
         )
         
-    data = {
-        "pageTitle": "بازدیدهای کارخانه",
-        "newUrl": reverse("app_visit:visit_create"),
-        "searchUrl": reverse("app_visit:visit_index"),
-        "exportUrl": reverse("app_visit:visit_export"),
-        "filters": visit__filters(get_data=request.GET),
-        "searchCount": count,
-        "all": page,
-        "total": paginator.count,
-    }
+    data = {"all":page}
     return render(request, "pages/visit/all_visits.html", {"data": data})
 
 
@@ -124,7 +132,7 @@ def visit_export(request):
     ws.sheet_view.rightToLeft = True
 
     headers = [
-        "#", "تاریخ بازدید", "ظرفیت", "تأیید‌شده", "در انتظار",
+        "#", "عنوان", "تاریخ بازدید", "ظرفیت", "تأیید‌شده", "در انتظار",
         "باقی‌مانده", "وضعیت", "تاریخ ایجاد",
     ]
     ws.append(headers)
@@ -139,11 +147,11 @@ def visit_export(request):
     for v in qs.iterator():
         remaining = ""
         if v.capacity:
-            remaining = max(0, v.capacity - v.approved_count)
+            remaining = max(0, v.capacity - v.people)
 
         ws.append([
-            v.id,
-            v.date.strftime("%Y-%m-%d %H:%M") if v.date else "",
+            v.id, v.title,
+            jalali(v.date) + timezone.localtime(v.date).strftime(" %H:%M") if v.date else "",
             v.capacity or "نامحدود",
             v.approved_count,
             v.pending_count,
@@ -152,6 +160,9 @@ def visit_export(request):
             v.created_at.strftime("%Y-%m-%d %H:%M") if v.created_at else "",
         ])
 
+        for cell in ws[ws.max_row]:
+            if cell.data_type == "f":
+                cell.data_type = "s"
     for col_cells in ws.columns:
         length = max(len(str(c.value or "")) for c in col_cells)
         ws.column_dimensions[col_cells[0].column_letter].width = min(max(length + 2, 10), 60)
@@ -168,121 +179,42 @@ def visit_export(request):
 # ═══════════════════════════════════════════════════════════
 # CREATE
 # ═══════════════════════════════════════════════════════════
+def _editor(request,item=None,readonly=False):
+    form = VisitForm(request.POST if request.method=="POST" else None,item=item)
+    if form.is_valid():
+        try:
+            visit__store(form.cleaned_data,item)
+        except ValueError as exc:
+            form.add_error("capacity",str(exc))
+        else:
+            response_msg(request,messages.SUCCESS,"برنامه بازدید ذخیره شد.")
+            return redirect("app_visit:visit_index")
+    return render(request,"pages/visit/visit_detail.html",dict(
+        item=item,form=form,readonly=readonly,stats=visit__stats(item) if item else None))
+
+
 @is_admin_required
+@require_http_methods(["GET","POST"])
 def visit_create(request):
-    RequiredAccess(request, "VisitCreate")
-
-    if request.method == "POST":
-        cleaned, errors = visit__clean__data(request.POST)
-        if errors:
-            for e in errors:
-                response_msg(request, messages.ERROR, e)
-            return render(request, "pages/form.html", {
-                "data": {
-                    "pageTitle": "ایجاد بازدید",
-                    "backUrl": reverse("app_visit:visit_index"),
-                    "storeUrl": reverse("app_visit:visit_create"),
-                    "items": visit__form(raw_data=request.POST),
-                }
-            })
-
-        try:
-            v = visit__store(cleaned=cleaned)
-        except Exception:
-            logger.exception("visit_create failed")
-            response_msg(request, messages.ERROR, "خطا در ذخیره بازدید")
-            return render(request, "pages/form.html", {
-                "data": {
-                    "pageTitle": "ایجاد بازدید",
-                    "backUrl": reverse("app_visit:visit_index"),
-                    "storeUrl": reverse("app_visit:visit_create"),
-                    "items": visit__form(raw_data=request.POST),
-                }
-            })
-
-        response_msg(request, messages.SUCCESS, "بازدید ایجاد شد")
-        return redirect("app_visit:visit_detail", id=v.id)
-
-    return render(request, "pages/form.html", {
-        "data": {
-            "pageTitle": "ایجاد بازدید",
-            "backUrl": reverse("app_visit:visit_index"),
-            "storeUrl": reverse("app_visit:visit_create"),
-            "items": visit__form(),
-        }
-    })
+    RequiredAccess(request,"VisitCreate")
+    return _editor(request)
 
 
-# ═══════════════════════════════════════════════════════════
-# UPDATE
-# ═══════════════════════════════════════════════════════════
 @is_admin_required
-def visit_update(request, id):
-    RequiredAccess(request, "VisitUpdate")
-    v = get_object_or_404(Visit, id=id)
-
-    if request.method == "POST":
-        cleaned, errors = visit__clean__data(request.POST, current_visit=v)
-        if errors:
-            for e in errors:
-                response_msg(request, messages.ERROR, e)
-            return render(request, "pages/form.html", {
-                "data": {
-                    "pageTitle": f"ویرایش بازدید #{v.id}",
-                    "backUrl": reverse("app_visit:visit_detail", kwargs={"id": v.id}),
-                    "storeUrl": reverse("app_visit:visit_update", kwargs={"id": v.id}),
-                    "items": visit__form(visit=v, raw_data=request.POST),
-                }
-            })
-
-        try:
-            visit__store(cleaned=cleaned, item=v)
-        except Exception:
-            logger.exception("visit_update failed id=%s", id)
-            response_msg(request, messages.ERROR, "خطا در ذخیره تغییرات")
-            return redirect("app_visit:visit_detail", id=v.id)
-
-        response_msg(request, messages.SUCCESS, "بازدید به‌روزرسانی شد")
-        return redirect("app_visit:visit_detail", id=v.id)
-
-    return render(request, "pages/form.html", {
-        "data": {
-            "pageTitle": f"ویرایش بازدید #{v.id}",
-            "backUrl": reverse("app_visit:visit_detail", kwargs={"id": v.id}),
-            "storeUrl": reverse("app_visit:visit_update", kwargs={"id": v.id}),
-            "items": visit__form(visit=v),
-        }
-    })
+@require_http_methods(["GET","POST"])
+def visit_update(request,id):
+    RequiredAccess(request,"VisitUpdate")
+    return _editor(request,get_object_or_404(Visit,pk=id))
 
 
-# ═══════════════════════════════════════════════════════════
-# DETAIL — show visit + its requests
-# ═══════════════════════════════════════════════════════════
 @is_admin_required
-def visit_detail(request, id):
-    RequiredAccess(request, "VisitRead")
-    v = get_object_or_404(Visit, id=id)
-
-    # درخواست‌های این بازدید
-    requests_qs = (
-        RequestVisit.objects
-        .filter(visit=v)
-        .select_related("user")
-        .order_by("-created_at")
-    )
-
-    stats = visit__stats(v)
-
-    return render(request, "pages/visit/visit_detail.html", {
-        "visit": v,
-        "requests": requests_qs,
-        "stats": stats,
-    })
+@require_GET
+def visit_detail(request,id):
+    RequiredAccess(request,"VisitRead")
+    return _editor(request,get_object_or_404(Visit,pk=id),
+                   readonly="VisitUpdate" not in adminAccess(request)["adminAccess"])
 
 
-# ═══════════════════════════════════════════════════════════
-# DELETE
-# ═══════════════════════════════════════════════════════════
 @is_admin_required
 def visit_delete(request, id):
     RequiredAccess(request, "VisitDelete")

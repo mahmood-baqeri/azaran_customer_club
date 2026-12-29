@@ -5,10 +5,12 @@
 from django.urls import path
 
 from . import views
+from .views.support_view import member_search
 
 app_name = "app_support"
 
 urlpatterns = [
+    path("members/", member_search, name="member_search"),
     # List
     path("", views.support_index, name="support_index"),
     path("export/", views.support_export, name="support_export"),

@@ -7,7 +7,9 @@ import logging
 from django.db import transaction
 from django.db.models import F
 
-from applications.score import api as score_api
+from django.utils import timezone
+from applications.score.models import UserScore, UserScoreLog
+from applications.user.member_panel import digits, parse_date, jalali
 from .models import Gift, GiftOrder, GiftOrderLog
 
 logger = logging.getLogger(__name__)
@@ -33,6 +35,13 @@ def gift__store(request, cleaned, item=None):
     if item is None:
         item = Gift(**fields)
     else:
+        item = Gift.objects.select_for_update().get(pk=item.pk)
+        if (request.POST.get("version") != item.updated_at.isoformat()
+                or request.POST.get("original_stock") != str(item.stock)):
+            raise ValueError("اطلاعات یا موجودی تغییر کرده است. هدیه را دوباره باز کنید.")
+        removed = set(request.POST.getlist("remove"))
+        if removed:
+            item.gallery = [p for p in (item.gallery or []) if p not in removed]
         for k, v in fields.items():
             setattr(item, k, v)
 
@@ -54,83 +63,94 @@ def gift__store(request, cleaned, item=None):
 # ═══════════════════════════════════════════════════════════
 # ORDER — Workflow constants
 # ═══════════════════════════════════════════════════════════
+S = GiftOrder.Status
 VALID_TRANSITIONS = {
-    GiftOrder.Status.PENDING: {
-        GiftOrder.Status.APPROVED,
-        GiftOrder.Status.REJECTED,
-        GiftOrder.Status.CANCELLED,
-    },
-    GiftOrder.Status.APPROVED: {
-        GiftOrder.Status.SHIPPED,
-        GiftOrder.Status.REJECTED,
-        GiftOrder.Status.CANCELLED,
-    },
-    GiftOrder.Status.SHIPPED: {
-        GiftOrder.Status.DELIVERED,
-        GiftOrder.Status.RETURNED,
-    },
-    GiftOrder.Status.DELIVERED: {GiftOrder.Status.RETURNED},
-    GiftOrder.Status.REJECTED: set(),
-    GiftOrder.Status.CANCELLED: set(),
-    GiftOrder.Status.RETURNED: set(),
+    S.PENDING: (S.APPROVED, S.REJECTED, S.CANCELLED),
+    S.APPROVED: (S.PREPARING, S.SHIPPED, S.REJECTED, S.CANCELLED),
+    S.PREPARING: (S.SHIPPED, S.CANCELLED),
+    S.SHIPPED: (S.SHIPPED, S.DELIVERED, S.RETURNED),
+    S.DELIVERED: (S.RETURNED,),
 }
 
 
 def order__available_transitions(order):
-    """لیست گذارهای مجاز — برای رندر در قالب."""
-    return [
-        {"value": s, "label": dict(GiftOrder.Status.choices)[s]}
-        for s in VALID_TRANSITIONS.get(order.status, set())
-    ]
+    return [{"value": s, "label": s.label} for s in VALID_TRANSITIONS.get(order.status, ())]
 
 
-def _is_valid_transition(current, new):
-    return new in VALID_TRANSITIONS.get(current, set())
+def _release(order, actor, target):
+    # FastAPI reserves both stock and points at creation, not approval.
+    amount = order.total_azar_value
+    logs = UserScoreLog.objects.filter(user_id=order.user_id, reference_type="gift_order",
+                                       reference_id=str(order.pk))
+    debit = logs.select_for_update().filter(transaction_code="GIFT_REDEEM", direction="spent").first()
+    if order.logs.filter(action="refund").exists() or logs.filter(transaction_code="ORDER_REFUND").exists():
+        raise ValueError("این سفارش قبلاً استرداد شده است.")
+    if (debit and (debit.is_reversed or debit.amount != amount)) or (
+            not debit and (amount or not order.logs.filter(action="create").exists())):
+        raise ValueError("تراکنش مصرف امتیاز سفارش قابل تأیید نیست. سوابق امتیاز را بررسی کنید.")
+    Gift.objects.filter(pk=order.gift_id).update(stock=F("stock") + order.quantity)
+    if amount:
+        score = UserScore.objects.select_for_update().get(user_id=order.user_id)
+        before = score.current_balance
+        score.current_balance += amount
+        score.total_spent -= amount
+        score.save(update_fields=["current_balance", "total_spent", "updated_at"])
+        UserScoreLog.objects.create(
+            user_id=order.user_id, transaction_code="ORDER_REFUND", direction="earned",
+            amount=amount, balance_before=before, balance_after=score.current_balance,
+            source="admin" if actor.is_staff else "system", created_by=actor,
+            reference_type="gift_order", reference_id=str(order.pk), reverses_log=debit,
+            reason=f"برگشت امتیاز سفارش هدیه {order.pk}")
+        debit.is_reversed = True
+        debit.reversed_at = timezone.now()
+        debit.save(update_fields=["is_reversed", "reversed_at"])
+    GiftOrderLog.objects.create(order=order, changed_by=actor, action="refund",
+        from_status=order.status, to_status=target, note=f"بازگشت {amount} امتیاز و {order.quantity} عدد به موجودی")
 
 
-# ═══════════════════════════════════════════════════════════
-# ORDER — Change status
-# ═══════════════════════════════════════════════════════════
 @transaction.atomic
 def order__change_status(order, cleaned, changed_by):
-    """تغییر وضعیت با اعتبارسنجی گذار + اثرات جانبی (موجودی/استرداد)."""
-    new_status = cleaned["new_status"]
-    tracking_code = cleaned["tracking_code"]
-    note = cleaned["note"]
-
-    if not _is_valid_transition(order.status, new_status):
-        raise ValueError("تغییر وضعیت نامعتبر است")
-
-    if new_status == GiftOrder.Status.SHIPPED and not tracking_code:
-        raise ValueError("برای ارسال، کد رهگیری الزامی است")
-
-    old_status = order.status
-    order.status = new_status
-    update_fields = ["status", "updated_at"]
-    if tracking_code:
-        order.tracking_code = tracking_code
-        update_fields.append("tracking_code")
-
-    # موجودی و استرداد (قبل از save چون ممکن است خطا بدهد → rollback)
-    _apply_status_side_effects(order, old_status, new_status)
-
-    order.save(update_fields=update_fields)
-    GiftOrderLog.objects.create(
-        order=order,
-        from_status=old_status,
-        to_status=new_status,
-        changed_by=changed_by,
-        action="status_change",
-        note=note or None,
-    )
+    current = GiftOrder.objects.select_for_update().get(pk=order.pk)
+    if (current.status != order.status or current.user_id != order.user_id
+            or cleaned.get("version") != current.updated_at.isoformat()):
+        raise ValueError("سفارش تغییر کرده است. آن را دوباره باز کنید.")
+    order = current
+    target = cleaned["new_status"]
+    if target not in VALID_TRANSITIONS.get(order.status, ()):
+        raise ValueError("تغییر وضعیت نامعتبر است.")
+    note = cleaned.get("note", "").strip()
+    if target == S.REJECTED:
+        if not note:
+            raise ValueError("برای رد سفارش، علت را وارد کنید.")
+        order.rejection_reason = note
+    if target in (S.SHIPPED, S.DELIVERED):
+        carrier = cleaned.get("carrier")
+        if carrier not in GiftOrder.Carrier.values:
+            raise ValueError("روش ارسال را انتخاب کنید.")
+        try:
+            sent = parse_date(cleaned.get("sent_at", ""))
+        except (ValueError, OverflowError):
+            raise ValueError("تاریخ ارسال معتبر نیست.") from None
+        if not timezone.localdate(order.created_at) <= sent <= timezone.localdate():
+            raise ValueError("تاریخ ارسال باید بین زمان ثبت سفارش و امروز باشد.")
+        code = digits(cleaned.get("tracking_code", "").strip())
+        if not code and carrier != GiftOrder.Carrier.PICKUP:
+            raise ValueError("کد رهگیری یا شماره رسید را وارد کنید.")
+        order.sent_at, order.carrier, order.tracking_code = sent, carrier, code
+        note = f"{order.get_carrier_display()} · {jalali(sent)} · {code or 'بدون کد'}"
+    if target in (S.REJECTED, S.CANCELLED, S.RETURNED):
+        _release(order, changed_by, target)
+    previous = order.status
+    order.status = target
+    order.save(update_fields=["status", "sent_at", "carrier", "tracking_code", "rejection_reason", "updated_at"])
+    GiftOrderLog.objects.create(order=order, from_status=previous, to_status=target,
+        changed_by=changed_by, action="status_change", note=note or None)
     return order
 
 
-# ═══════════════════════════════════════════════════════════
-# ORDER — Assign
-# ═══════════════════════════════════════════════════════════
 @transaction.atomic
 def order__assign(order, assigned_to, changed_by):
+    order = GiftOrder.objects.select_for_update().get(pk=order.pk)
     order.assigned_to = assigned_to
     order.save(update_fields=["assigned_to", "updated_at"])
     GiftOrderLog.objects.create(
@@ -153,67 +173,3 @@ def order__save_note(order, note):
     return order
 
 
-# ═══════════════════════════════════════════════════════════
-# Side effects (private)
-# ═══════════════════════════════════════════════════════════
-def _apply_status_side_effects(order, old_status, new_status):
-    """کاهش/افزایش موجودی + استرداد امتیاز. داخل transaction اجرا می‌شود."""
-    # ── کاهش موجودی هنگام APPROVED از PENDING ──
-    if new_status == GiftOrder.Status.APPROVED and old_status == GiftOrder.Status.PENDING:
-        updated = Gift.objects.filter(
-            pk=order.gift_id, stock__gte=order.quantity
-        ).update(stock=F("stock") - order.quantity)
-        if not updated:
-            raise ValueError("موجودی هدیه کافی نیست")
-
-    # ── بازگشت موجودی ──
-    elif new_status in (GiftOrder.Status.REJECTED, GiftOrder.Status.CANCELLED):
-        if old_status in (
-            GiftOrder.Status.APPROVED,
-            GiftOrder.Status.SHIPPED,
-            GiftOrder.Status.DELIVERED,
-        ):
-            Gift.objects.filter(pk=order.gift_id).update(
-                stock=F("stock") + order.quantity
-            )
-    elif new_status == GiftOrder.Status.RETURNED:
-        if old_status in (GiftOrder.Status.SHIPPED, GiftOrder.Status.DELIVERED):
-            Gift.objects.filter(pk=order.gift_id).update(
-                stock=F("stock") + order.quantity
-            )
-
-    # ── استرداد امتیاز ──
-    if new_status in (
-        GiftOrder.Status.REJECTED,
-        GiftOrder.Status.CANCELLED,
-        GiftOrder.Status.RETURNED,
-    ):
-        _refund_points_for_order(order)
-
-
-def _refund_points_for_order(order):
-    """استرداد امتیاز — idempotent بر اساس GiftOrderLog(action='refund')."""
-    already = GiftOrderLog.objects.filter(order=order, action="refund").exists()
-    if already:
-        logger.info("Refund already exists for order #%s — skipping", order.id)
-        return
-
-    try:
-        score_api.award(
-            order.user,
-            "GIFT_REFUND",
-            reference_type="gift_order_refund",
-            reference_id=str(order.id),
-            reason=f"استرداد امتیاز سفارش #{order.id}",
-        )
-        GiftOrderLog.objects.create(
-            order=order,
-            from_status=order.status,
-            to_status=order.status,
-            action="refund",
-            note=f"استرداد امتیاز سفارش #{order.id}",
-        )
-        logger.info("Refunded points for order #%s", order.id)
-    except Exception:
-        logger.exception("Refund failed for order #%s", order.id)
-        raise

@@ -66,8 +66,8 @@ def project__store(cleaned, user, item=None):
 # ═══════════════════════════════════════════════════════════
 # PROJECT — Admin actions
 # ═══════════════════════════════════════════════════════════
-def project__approve(project_id, admin):
-    return approve_project(project_id, admin)
+def project__approve(project_id, admin, *, manual_points=None, note=""):
+    return approve_project(project_id, admin, manual_points=manual_points, note=note)
 
 
 def project__reject(project_id, admin, reason):
@@ -164,6 +164,7 @@ def project__upload_attachment(
         type=file_type,
         defaults={
             "file": upload,
+            "status": Attachment.Status.PENDING,
             "file_size": file_size,
             "file_type": mime_type,
         },

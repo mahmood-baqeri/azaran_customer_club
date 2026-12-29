@@ -1,0 +1,21 @@
+.members .news-list td:first-child {white-space:normal;overflow-wrap:anywhere;min-width:145px;max-width:380px}
+.members .announce .grid>div {min-width:0}
+.members .announce .errorlist {color:var(--r);list-style:none;padding:0;margin:3px 0;font-size:13px}
+.members .announce summary {cursor:pointer;color:var(--a);font-size:14px}
+.members .announce details[open] summary {margin-bottom:14px}
+.members .announce textarea {resize:vertical;min-height:110px}
+.members .announce .note {margin-bottom:0}
+.members .announce .news-body {white-space:pre-wrap;overflow-wrap:anywhere;padding-block:12px}
+.members .announce .news-image {width:100%;max-height:240px;object-fit:contain;border-radius:12px}
+.members .announce [data-results] {max-height:165px;overflow:auto}
+.members .announce [data-results] button {width:100%;text-align:right;margin-top:4px}
+.members .announce [data-remove] {background:var(--s);color:var(--a);margin:3px 0}
+.members .announce .row,.members .announce footer {flex-wrap:wrap}
+.members .announce .news-actions {border-top:1px solid var(--l);background:var(--p)}
+.members .announce .news-actions .row {margin-top:10px}
+.members .announce .news-actions a {margin-inline-start:auto}
+.members .announce [data-changed] {color:var(--w)}
+@media(max-width:600px){
+  .members .announce :is(.inside,footer,.head) {padding:14px}
+  .members .announce .grid,.members #news-filters .grid {grid-template-columns:1fr}
+}

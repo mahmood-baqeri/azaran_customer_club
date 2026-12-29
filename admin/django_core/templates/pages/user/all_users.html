@@ -1,115 +1,60 @@
-<!-- Path: templates/pages/user/all_users.html -->
-
-{% extends 'layout/app.html' %}
-{% load static %}
-{% load customTags %}
-
-{% block title %}
-  {{ data.pageTitle }}
-{% endblock %}
-
-{% block content %}
-  <div class="main-content side-content pt-0">
-    <div class="container-fluid">
-      <div class="inner-body">
-        {% include 'layout/pageHeader.html' %}
-
-        <div class="card custom-card">
-          <div class="card-body">
-            {% if data.searchUrl %}
-              {% include 'components/filter_form.html' %}
-            {% endif %}
-
-            <div class="table-responsive">
-              <table class="table-hover align-middle mt-3 table text-nowrap text-md-nowrap table-striped mg-b-0" id="theMainTabelElement">
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>نام</th>
-                    <th>موبایل</th>
-                    <th>نوع</th>
-                    <th>سطح</th>
-                    <th>کد معرف</th>
-                    <th>وضعیت</th>
-                    <th>تاریخ عضویت</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {% for item in data.all %}
-                    <tr>
-                      <td>{{ item.id }}</td>
-                      <td>
-                        {% if item.avatar %}
-                          <img src="{{ item.avatar.url }}" width="28" height="28" class="rounded-circle me-1 object-fit-cover" alt="" />
-                        {% endif %}
-                        {{ item.full_name|default:'—' }}
-                      </td>
-                      <td>
-                        <span style="direction: ltr">{{ item.mobile }}</span>
-                        {% if item.is_mobile_verified %}
-                          <span class="badge bg-success ms-1" title="تایید شده">✓</span>
-                        {% else %}
-                          <span class="badge bg-warning text-dark ms-1" title="تایید نشده">!</span>
-                        {% endif %}
-                      </td>
-                      <td>{{ item.get_nature_display }}</td>
-                      <td>
-                        {% if item.is_ostadkar %}
-                          <span class="badge bg-primary text-light">استادکار</span>
-                        {% else %}
-                          <span class="badge bg-secondary text-light">کاردان</span>
-                        {% endif %}
-                      </td>
-                      <td>
-                        {% if item.referral_code %}
-                          <small style="direction: ltr">{{ item.referral_code }}</small>
-                        {% else %}
-                          —
-                        {% endif %}
-                      </td>
-                      <td>
-                        {% if item.is_active %}
-                          <span class="badge bg-success text-light">فعال</span>
-                        {% else %}
-                          <span class="badge bg-secondary text-light">غیرفعال</span>
-                        {% endif %}
-                      </td>
-                      <td>
-                        <small>{{ item.date_joined|date:'Y/m/d' }}</small>
-                      </td>
-                      <td class="text-end">
-                        <a href="{% url 'app_user:user_detail' item.id %}" class="btn btn-sm btn-outline-info">جزئیات</a>
-                        <a href="{% url 'app_user:user_update' item.id %}" class="btn btn-sm btn-outline-primary">ویرایش</a>
-                        {% if request.user.id != item.id %}
-                          <a href="" data-toggle="tooltip" class="deleteRecordFromTable btn btn-sm btn-outline-danger" data-deleteId="{{ item.id }}">حذف</a>
-                          <form id="deleteRecordForm_{{ item.id }}" action="{% url 'app_user:user_delete' item.id %}" method="post" style="display: none;">
-                            {% csrf_token %}
-                          </form>
-                        {% endif %}
-                      </td>
-                    </tr>
-                  {% empty %}
-                    <tr>
-                      <td colspan="9" class="text-center text-muted py-4">کاربری یافت نشد</td>
-                    </tr>
-                  {% endfor %}
-                </tbody>
-              </table>
-
-              {% if data.searchCount %}
-                <div class="paginateSection">
-                  {% include 'components/pagination.html' with all=data.all %}
-                </div>
-              {% endif %}
-            </div>
-          </div>
-        </div>
+{% extends "pages/user/base.html" %}
+{% block panel %}
+<h1>کاربران</h1>
+<p>مدیریت اعضای باشگاه</p>
+<div class="bar">
+  <input type="search" name="q" form="filters" aria-label="جست‌وجوی اعضا" placeholder="جست‌وجوی نام، موبایل، کد ملی یا کد معرف…" value="{{ data.searchText }}" data-search>
+  <button data-open="filter-panel">فیلترها</button>
+  <button data-open="export-panel">خروجی اکسل</button>
+  {% if 'UserCreate' in adminAccess %}<a class="btn primary" data-editor href="{% url 'app_user:user_create' %}">＋ کاربر جدید</a>{% endif %}
+</div>
+<dialog id="filter-panel" aria-label="فیلتر کاربران">
+  <form method="get" id="filters">
+    <div class="head"><h2>فیلتر کاربران</h2><button class="close" type="button" data-close aria-label="بستن">×</button></div>
+    <div class="inside">
+      <div class="grid">
+        {% for f in data.filters.main %}{% include "pages/user/_field.html" %}{% endfor %}
+        {% for f in data.filters.basic %}{% if f.n != "q" %}{% include "pages/user/_field.html" %}{% endif %}{% endfor %}
       </div>
+      {% for group in data.filters.advanced %}
+        <details {% if group.title == 'تاریخ‌ها' %}open{% endif %}><summary>{{ group.title }}</summary>
+          <div class="grid">{% for f in group.items %}{% include "pages/user/_field.html" %}{% endfor %}</div>
+        </details>
+      {% endfor %}
     </div>
+    <footer><button class="primary">اعمال فیلتر</button><a href="{{ data.searchUrl }}">پاک کردن</a><button type="button" data-close>بازگشت</button></footer>
+  </form>
+</dialog>
+<dialog id="export-panel" aria-label="خروجی اکسل کاربران">
+  <div class="head"><h2>خروجی اکسل کاربران</h2><button class="close" data-close aria-label="بستن">×</button></div>
+  <div class="inside">
+    <div class="note">فقط <span data-num>{{ data.total }}</span> عضو مطابق جست‌وجو و فیلترهای فعلی در خروجی قرار می‌گیرند.</div>
+    <h3>ستون‌های آماری هر عضو</h3>
+    <div class="line">فاکتورهای تأیید شده</div><div class="line">فاکتورهای تأیید نشده</div>
+    <div class="line">پروژه‌های تأیید شده</div><div class="line">پروژه‌های تأیید نشده</div>
+    <small>تأیید نشده شامل رد شده و در انتظار بررسی است. تعدادها مربوط به کل سوابق هر عضو هستند.</small>
   </div>
-{% endblock %}
-
-{% block js %}
-
+  <footer>{% if data.total %}<a class="btn primary" href="{{ data.exportUrl }}{% querystring page=None %}" data-close>دانلود اکسل</a>{% endif %}<button data-close>بازگشت</button></footer>
+</dialog>
+{% if data.showAdvanced or data.searchText or request.GET.nature or request.GET.level or request.GET.is_mobile_verified or request.GET.has_avatar %}
+  <div class="note">فیلترهای جست‌وجو فعال‌اند. <a href="{{ data.searchUrl }}">پاک کردن</a></div>
+{% endif %}
+<div class="tabs">
+  <a href="{% querystring is_active=None page=None %}" {% if not request.GET.is_active %}class="on"{% endif %}>همه</a>
+  <a href="{% querystring is_active='1' page=None %}" {% if request.GET.is_active == '1' %}class="on"{% endif %}>فعال</a>
+  <a href="{% querystring is_active='0' page=None %}" {% if request.GET.is_active == '0' %}class="on"{% endif %}>مسدود</a>
+</div>
+<div class="box"><table>
+<thead><tr><th>نام</th><th>موبایل</th><th>عنوان شغلی</th><th>تاریخ عضویت</th><th>امتیاز</th><th>وضعیت</th><th></th></tr></thead>
+<tbody>{% for m in data.all %}
+<tr>
+  <td><a class="person" href="{% url 'app_user:user_detail' m.id %}"><span class="avatar">{{ m.full_name|first }}</span>{{ m.full_name }}</a></td>
+  <td dir="ltr" data-num>{{ m.mobile|default:"—" }}</td><td>{{ m.get_nature_display }}</td>
+  <td><time datetime="{{ m.date_joined|date:'c' }}">{{ m.date_joined|date:'Y/m/d' }}</time></td>
+  <td data-num>{{ m.relation_score.current_balance|default:0 }}</td>
+  <td>{% if m.is_active %}<b class="tag good">فعال</b>{% else %}<b class="tag bad">مسدود</b>{% endif %}</td>
+  <td>{% if 'UserUpdate' in adminAccess %}<a data-editor href="{% url 'app_user:user_update' m.id %}">مشاهده و ویرایش</a>{% else %}<a href="{% url 'app_user:user_detail' m.id %}">مشاهده</a>{% endif %}</td>
+</tr>
+{% empty %}<tr><td colspan="7">موردی پیدا نشد.</td></tr>{% endfor %}</tbody></table></div>
+{% include "pages/user/_pager.html" with page=data.all unit="عضو" %}
 {% endblock %}

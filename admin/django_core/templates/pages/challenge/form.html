@@ -1,27 +1,19 @@
-  <form method="post" enctype="multipart/form-data" id="challenge-form"{% if form_action %} action="{{ form_action }}#challenge-editor"{% endif %}>
-    {% csrf_token %}
-    {% if form.errors %}<div class="alert alert-danger" role="alert">ذخیره انجام نشد. خطاهای زیر را بررسی کنید.</div>{% endif %}
-    {{ form.non_field_errors }}
-    {% for field in form %}
-      {% if field.name|slice:":7" == "points_" %}<div class="row g-2">{% endif %}
-      <div class="mb-3{% if field.name|slice:":7" == "points_" or field.name|slice:":7" == "weight_" %} col-6{% endif %}">
-        {{ field.label_tag }} {{ field }} {{ field.errors }}
-        {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
-      </div>
-      {% if field.name|slice:":7" == "weight_" %}</div>{% endif %}
-    {% endfor %}
-    <button class="btn btn-primary" type="submit">ذخیره</button>
-  </form>
-<script>
-  const challengeForm = document.getElementById("challenge-form");
-  const game = challengeForm.elements.namedItem("game");
-  function updateChallengeFields() {
-    for (const field of challengeForm.querySelectorAll("[data-challenge-games]")) {
-      const visible = field.dataset.challengeGames.split(" ").includes(game.value);
-      field.closest(".mb-3").hidden = !visible;
-      field.disabled = !visible;
-    }
-  }
-  game.addEventListener("change", updateChallengeFields);
-  updateChallengeFields();
-</script>
+<form class="editor box cw-form" id="challenge-editor" method="post" enctype="multipart/form-data" data-editor-body action="{% if form_action %}{{ form_action }}#challenge-editor{% else %}{{ request.path }}{% endif %}">
+{% csrf_token %}
+<input type="hidden" name="panel" value="cards">
+<div class="head"><h2 id="editor-title">{% if adding %}افزودن کارت{% elif challenge %}ویرایش {{ challenge.title }}{% else %}تعریف چالش{% endif %}</h2><a class="close" href="{{ home }}" data-back aria-label="بستن">×</a></div>
+<div class="inside grid">
+{% if form.errors %}<div class="bad full" role="alert">ذخیره انجام نشد. {{ form.non_field_errors }}</div>{% endif %}
+{% if not challenge or adding or challenge.config.options|length == 4 or challenge.game != 'quiz' %}<input type="hidden" name="four_choices" value="1">{% endif %}
+{% if adding or challenge.game != 'treasure' or challenge.config.tiles|length == 9 %}<input type="hidden" name="nine_tiles" value="1">{% endif %}
+{% for field in form %}
+<div class="{% if field.name == 'description' or field.name == 'question' or field.name == 'title' %}full{% endif %}" {% if field.field.games %}data-games="{{ field.field.games }}"{% endif %} data-field="{{ field.name }}">
+{% if field.name == "enabled" %}<label class="check">{{ field }} فعال</label>
+{% else %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% endif %}
+{{ field.errors }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+{% if field.name|slice:"-4:" == "_url" %}<img data-image="{{ field.name }}" {% if field.value %}src="{{ field.value }}"{% else %}hidden{% endif %} alt="پیش‌نمایش تصویر">{% endif %}
+</div>
+{% endfor %}
+<div class="full note" data-games="wheel box" data-total></div>
+</div><footer><button class="primary">ذخیره</button><a class="btn" data-back href="{{ home }}">انصراف</a></footer>
+</form>

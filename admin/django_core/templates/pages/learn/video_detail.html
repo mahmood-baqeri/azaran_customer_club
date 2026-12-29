@@ -1,23 +1,19 @@
 {% extends "pages/learn/video_base.html" %}
-{% block learn_heading %}{{ item.title }}{% endblock %}
 {% block learn_content %}
-<div class="card custom-card"><div class="card-body">
-  <p>دسته: {{ item.category|default_if_none:"—" }}</p>
-  {% if item.video %}
-    <video src="{{ item.video.url }}" controls playsinline preload="metadata" class="w-100 rounded" style="max-width:720px"></video>
-  {% else %}<p>برای این رکورد قدیمی هنوز ویدیو بارگذاری نشده است.</p>{% endif %}
-  <div class="d-flex flex-wrap mt-3">
-    {% if 'LearnUpdate' in adminAccess %}
-      <a class="btn btn-primary ml-2" href="{% url 'app_learn:learn_update' item.pk %}">ویرایش</a>
-      <form method="post" class="ml-2" action="{% url 'app_learn:learn_toggle_active' item.pk %}">{% csrf_token %}
-        <button class="btn btn-outline-secondary" type="submit">{% if item.is_active %}غیرفعال کردن{% else %}فعال کردن{% endif %}</button>
-      </form>
-    {% endif %}
-    {% if 'LearnDelete' in adminAccess %}
-      <form method="post" action="{% url 'app_learn:learn_delete' item.pk %}" onsubmit="return confirm('این آموزش حذف شود؟')">{% csrf_token %}
-        <button class="btn btn-outline-danger" type="submit">حذف</button>
-      </form>
-    {% endif %}
+<section class="editor box lesson" data-editor-body>
+  <div class="head"><h2 id="editor-title">جزئیات آموزش</h2><a class="close" aria-label="بستن" data-back href="{{ lessons_url }}">×</a></div>
+  <div class="inside">
+    <h3>{{ item.title }}</h3>
+    <div class="line">{{ item.category|default_if_none:"بدون دسته" }} · {{ item.get_audience_display }} {% include "pages/learn/_status.html" %}</div>
+    {% if item.video %}<video controls playsinline preload="metadata" src="{{ item.video.url }}" aria-label="{{ item.title }}"></video>{% else %}<p class="note">این آموزش هنوز فایل ویدیویی ندارد.</p>{% endif %}
   </div>
-</div></div>
+  <footer>
+    {% if 'LearnUpdate' in adminAccess %}
+      <a class="btn primary" href="{% url 'app_learn:learn_update' item.pk %}">ویرایش</a>
+      <form method="post" action="{% url 'app_learn:learn_toggle_active' item.pk %}">{% csrf_token %}<button>{{ item.is_active|yesno:"غیرفعال کردن,فعال کردن" }}</button></form>
+    {% endif %}
+    {% if 'LearnDelete' in adminAccess %}<form method="post" action="{% url 'app_learn:learn_delete' item.pk %}" data-confirm="این آموزش حذف شود؟">{% csrf_token %}<button class="danger">حذف</button></form>{% endif %}
+    <a class="btn" data-back href="{{ lessons_url }}">بازگشت</a>
+  </footer>
+</section>
 {% endblock %}

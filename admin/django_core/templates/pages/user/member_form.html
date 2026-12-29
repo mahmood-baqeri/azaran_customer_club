@@ -1,0 +1,45 @@
+{% extends "pages/user/base.html" %}
+{% block panel %}
+<div class="editor box" data-editor-body>
+<form action="{{ request.path }}" method="post" enctype="multipart/form-data" data-mode="{% if member %}update{% else %}create{% endif %}">
+  {% csrf_token %}
+  <div class="head"><h2 id="editor-title">{% if member %}ویرایش کاربر{% else %}کاربر جدید{% endif %}</h2>
+    <a class="close" href="{% url 'app_user:user_index' %}" data-back aria-label="بستن">×</a>
+  </div>
+  <div class="inside">
+    {% for error in errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
+    <div class="grid">
+      {% include "pages/user/_field.html" with f=fields.first_name %}
+      {% include "pages/user/_field.html" with f=fields.last_name %}
+      {% include "pages/user/_field.html" with f=fields.mobile %}
+      {% include "pages/user/_field.html" with f=fields.national_code %}
+      {% include "pages/user/_field.html" with f=fields.nature %}
+      {% include "pages/user/_field.html" with f=fields.birth_date %}
+      <label class="full">وضعیت<select name="is_active">
+        <option value="1" {% if fields.is_active.checked %}selected{% endif %}>فعال</option>
+        <option value="0" {% if not fields.is_active.checked %}selected{% endif %}>مسدود</option>
+      </select></label>
+      <label class="full">توضیحات داخلی یا علت مسدودی<textarea name="note" maxlength="1000" rows="3">{{ note }}</textarea></label>
+    </div>
+    <details><summary>اطلاعات تکمیلی و حساب کاربری</summary><div class="grid">
+      {% for key,f in fields.items %}
+        {% if key != 'mobile' and key != 'first_name' and key != 'last_name' and key != 'national_code' and key != 'nature' and key != 'birth_date' and key != 'is_active' %}
+          {% include "pages/user/_field.html" %}
+        {% endif %}
+      {% endfor %}
+    </div></details>
+    <div class="note">ثبت یا تغییر تاریخ تولد توسط مدیر امتیازی به عضو نمی‌دهد.</div>
+    {% if member %}<small>کد معرف {{ member.referral_code|default:"—" }} · موجودی <span data-num>{{ member.relation_score.current_balance|default:0 }}</span> امتیاز</small>{% endif %}
+  </div>
+  <footer>
+    <button class="primary">ذخیره تغییرات</button>
+    {% if member and 'UserRead' in adminAccess %}<a href="{% url 'app_user:user_detail' member.id %}">پرونده کاربر</a>{% endif %}
+    {% if member and 'UserDelete' in adminAccess and member.pk != request.user.pk %}<button class="danger" type="button" data-delete>حذف کاربر</button>{% endif %}
+    <a class="btn" href="{% url 'app_user:user_index' %}" data-back>بازگشت</a>
+  </footer>
+</form>
+{% if member and 'UserDelete' in adminAccess and member.pk != request.user.pk %}
+  <form hidden method="post" data-delete-form data-confirm="«{{ member.full_name }}» از فهرست اعضا حذف شود؟ سوابق قبلی برای گزارش‌ها حفظ می‌شود." action="{% url 'app_user:user_delete' member.pk %}">{% csrf_token %}</form>
+{% endif %}
+</div>
+{% endblock %}

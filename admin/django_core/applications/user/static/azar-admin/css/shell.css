@@ -1,0 +1,100 @@
+@font-face{font-family:AzarAdmin;src:url("../fonts/regular.ttf") format("truetype");font-display:swap}
+@font-face{font-family:AzarAdmin;src:url("../fonts/bold.ttf") format("truetype");font-weight:700;font-display:swap}
+body.az-admin {
+  --az-bg:#f5f7f9; --az-panel:white; --az-text:#1a293b; --az-muted:#627184;
+  --az-line:#e3e8ee; --az-accent:#076f87; --az-soft:#e4f3f6;
+  --az-width:253px;
+  margin:0; background:var(--az-bg); color:var(--az-text);
+}
+body.az-admin.dark-theme {
+  --az-bg:#0e1723; --az-panel:#182534; --az-text:#e9f2fe; --az-muted:#adc1d4;
+  --az-line:#324457; --az-accent:#69d7ed; --az-soft:#183c4c;
+  color-scheme:dark; background:var(--az-bg);
+}
+.az-admin .az-page {display:block; min-height:100vh; background:var(--az-bg)}
+.az-workspace {margin-right:var(--az-width); min-width:0}
+.az-content {padding:30px 4%; max-width:1550px; margin:auto}
+.az-dashboard .az-content {padding:18px 3% 6px; max-width:1760px}
+.az-content .main-content.side-content {margin:0!important; padding:0!important; width:100%; min-height:0}
+.az-content .main-content.side-content > .container-fluid {padding:0!important; max-width:none}
+.az-content .main-content .inner-body {margin:0; padding:0}
+
+#az-sidebar, .az-header {font:15px/1.8 AzarAdmin,sans-serif; text-align:right; background:var(--az-panel); color:var(--az-text)}
+#az-sidebar *, .az-header * {font-family:AzarAdmin,sans-serif!important; box-sizing:border-box}
+#az-sidebar summary, .az-header summary {list-style:none; cursor:pointer}
+#az-sidebar summary::-webkit-details-marker, .az-header summary::-webkit-details-marker {display:none}
+.az-header button {background:none; color:inherit; border:0; cursor:pointer; font:inherit}
+#az-sidebar a, .az-header a {text-decoration:none}
+#az-sidebar :focus-visible, .az-header :focus-visible {outline:2px solid var(--az-accent); outline-offset:1px}
+#az-sidebar {
+  position:fixed; inset:0 0 0 auto; width:var(--az-width); border-left:1px solid var(--az-line);
+  padding:14px; overflow:auto; z-index:1030; scrollbar-width:thin; overscroll-behavior:contain;
+}
+.az-brand {display:block; width:146px; margin:5px auto 17px; background:white; border-radius:8px; padding:4px}
+.az-brand img {display:block; width:100%; height:auto}
+#az-sidebar nav a, #az-sidebar summary {
+  display:flex; align-items:center; gap:12px; border:1px solid transparent;
+  border-radius:11px; padding:7px 13px; color:var(--az-muted);
+}
+#az-sidebar svg {width:21px; height:21px; flex:none; stroke:currentColor; fill:none; stroke-width:1.7; stroke-linejoin:round; stroke-linecap:round}
+#az-sidebar details {border-top:1px solid var(--az-line); padding:4px 0}
+#az-sidebar summary {font-size:15px; font-weight:700; color:var(--az-text); padding:10px 8px; gap:8px; margin:0}
+#az-sidebar summary svg {width:16px; height:16px; margin-right:auto}
+#az-sidebar details:not([open]) summary svg {transform:rotate(90deg)}
+#az-sidebar details a {padding:6px 16px; font-size:14px; margin-bottom:1px; gap:10px}
+#az-sidebar details a svg {width:18px; height:18px}
+#az-sidebar nav a:hover, #az-sidebar nav a[aria-current], .az-header summary:hover, .az-menu > :hover {
+  background:var(--az-soft); color:var(--az-accent);
+}
+#az-sidebar nav a[aria-current] {font-weight:700}
+#az-sidebar .az-current summary, #az-sidebar summary:hover {color:var(--az-accent)}
+.az-count {background:var(--az-soft); color:var(--az-accent); border-radius:9px; font-size:12px; padding:0 7px}
+#az-sidebar a .az-count {margin-right:auto}
+#az-sidebar details[open] summary .az-count {display:none}
+
+.az-header {
+  position:relative; display:flex; align-items:center; gap:12px; height:78px;
+  border-bottom:1px solid var(--az-line); padding:0 40px; color:var(--az-muted);
+}
+.az-dashboard .az-header {height:61px}
+#az-mode {
+  position:absolute; left:50%; transform:translateX(-50%); background:var(--az-panel);
+  border:1px solid var(--az-line); border-radius:24px; padding:4px 16px;
+  font-size:14px; color:var(--az-accent); font-weight:700;
+}
+#az-mode::before {content:"☾"; margin-left:6px}
+.dark-theme #az-mode::before {content:"☀"}
+#az-mode:hover {background:var(--az-soft)}
+#az-burger {display:none; font-size:22px}
+.az-actions {display:flex; align-items:center; gap:8px; margin-right:auto; position:relative}
+.az-header summary {display:flex; align-items:center; gap:8px; border-radius:12px; padding:2px 6px; line-height:1.55; color:var(--az-text)}
+.az-avatar {display:grid; place-items:center; width:37px; height:37px; border-radius:50%; background:var(--az-soft); color:var(--az-accent); font-weight:700}
+.az-identity > * {display:block; max-width:145px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.az-identity small {color:var(--az-muted); font-size:11px}
+.az-menu {
+  position:absolute; top:calc(100% + 6px); left:0; width:min(270px,90vw); max-height:75vh; overflow:auto;
+  padding:7px; background:var(--az-panel); border:1px solid var(--az-line); border-radius:14px;
+  box-shadow:0 12px 32px #102f481c; z-index:1020;
+}
+.az-menu > :is(a,button):not([hidden]) {display:flex; justify-content:space-between; color:var(--az-text); padding:8px 12px; border-radius:9px; width:100%; font-size:14px}
+#az-shade {position:fixed; inset:0; width:100%; height:100%; background:#0e17236b; border:0; z-index:1029}
+@media (max-height:810px) {
+  .az-brand {width:117px; margin:1px auto 8px}
+  #az-sidebar summary {padding:7px 8px}
+}
+@media (max-width:980px) {
+  .az-workspace {margin:0}
+  .az-admin .az-content {padding:20px}
+  .az-header {padding:0 14px}
+  #az-date {display:none}
+  #az-burger {display:block}
+  #az-sidebar {display:none; max-width:85vw}
+  .az-open #az-sidebar {display:block}
+  body.az-open {overflow:hidden}
+}
+@media (max-width:640px) {
+  .az-admin .az-content {padding:12px}
+  .az-identity {display:none}
+  #az-mode {position:static; transform:none; font-size:12px; padding:3px 8px}
+  .az-header, .az-actions {gap:4px}
+}

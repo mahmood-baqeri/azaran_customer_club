@@ -1,16 +1,14 @@
-{% extends "layout/app.html" %}
-{% block title %}{% block learn_title %}آموزش ویدیویی{% endblock %}{% endblock %}
-{% block content %}
-<div class="main-content side-content pt-0">
-  <div class="container-fluid py-3" dir="rtl">
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
-      <h4 class="mb-2">{% block learn_heading %}آموزش ویدیویی{% endblock %}</h4>
-      <div>
-        <a class="btn btn-outline-primary" href="{% url 'app_learn:learn_index' %}">ویدیوها</a>
-        <a class="btn btn-outline-primary" href="{% url 'app_learn:category_index' %}">دسته‌ها</a>
-      </div>
-    </div>
-    {% block learn_content %}{% endblock %}
-  </div>
-</div>
+{% extends "pages/user/base.html" %}
+{% load static %}
+{% block title %}آموزش‌ها{% endblock %}
+{% block css %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'azar-admin/css/lessons.css' %}?v=18">
+{% endblock %}
+{% block js %}{{ block.super }}
+<script defer src="{% static 'azar-admin/js/lessons.js' %}?v=18"></script>
+{% endblock %}
+{% block panel %}
+{% url 'app_learn:learn_index' as lessons_url %}
+{% url 'app_learn:category_index' as categories_url %}
+{% block learn_content %}{% endblock %}
 {% endblock %}

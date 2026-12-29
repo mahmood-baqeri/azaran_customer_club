@@ -24,7 +24,7 @@ class VideoForm(forms.ModelForm):
 
     class Meta:
         model = Learn
-        fields = ("category", "video", "is_active")
+        fields = ("title", "audience", "category", "video", "is_active")
         widgets = {
             "category": forms.Select(attrs={"class": "form-control"}),
             "is_active": forms.CheckboxInput(attrs={"class": "form-check-input m-0 flex-shrink-0"}),
@@ -33,6 +33,9 @@ class VideoForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["category"].required = True
+        self.fields["title"].error_messages["required"] = "عنوان آموزش را وارد کنید."
+        self.fields["category"].error_messages["required"] = "دستهٔ آموزش را انتخاب کنید."
+        self.fields["audience"].error_messages["required"] = "مخاطب آموزش را انتخاب کنید."
 
     def clean_video(self):
         uploaded = self.files.get("video")
@@ -49,12 +52,3 @@ class VideoForm(forms.ModelForm):
         ):
             raise ValidationError("یک فایل معتبر MP4 یا WebM بارگذاری کنید.")
         return uploaded
-
-    def save(self, commit=True):
-        video = super().save(commit=False)
-        uploaded = self.files.get("video")
-        if uploaded:
-            video.title = Path(uploaded.name).stem[:255]
-        if commit:
-            video.save()
-        return video

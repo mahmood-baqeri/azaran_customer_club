@@ -8,10 +8,14 @@ from . import views
 
 app_name = "app_review"
 
-from .views import topics
+from .views import topics, panel
 
 urlpatterns = [
-    path("topics/", topics.topic_index, name="topic_index"),
+    path("reports/", panel.reports, name="reports"),
+    path("settings/", panel.schedule, name="schedule"),
+    path("topics/<int:id>/move/", panel.move, name="move"),
+    path("topics/<int:id>/preview/", panel.preview, name="preview"),
+    path("topics/", panel.index, name="topic_index"),
     path("topics/create/", topics.topic_edit, name="topic_create"),
     path("topics/<int:id>/", topics.topic_edit, name="topic_edit"),
     path("topics/<int:topic_id>/questions/create/", topics.question_edit, name="question_topic_create"),

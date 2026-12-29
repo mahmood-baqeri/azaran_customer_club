@@ -96,3 +96,17 @@ class GalleryLike(BaseModel):
 
     def __str__(self):
         return f"{self.user.mobile} liked Gallery #{self.gallery_id}"
+
+
+class GalleryReview(models.Model):
+    gallery = models.ForeignKey(Gallery, on_delete=models.CASCADE, related_name="reviews")
+    reviewer = models.ForeignKey(User, null=True, on_delete=models.SET_NULL, related_name="+")
+    status = models.CharField(max_length=20, choices=Gallery.Status.choices)
+    reason = models.TextField(blank=True, max_length=2000)
+    points = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-pk"]
+        indexes = [models.Index(fields=["gallery", "-id"], name="gallery_review_latest")]
+        verbose_name = "بررسی عکس گالری"

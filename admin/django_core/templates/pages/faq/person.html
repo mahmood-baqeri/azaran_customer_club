@@ -1,0 +1,6 @@
+<div class="person">
+{% if item.user.avatar %}<img class="avatar" alt="" loading="lazy" src="{{ item.user.avatar.url }}">
+{% elif item.user.full_name == item.user.mobile %}<span class="avatar" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+{% else %}<span class="avatar">{{ item.user.full_name|default:"پشتیبانی"|slice:":1" }}</span>{% endif %}
+<div><span data-num>{{ item.user.full_name|default:"پشتیبانی" }}</span>{% if item.user.mobile and item.user.mobile != item.user.full_name %}<small data-num>{{ item.user.mobile }}</small>{% endif %}</div>
+</div>

@@ -5,6 +5,23 @@ import { DOMAIN } from "../../../shared/constants/env";
 import type { SliderItem } from "../interface/settings.types";
 import "../../../shared/styles/slider.css";
 
+import { Link } from "react-router-dom";
+import { PROJECT_ROUTES } from "../../project_module/routes";
+import { FACTOR_ROUTES } from "../../factor_module/routes";
+import { REVIEW_ROUTES } from "../../review_module/routes";
+import { INVITATION_ROUTES } from "../../invitation_module/routes";
+import { GIFT_ROUTES } from "../../gift_module/routes";
+import { CHALLENGE_ROUTES } from "../../challenge_module/routes";
+
+const destinations = new Map([
+     ["project", PROJECT_ROUTES.create],
+     ["factor", FACTOR_ROUTES.create],
+     ["survey", REVIEW_ROUTES.main],
+     ["invite", INVITATION_ROUTES.list],
+     ["gifts", GIFT_ROUTES.list],
+     ["challenge", CHALLENGE_ROUTES.weekly],
+]);
+
 interface Props {
      slides: SliderItem[];
      autoPlayInterval?: number;
@@ -89,27 +106,24 @@ export default function Slider({
                     ref={trackRef}
                     style={{ transform: `translateX(${index * 100}%)` }}
                >
-                    {slides.map((s) => (
-                         <div className="slider-slide" key={s.id}>
-                              <img
-                                   src={buildPhotoUrl(s.photo)}
-                                   alt={s.title || "slide"}
-                                   loading="lazy"
-                                   onError={(e) => {
-                                        const t = e.currentTarget;
-                                        if (!t.src.endsWith("/assets/placeholder-slider.png")) {
-                                             t.src = "/assets/placeholder-slider.png";
+                    {slides.map((s, i) => {
+                         const path = destinations.get(s.destination ?? "");
+                         const image = (
+                              <img src={buildPhotoUrl(s.photo)} alt={s.title || "بنر"}
+                                   loading="lazy" draggable={false}
+                                   onError={({ currentTarget }) => {
+                                        if (!currentTarget.src.endsWith("/assets/placeholder-slider.png")) {
+                                             currentTarget.src = "/assets/placeholder-slider.png";
                                         }
-                                   }}
-                              />
-                              {/* {(s.title || s.paragraph) && (
-                                   <div className="slider-overlay">
-                                        {s.title && <h3 className="text-white">{s.title}</h3>}
-                                        {s.paragraph && <p className="text-white">{s.paragraph}</p>}
-                                   </div>
-                              )} */}
-                         </div>
-                    ))}
+                                   }} />
+                         );
+                         return path ? (
+                              <Link key={s.id} className="slider-slide" to={path}
+                                   aria-hidden={i !== index} tabIndex={i === index ? 0 : -1}>
+                                   {image}
+                              </Link>
+                         ) : <div className="slider-slide" key={s.id}>{image}</div>;
+                    })}
                </div>
 
                {showArrows && total > 1 && (

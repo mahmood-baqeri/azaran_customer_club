@@ -1,14 +1,19 @@
 {% extends "pages/learn/video_base.html" %}
-{% block learn_heading %}دسته‌بندی آموزش{% endblock %}
 {% block learn_content %}
-<div class="card custom-card"><div class="card-body">
-  {% if 'LearnCreate' in adminAccess %}<a class="btn btn-primary mb-3" href="{% url 'app_learn:category_create' %}">افزودن دسته</a>{% endif %}
-  <div class="table-responsive"><table class="table table-striped">
-    <thead><tr><th>عنوان</th><th>وضعیت</th><th>عملیات</th></tr></thead>
-    <tbody>{% for item in categories %}
-      <tr><td>{{ item.title }}</td><td>{% if item.is_active %}فعال{% else %}غیرفعال{% endif %}</td>
-      <td>{% if 'LearnUpdate' in adminAccess %}<a href="{% url 'app_learn:category_update' item.pk %}">ویرایش</a>{% endif %}</td></tr>
-    {% empty %}<tr><td colspan="3">دسته‌ای ثبت نشده است.</td></tr>{% endfor %}</tbody>
-  </table></div>
-</div></div>
+<h1>دسته‌های آموزش</h1>
+<form class="bar" method="get" role="search">
+  <input type="search" name="q" value="{{ request.GET.q }}" maxlength="100" aria-label="جست‌وجوی دسته" placeholder="جست‌وجوی دسته…" data-search>
+  <a class="btn" href="{{ lessons_url }}">فهرست آموزش‌ها</a>
+  {% if 'LearnCreate' in adminAccess %}<a class="btn primary" data-editor href="{% url 'app_learn:category_create' %}">＋ افزودن دسته</a>{% endif %}
+</form>
+<div class="box"><table>
+  <thead><tr><th>عنوان</th><th>تعداد آموزش</th><th>وضعیت</th><th></th></tr></thead>
+  <tbody>{% for cat in page %}
+    <tr><td class="lesson-title">{{ cat.title }}</td>
+      <td><a class="link" href="{{ lessons_url }}?category={{ cat.pk }}" data-num>{{ cat.total }}</a></td>
+      <td><span class="tag {{ cat.is_active|yesno:'good,bad' }}">{{ cat.is_active|yesno:"فعال,غیرفعال" }}</span></td>
+      <td>{% if 'LearnUpdate' in adminAccess %}<a class="link" data-editor href="{% url 'app_learn:category_update' cat.pk %}">ویرایش</a>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="4">دسته‌ای یافت نشد.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "pages/user/_pager.html" with unit="دسته" %}
 {% endblock %}

@@ -1,0 +1,9 @@
+{% extends "pages/user/base.html" %}
+{% load static %}
+{% block title %}گالری{% endblock %}
+{% block css %}{{ block.super }}<link rel="stylesheet" href="{% static 'azar-admin/css/gallery.css' %}?v=18">{% endblock %}
+{% block js %}{{ block.super }}<script defer src="{% static 'azar-admin/js/gallery.js' %}?v=18"></script>{% endblock %}
+{% block panel %}
+{% url 'app_gallery:gallery_index' as index %}
+{% block gallery %}{% endblock %}
+{% endblock %}

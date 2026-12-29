@@ -1,0 +1,22 @@
+.members .review-files {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:14px;margin:16px 0}
+.members .review-thumb {display:block;width:100%;white-space:normal;font-size:14px;color:var(--a);cursor:zoom-in}
+.members .review-thumb img,.members .review-preview {display:block;width:100%;height:200px;object-fit:contain;border-radius:10px;margin:6px auto;background:var(--az-bg)}
+.members .review-files img {height:140px}
+.members #review-photo {width:min(1060px,96vw)}
+.members #review-photo img {width:100%;display:block;max-height:80dvh;object-fit:contain}
+.members .head [data-close] {margin-inline-start:auto}
+.members #check-item {border-top:1px solid var(--l);padding-top:20px}
+.members .editor [hidden] {display:none}
+.members .editor input[type=file] {font-size:13px;padding:8px}
+.members .editor input::file-selector-button {font:inherit;color:var(--a);background:var(--s);border:0;padding:6px;border-radius:8px;cursor:pointer}
+.members .editor .note.error {color:var(--r);background:color-mix(in srgb,var(--r) 9%,var(--p))}
+
+.members .review-layout > div {min-width:0}
+.members .review-layout .grid {gap:12px}
+.members #check-item .grid {grid-template-columns:1fr}
+@media (min-width:800px) {
+  .members .review-layout {display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .members #check-item {border:0;padding:0}
+  .members .review-files {grid-template-columns:1fr 1fr}
+  .members .review-files img {height:85px}
+}

@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 # USER — Store (create / update)
 # ═══════════════════════════════════════════════════════════
 @transaction.atomic
-def user__store(request, cleaned_user, cleaned_profile, item=None):
+def user__store(request, cleaned_user, cleaned_profile, item=None, *, panel_edit=False):
     """ذخیره/به‌روزرسانی کاربر + پروفایل در یک تراکنش.
 
     Args:
@@ -68,6 +68,8 @@ def user__store(request, cleaned_user, cleaned_profile, item=None):
             except ValueError:
                 v = None
         setattr(profile, k, v)
+    if panel_edit:
+        profile._skip_birth_reward = True
     profile.save()
 
     return item, generated_password

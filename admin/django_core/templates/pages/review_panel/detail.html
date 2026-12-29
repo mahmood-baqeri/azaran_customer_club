@@ -1,0 +1,59 @@
+{% extends "pages/review_panel/base.html" %}
+{% block review %}
+<section class="editor box" data-editor-body>
+<div class="head"><h2 id="editor-title" data-num>{% if is_project %}پروژه شماره {{ item.pk }}{% else %}فاکتور شماره {{ item.invoice_number|default:item.pk }}{% endif %}</h2><a data-back class="close" href="{{ index }}" aria-label="بستن">×</a></div>
+<div class="inside">
+<div class="line"><div><b>{{ item.user.full_name }}</b><small data-num>{{ item.user.mobile }} · کد عضویت {{ item.user.referral_code|default:"—" }}</small></div>{% include "pages/review_panel/status.html" %}</div>
+<div class="review-layout"><div><h3 class="section">{% if is_project %}{{ item.title|default:"پروژه" }}{% else %}{{ item.shop_name|default:"فاکتور" }}{% endif %}</h3><div class="grid section">
+<div><small>تاریخ ثبت</small><time datetime="{{ item.created_at|date:'c' }}">—</time></div>
+{% if is_project %}
+<div><small>تاریخ اتمام</small><time datetime="{{ item.completion_at|date:'c' }}">—</time></div>
+<div><small>عنوان پروژه</small>{{ item.title|default:"—" }} · {{ item.get_type_display }}</div>
+<div><small>تعداد واحد</small><span data-num>{{ item.unit_count|default:"—" }}</span></div>
+<div><small>نشانی محل اجرا</small>{{ item.address|default:"—" }}</div><div><small>موبایل مالک</small><span data-num>{{ item.owner_mobile|default:"—" }}</span></div>
+{% else %}
+<div><small>تاریخ صدور</small><time datetime="{{ item.invoice_issue_at|date:'c' }}">—</time></div>
+<div><small>نام فروشگاه</small>{{ item.shop_name|default:"—" }}</div><div><small>مبلغ (ریال)</small><b data-money>{{ item.amount|default_if_none:"—" }}</b></div>
+<div><small>نشانی فروشنده</small>{{ item.seller_address|default:"—" }}</div><div><small>تلفن فروشنده</small><span data-num>{{ item.seller_phone|default:"—" }}</span></div>
+{% endif %}
+</div>
+<div class="note" data-num>شیرآلات {{ item.number_water_taps|default:0 }} {% if is_project %}· شیر گاز {{ item.number_gas_taps|default:0 }} {% endif %}· اتصالات {{ item.number_connections|default:0 }} · لوله {{ item.pipe_length|default:0 }} متر</div>
+{% if is_project %}
+<div class="line"><b>همکاران پروژه</b>{% if item.status == 'pending' and 'ProjectUpdate' in adminAccess %}<a href="{% url 'project:project_colleague_add' item.pk %}">＋ افزودن همکار</a>{% endif %}</div>
+{% for person in colleagues %}
+<div class="line"><span>{{ person.user.full_name }} · <span data-num>{{ person.user.mobile }}</span></span><b data-num>{{ person.percent }}٪ {% if not person.is_active %}(غیرفعال){% endif %}</b>
+{% if item.status == 'pending' and 'ProjectUpdate' in adminAccess %}<form method="post" action="{% url 'project:project_colleague_delete' item.pk person.pk %}" data-confirm="این همکار حذف شود؟">{% csrf_token %}<button class="link danger">حذف</button></form>{% endif %}</div>
+{% empty %}<p>بدون همکار</p>{% endfor %}
+<div class="line"><b>تصاویر و پیوست‌ها</b>{% if item.status == 'pending' and 'ProjectUpdate' in adminAccess %}<a href="{% url 'project:project_attachment_upload' item.pk %}">＋ افزودن پیوست</a>{% endif %}</div>
+<div class="review-files">{% for photo in attachments %}
+<div>{% include "pages/review_panel/media.html" with file=photo.file label=photo.get_type_display %}
+{% if item.status == 'pending' and 'ProjectUpdate' in adminAccess %}<form method="post" action="{% url 'project:project_attachment_delete' item.pk photo.pk %}" data-confirm="این پیوست حذف شود؟">{% csrf_token %}<button class="link danger">حذف</button></form>{% endif %}</div>
+{% empty %}<p>پیوستی وجود ندارد.</p>{% endfor %}</div>
+{% else %}{% include "pages/review_panel/media.html" with file=item.photo label="تصویر فاکتور" %}<small>پیش از تأیید، مهر و امضای فروشگاه را بررسی کنید.</small>{% endif %}
+</div><div>
+{% if item.status == 'pending' %}
+{% if is_project and 'ProjectUpdate' in adminAccess or not is_project and 'FactorUpdate' in adminAccess %}
+<form class="section" id="check-item" method="post" action="{{ index }}{{ item.pk }}/approve/" data-approve="{{ index }}{{ item.pk }}/approve/" data-reject="{{ index }}{{ item.pk }}/reject/">
+{% csrf_token %}
+<div class="grid">
+<label>وضعیت بررسی<select name="verdict"><option value="approve">تأیید</option><option value="reject">رد</option></select></label>
+<label>امتیاز تعیین‌شده توسط مدیر<input name="points" inputmode="numeric" maxlength="10" required pattern="[0-9۰-۹٠-٩]+" placeholder="هنگام تأیید الزامی است"></label>
+<label class="full">دلیل رد یا توضیحات<textarea rows="2" name="reason" maxlength="2000"></textarea></label>
+</div><div class="note" data-summary data-balance="{{ balance }}">امتیاز قبلی این مورد ۰<br>موجودی عضو <span data-num>{{ balance }}</span> ← <b>—</b></div>
+</form>
+{% endif %}
+{% elif item.status == 'approved' %}<div class="note">تأیید شده توسط {{ item.approved_by.full_name|default:"—" }} · <time datetime="{{ item.approved_at|date:'c' }}">—</time> · امتیاز ثبت‌شده <b data-num>{{ item.points|default_if_none:"—" }}</b></div>
+{% else %}<div class="note">دلیل رد · {{ item.rejection_reason|default:"—" }}</div>{% endif %}
+</div></div></div>
+<footer>
+{% if item.status == 'pending' %}
+{% if is_project and 'ProjectUpdate' in adminAccess or not is_project and 'FactorUpdate' in adminAccess %}
+<button class="primary" form="check-item">ثبت تأیید</button><button type="button" class="good" data-pick="approve">تأیید</button><button type="button" class="bad" data-pick="reject">رد</button><a class="btn" href="{{ index }}{{ item.pk }}/update/">ویرایش</a>
+{% endif %}{% endif %}
+{% if item.status != 'approved' %}
+{% if is_project and 'ProjectDelete' in adminAccess or not is_project and 'FactorDelete' in adminAccess %}
+<form method="post" data-confirm="این مورد حذف شود؟" action="{{ index }}{{ item.pk }}/delete/">{% csrf_token %}<button class="danger">حذف</button></form>
+{% endif %}{% endif %}
+<a data-back class="btn" href="{{ index }}">بازگشت</a>
+</footer></section>
+{% endblock %}

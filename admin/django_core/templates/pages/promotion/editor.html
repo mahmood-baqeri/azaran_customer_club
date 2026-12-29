@@ -1,0 +1,23 @@
+{% extends "pages/promotion/base.html" %}
+{% block promotions %}
+{% if parent %}{% url 'app_promotion:promotion_detail' parent.pk as back %}{% endif %}
+<form class="editor box" data-editor-body enctype="multipart/form-data" method="post" action="{{ request.path }}">
+{% csrf_token %}
+<div class="head"><h2 id="editor-title">{% if parent %}محتویات {{ parent.title }}{% else %}اقلام تبلیغاتی{% endif %}</h2><a class="close" data-back href="{{ back|default:catalog }}" aria-label="بستن">×</a></div>
+<div class="inside grid">
+{% for error in errors %}<p role="alert" class="bad full">{{ error }}</p>{% endfor %}
+{% if instance %}<input type="hidden" name="version" value="{{ instance.updated_at.isoformat }}">{% endif %}
+<label class="full">{% if parent %}نام آیتم{% else %}نام قلم{% endif %}<input required name="title" maxlength="200" value="{{ values.title }}"></label>
+{% if parent %}
+<label>برچسب<input name="badge" maxlength="200" value="{{ values.badge|default:'' }}"></label>
+<label>تصویر<input type="file" name="photo" accept="image/png,image/webp,image/jpeg"><small>JPG، PNG یا WebP تا ۵ مگابایت</small></label>
+{% if instance.photo %}<img width="90" src="{{ instance.photo.url }}" alt="تصویر فعلی">{% endif %}
+{% else %}
+<label>مخاطب<input name="audience" maxlength="120" required value="{{ values.audience }}" placeholder="مثلاً فروشندگان"></label>
+<label>موجودی (عدد)<input required inputmode="numeric" name="stock" maxlength="10" value="{{ values.stock|default_if_none:'' }}" placeholder="مثلاً ۲۰"></label>
+<small class="full">مخاطب و موجودی برای گزارش مدیر ثبت می‌شوند. موجودی را دستی به‌روز کنید.</small>
+{% endif %}
+<label class="check full"><input type="checkbox" name="is_active" {% if values.is_active %}checked{% endif %}>فعال</label>
+</div><footer><button class="primary">ذخیره</button><a class="btn" data-back href="{{ back|default:catalog }}">انصراف</a></footer>
+</form>
+{% endblock %}

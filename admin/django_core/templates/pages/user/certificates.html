@@ -1,0 +1,31 @@
+{% extends "pages/user/base.html" %}
+{% block title %}مدارک شغلی{% endblock %}
+{% block panel %}
+<h1>مدارک شغلی</h1>
+<p>بررسی مدارک بارگذاری‌شده و تأیید شغل اعضا</p>
+{% if request.GET.member %}
+<p><a class="link" href="{% url 'app_user:referrals' %}">بازگشت به دعوت از همکاران</a> · <a class="link" href="{% url 'app_user:certificates' %}?status=all">نمایش مدارک همه اعضا</a></p>
+{% endif %}
+<form class="bar">
+  {% if request.GET.member %}<input type="hidden" name="member" value="{{ request.GET.member }}">{% endif %}
+  <input type="search" name="q" value="{{ query }}" aria-label="جست‌وجوی مدرک" placeholder="جست‌وجوی عنوان، شماره یا نام عضو…" data-search>
+  <input type="hidden" name="status" value="{{ state }}">
+</form>
+<div class="tabs">
+  <a href="{% querystring status='pending' page=None %}" {% if state == "pending" %}class="on"{% endif %}>در انتظار تأیید <span data-num>{{ counts.pending }}</span></a>
+  <a href="{% querystring status='approved' page=None %}" {% if state == "approved" %}class="on"{% endif %}>تأیید شده <span data-num>{{ counts.approved }}</span></a>
+  <a href="{% querystring status='rejected' page=None %}" {% if state == "rejected" %}class="on"{% endif %}>رد شده <span data-num>{{ counts.rejected }}</span></a>
+  <a href="{% querystring status='all' page=None %}" {% if state == "all" %}class="on"{% endif %}>همه <span data-num>{{ total }}</span></a>
+</div>
+<div class="box"><table>
+<thead><tr><th>نوع مدرک</th><th>عضو</th><th>عنوان شغلی</th><th>تاریخ</th><th>وضعیت</th><th>امتیاز</th><th></th></tr></thead>
+<tbody>{% for cert in page %}
+  <tr><td>{{ cert.get_type_display }}</td><td><a href="{% url 'app_user:user_detail' cert.user_id %}">{{ cert.user.full_name }}</a></td>
+    <td>{{ cert.user.get_nature_display }}</td><td data-num>{{ cert.created_at_jalali|slice:":10" }}</td>
+    <td>{% include "pages/user/_status.html" %}</td><td data-num>{{ cert.points|default_if_none:"—" }}</td>
+    <td><button class="link" data-open="certificate-{{ cert.pk }}">{% if 'UserUpdate' not in adminAccess %}مشاهده{% elif cert.review_status == 'pending' %}بررسی{% else %}جزئیات و اصلاح{% endif %}</button></td>
+  </tr>
+{% empty %}<tr><td colspan="7">موردی پیدا نشد.</td></tr>{% endfor %}</tbody></table></div>
+{% include "pages/user/_pager.html" with unit="مدرک" %}
+{% for cert in page %}{% include "pages/user/_review.html" with owner=cert.user %}{% endfor %}
+{% endblock %}

@@ -7,7 +7,7 @@ import { useCreateVisit } from "../hooks/use-create-visit";
 import { useAvailableVisits } from "../hooks/use-available-visits";
 import { VISIT_ROUTES } from "../routes";
 import { convertPersianToEnglish } from "../../../shared/utils/slug";
-import { convertToJalaliDate } from "../../../shared/utils/date";
+
 import "../../../shared/styles/visit.css";
 import TextInput from "../../../shared/components/inputs/Text";
 import MobileNumberInput from "../../../shared/components/inputs/Mobile";
@@ -33,7 +33,9 @@ export default function CreateVisitScreen() {
           /^09\d{9}$/.test(convertPersianToEnglish(compMobile))
      );
 
-     const canSubmit = isEligible && selectedDateId !== null && isCompanionValid && !submitting;
+     const selected = visits.find(visit => visit.id === selectedDateId);
+     const insufficient = hasCompanion && selected?.remaining_capacity === 1;
+     const canSubmit = isEligible && !!selected && !selected.is_full && !insufficient && isCompanionValid && !submitting;
 
      const handleSubmit = async () => {
           if (!canSubmit || !selectedDateId) return;
@@ -52,11 +54,10 @@ export default function CreateVisitScreen() {
           }
      };
 
-     // تابع کمکی برای گرفتن نام روز هفته (اگر بک‌اند حتما دوشنبه‌ها را می‌دهد، می‌توانید ثابت بگذارید)
      const getDayName = (dateString: string) => {
           const date = new Date(dateString);
           // استفاده از Intl برای گرفتن نام روز هفته به فارسی
-          return new Intl.DateTimeFormat("fa-IR", { weekday: "long" }).format(date);
+          return new Intl.DateTimeFormat("fa-IR", { weekday: "long", timeZone: "Asia/Tehran" }).format(date);
      };
 
      return (
@@ -90,7 +91,7 @@ export default function CreateVisitScreen() {
                                    </div>
                               )}
 
-                              <h3 className="visit-section-title fs-13">تاریخ بازدید <span className="fs-12 fw-500 text-dark opacity-50">(فقط دو شنبه ها)</span></h3>
+                              <h3 className="visit-section-title fs-13">تاریخ بازدید</h3>
 
                               {loadingVisits ? (
                                    <p className="text-center text-muted fs-12" style={{ marginBottom: 24 }}>در حال دریافت تاریخ‌ها...</p>
@@ -105,8 +106,10 @@ export default function CreateVisitScreen() {
                                                   disabled={v.is_full || !isEligible}
                                                   onClick={() => setSelectedDateId(v.id)}
                                              >
+                                                  <span className="vd-day fs-12 text-break">{v.title}</span>
                                                   <span className="vd-day">{v.is_full ? " تکمیل شد" : getDayName(v.date)}</span>
-                                                  <span className="vd-date fs-12">{convertToJalaliDate(v.date)}</span>
+                                                  <span className="vd-date fs-12">{new Date(v.date).toLocaleDateString("fa-IR", { timeZone:"Asia/Tehran" })}</span>
+                                                  <span className="vd-date fs-12">{new Date(v.date).toLocaleTimeString("fa-IR", { hour:"2-digit", minute:"2-digit", timeZone:"Asia/Tehran" })}</span>
                                              </button>
                                         ))}
                                    </div>
@@ -125,7 +128,8 @@ export default function CreateVisitScreen() {
                                              <span className="slider" />
                                         </label>
                                    </div>
-                                   <p className="vcr-hint m-0">حداکثر 2 نفر (شما و یک همراه)</p>
+                                   <p className="vcr-hint m-0">حداکثر ۲ نفر (شما و یک همراه)</p>
+                                   {insufficient && <p className="text-danger fs-12" role="alert">فقط یک جای خالی باقی مانده است. همراه را حذف کنید یا بازدید دیگری انتخاب کنید.</p>}
                               </div>
 
                               {hasCompanion && (

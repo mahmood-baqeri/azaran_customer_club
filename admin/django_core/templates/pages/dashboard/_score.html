@@ -1,0 +1,42 @@
+{% load l10n %}
+<section class="dbsection" id="score">
+  <div class="sectitle"><h2>امتیازات</h2>{% if 'ScoreRuleRead' in adminAccess %}<a href="{% url 'app_score:rule_index' %}">قواعد امتیاز ‹</a>{% endif %}</div>
+  <div class="dash innergrid">
+    <article class="box sources">
+      <div class="row"><h3>سهم منابع کسب امتیاز</h3><select class="pick" name="source" aria-label="منبع امتیازها"><option value="all">کل دوره</option><option value="30" {% if data.windows.source == 30 %}selected{% endif %}>۳۰ روز اخیر</option></select></div>
+      {% if 'UserRead' in adminAccess and 'ScoreLogRead' in adminAccess %}
+        <form action="#score" method="get" class="row lookup">
+          {% for name, value in data.windows.items %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+          <input name="member" aria-label="جست‌وجوی عضو در امتیازات" maxlength="60" placeholder="نام یا کد عضو را جست‌وجو کنید…" value="{{ score.term }}">
+          <button type="submit" class="sr-only">جست‌وجو</button>
+        </form>
+        {% if score.term or score.selected %}
+          <div class="row"><b>{{ score.selected.full_name }}</b><a href="{% querystring member=None member_id=None %}#score">همه اعضا</a></div>
+        {% endif %}
+        {% if score.term %}
+          <div class="db-matches">
+            {% for member in score.matches %}
+              <a href="{% querystring member=None member_id=member.pk %}#score">{{ member.full_name }} · {{ member.referral_code|default:"" }}</a>
+            {% empty %}عضوی یافت نشد.{% endfor %}
+          </div>
+        {% endif %}
+      {% endif %}
+      <div class="db-scroll">
+        {% if score.total %}<div class="sline cap"><span>فعالیت</span><span></span><span>امتیاز</span><span>سهم</span></div>{% endif %}
+        {% for name, amount, share, width in score.sources %}
+          <div class="sline"><span>{{ name }}</span><div class="meter"><i style="width:{{ width|unlocalize }}%"></i></div><span>{{ amount }}</span><b>{{ share }}٪</b></div>
+        {% empty %}<p>هنوز امتیازی ثبت نشده است.</p>{% endfor %}
+      </div>
+      <div class="row sum"><b>مجموع امتیاز کسب‌شده</b><b>{{ score.total }}</b></div>
+    </article>
+    <article class="box leaders">
+      <div class="row"><h3>۱۰ نفر برتر هفتهٔ اخیر</h3><small>۷ روز اخیر</small></div>
+      {% if 'UserRead' in adminAccess and 'ScoreLogRead' in adminAccess %}
+        <div class="rank cap"><span>رتبه</span><span>نام عضو</span><span>گروه</span><span>امتیاز کسب‌شده</span></div>
+        {% for member, amount in score.leaders %}
+          <div class="rank"><b>{{ forloop.counter }}</b><span>{{ member.full_name }}</span><span>{{ member.get_nature_display }}</span><b>{{ amount }}</b></div>
+        {% empty %}<p>در این هفته امتیازی ثبت نشده است.</p>{% endfor %}
+      {% else %}<p>دسترسی نمایش مشخصات اعضا را ندارید.</p>{% endif %}
+    </article>
+  </div>
+</section>

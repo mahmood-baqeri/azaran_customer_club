@@ -51,7 +51,7 @@ def on_profile_saved(sender, instance, created, **kwargs):
         except Exception:
             logger.exception("PROFILE_PERSONAL_INFO failed user=%s", user.id)
 
-    if instance.birth_date:
+    if instance.birth_date and not getattr(instance, "_skip_birth_reward", False):
         try:
             score_api.award(
                 user, "PROFILE_BIRTH_DATE",

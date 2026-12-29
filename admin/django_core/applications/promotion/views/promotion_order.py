@@ -2,12 +2,13 @@
 
 # applications/promotion/views/promotion_order.py
 
-import json
 import logging
 
 from django.contrib import messages
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db.models import Count, Q, Value
+from django.db.models.functions import Concat
+from applications.user.member_panel import digits
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -43,24 +44,25 @@ def _filtered_promotion_orders_qs(request):
     qs = PromotionOrder.objects.select_related("user", "promotion", "assigned_to")
 
     q = (request.GET.get("q") or "").strip()
+    q = digits(q)
     if q:
+        qs = qs.alias(member=Concat("user__first_name", Value(" "), "user__last_name"))
         cond = (
-            Q(user__mobile__icontains=q)
+            Q(member__icontains=q) | Q(address__icontains=q) | Q(user__mobile__icontains=q)
             | Q(receiver_name__icontains=q)
             | Q(receiver_phone__icontains=q)
             | Q(tracking_code__icontains=q)
             | Q(promotion__title__icontains=q)
         )
-        if q.isdigit():
+        if q.isdecimal() and len(q)<19:
             cond |= Q(id=int(q))
         qs = qs.filter(cond)
 
     filter_val = (request.GET.get("filter") or "").strip()
-    if filter_val in dict(PromotionOrder.Status.choices):
-        qs = qs.filter(status=filter_val)
+
 
     filter2_val = (request.GET.get("filter2") or "").strip()
-    if filter2_val.isdigit():
+    if filter2_val.isdecimal() and len(filter2_val)<19:
         qs = qs.filter(promotion_id=int(filter2_val))
 
     df = request.GET.get("filterDateStart")
@@ -73,7 +75,14 @@ def _filtered_promotion_orders_qs(request):
     sort = request.GET.get("sort", "desc")
     qs = qs.order_by("id") if sort == "asc" else qs.order_by("-id")
 
-    return qs, q, filter_val, filter2_val, df, dt, sort
+    counts = {}
+    if request.resolver_match.url_name == "order_index":
+        counts = dict(qs.order_by().values_list("status").annotate(n=Count("pk")))
+    if filter_val in PromotionOrder.Status.values:
+        qs = qs.filter(status=filter_val)
+    else:
+        filter_val = ""
+    return qs, q, filter_val, filter2_val, df, dt, sort, counts
 
 
 def _user_name(u):
@@ -89,14 +98,14 @@ def _user_name(u):
 def order_index(request):
     RequiredAccess(request, "PromotionOrderRead")
 
-    qs, q, filter_val, filter2_val, df, dt, sort = _filtered_promotion_orders_qs(request)
+    qs, q, filter_val, filter2_val, df, dt, sort, counts = _filtered_promotion_orders_qs(request)
 
     try:
         count = int(request.GET.get("count", "20"))
     except ValueError:
         count = 20
 
-    paginator = Paginator(qs, count)
+    paginator = Paginator(qs, max(1, min(count, 100)))
     page = paginator.get_page(request.GET.get("page"))
 
     data = {
@@ -109,17 +118,17 @@ def order_index(request):
         "filterDate": 1,
         "filterDateStart": df or "",
         "filterDateEnd": dt or "",
-        "theFilterItems": list(PromotionOrder.Status.choices),
+        "theFilterItems": [(key, label, counts.get(key, 0)) for key, label in PromotionOrder.Status.choices],
         "filter": filter_val,
         "theFilterItems2": [
             (str(p.id), p.title)
-            for p in Promotion.objects.filter(is_active=True).only("id", "title")
+            for p in Promotion.objects.all().only("id", "title")
         ],
         "filter2": filter2_val,
         "all": page,
-        "total": qs.count(),
+        "total": paginator.count,
     }
-    return render(request, "pages/promotion/all_promotion_orders.html", {"data": data})
+    return render(request, "pages/promotion/all_promotion_orders.html", {"data": data, "page": page})
 
 
 # ═══════════════════════════════════════════════════════════
@@ -176,6 +185,9 @@ def order_export(request):
         ])
 
     for col_cells in ws.columns:
+        for cell in col_cells:
+            if cell.data_type == "f":
+                cell.data_type = "s"
         length = max(len(str(c.value or "")) for c in col_cells)
         ws.column_dimensions[col_cells[0].column_letter].width = min(max(length + 2, 10), 60)
 
@@ -203,6 +215,7 @@ def order_detail(request, id):
     return render(request, "pages/promotion/promotion_order_detail.html", {
         "order": order,
         "logs": logs,
+        "states": dict(PromotionOrder.Status.choices),
         "transitions": order__available_transitions(order),
         "assign_form": OrderAssignForm(initial={"assigned_to": order.assigned_to_id}),
     })
@@ -225,7 +238,7 @@ def order_update_status(request, id):
         return redirect("app_promotion:order_detail", id=id)
 
     try:
-        order__change_status(order, cleaned, changed_by=request.user)
+        order = order__change_status(order, cleaned, changed_by=request.user)
     except ValueError as e:
         response_msg(request, messages.ERROR, str(e))
         return redirect("app_promotion:order_detail", id=id)

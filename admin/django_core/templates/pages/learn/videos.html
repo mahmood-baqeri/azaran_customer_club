@@ -1,27 +1,32 @@
 {% extends "pages/learn/video_base.html" %}
 {% block learn_content %}
-<div class="card custom-card"><div class="card-body">
-  <div class="d-flex flex-wrap justify-content-between mb-3">
-    <form method="get" class="form-inline">
-      <select class="form-control ml-2" name="category" aria-label="دسته">
-        <option value="">همه دسته‌ها</option>
-        {% for item in categories %}<option value="{{ item.pk }}" {% if item.pk|stringformat:"s" == category %}selected{% endif %}>{{ item.title }}</option>{% endfor %}
-      </select>
-      <button class="btn btn-outline-primary" type="submit">فیلتر</button>
-    </form>
-    {% if 'LearnCreate' in adminAccess %}<a class="btn btn-primary" href="{% url 'app_learn:learn_create' %}">افزودن ویدیو</a>{% endif %}
-  </div>
-  <div class="table-responsive"><table class="table table-striped">
-    <thead><tr><th>ویدیو</th><th>دسته</th><th>وضعیت</th><th>عملیات</th></tr></thead>
-    <tbody>{% for item in page %}
-      <tr><td>{{ item.title }}</td><td>{{ item.category|default_if_none:"—" }}</td>
-        <td>{% if not item.video or not item.category %}رکورد قدیمی، نیازمند دسته و ویدیو{% elif not item.is_active %}غیرفعال{% elif not item.category.is_active %}دسته غیرفعال است{% else %}فعال{% endif %}</td>
-        <td><a href="{% url 'app_learn:learn_detail' item.pk %}">جزئیات</a>
-          {% if 'LearnUpdate' in adminAccess %}<a class="mr-3" href="{% url 'app_learn:learn_update' item.pk %}">ویرایش</a>{% endif %}
-        </td></tr>
-    {% empty %}<tr><td colspan="4">ویدیویی ثبت نشده است.</td></tr>{% endfor %}</tbody>
-  </table></div>
-  {% if page.has_previous %}<a class="btn btn-outline-primary" href="?{{ query }}&amp;page={{ page.previous_page_number }}">قبلی</a>{% endif %}
-  {% if page.has_next %}<a class="btn btn-outline-primary" href="?{{ query }}&amp;page={{ page.next_page_number }}">بعدی</a>{% endif %}
-</div></div>
+<h1>آموزش‌ها</h1>
+<p>فهرست آموزش‌ها</p>
+<form class="bar lesson-bar" method="get" role="search">
+  <input type="search" name="q" value="{{ request.GET.q }}" maxlength="150" aria-label="جست‌وجوی آموزش‌ها" placeholder="جست‌وجو…" data-search>
+  <select name="category" aria-label="فیلتر دسته" data-lesson-category>
+    <option value="">همه دسته‌ها</option>
+    {% for cat in categories %}<option value="{{ cat.pk }}" {% if cat.pk|stringformat:"s" == request.GET.category %}selected{% endif %}>{{ cat.title }}</option>{% endfor %}
+  </select>
+  <noscript><button>جست‌وجو</button></noscript>
+  <a class="btn" href="{{ categories_url }}">دسته‌ها</a>
+  <a class="btn" href="{% url 'app_learn:learn_export' %}{% querystring page=None %}">خروجی اکسل</a>
+  {% if 'LearnCreate' in adminAccess %}<a class="btn primary" data-editor href="{% url 'app_learn:learn_create' %}">＋ افزودن</a>{% endif %}
+</form>
+<div class="box"><table>
+  <thead><tr><th>عنوان</th><th>مخاطب</th><th>وضعیت</th><th></th></tr></thead>
+  <tbody>
+  {% for item in page %}
+    <tr>
+      <td class="lesson-title">{{ item.title }}<small>{{ item.category|default_if_none:"بدون دسته" }}</small></td>
+      <td>{{ item.get_audience_display }}</td>
+      <td>{% include "pages/learn/_status.html" %}</td>
+      <td><a class="link" data-editor href="{% url 'app_learn:learn_detail' item.pk %}">جزئیات</a></td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="4">{% if request.GET.q or request.GET.category %}آموزشی با این مشخصات پیدا نشد. <a class="link" href="{{ lessons_url }}">پاک کردن فیلترها</a>{% else %}هنوز آموزشی ثبت نشده است.{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% include "pages/user/_pager.html" with unit="آموزش" %}
 {% endblock %}

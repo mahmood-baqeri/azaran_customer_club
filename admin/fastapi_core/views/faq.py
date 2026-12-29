@@ -6,7 +6,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends
 from channels.db import database_sync_to_async
 from asgiref.sync import sync_to_async
-from django.db.models import Count, Q
+from django.db.models import Count, Q, Subquery, OuterRef
 
 from applications.faq.models import Category, FAQ, Answer, AnswerReaction
 from applications.user.models import User
@@ -24,21 +24,25 @@ def category_serialize(c: Category) -> dict:
     return {"id": c.id, "title": c.title}
 
 
+def answers_with_reactions(user_id):
+    mine = AnswerReaction.objects.filter(answer_id=OuterRef("pk"), user_id=user_id)
+    return Answer.objects.select_related("user").annotate(
+        likes_count=Count("reactions", filter=Q(reactions__reaction="like")),
+        dislikes_count=Count("reactions", filter=Q(reactions__reaction="dislike")),
+        my_reaction=Subquery(mine.values("reaction")[:1]),
+    )
+
+
 def answer_serialize(a: Answer, current_user_id: int) -> dict:
-    # شمارش لایک و دیس‌لایک
-    likes = a.reactions.filter(reaction=AnswerReaction.ReactionType.LIKE).count()
-    dislikes = a.reactions.filter(reaction=AnswerReaction.ReactionType.DISLIKE).count()
-    
-    # واکنش فعلی این کاربر
-    user_reaction = a.reactions.filter(user_id=current_user_id).first()
-    my_reaction = user_reaction.reaction if user_reaction else None
+    if not hasattr(a, "likes_count"):
+        a = answers_with_reactions(current_user_id).get(pk=a.pk)
 
     return {
         "id": a.id,
         "answer": a.answer,
-        "likes_count": likes,
-        "dislikes_count": dislikes,
-        "my_reaction": my_reaction, # "like", "dislike" یا None
+        "likes_count": a.likes_count,
+        "dislikes_count": a.dislikes_count,
+        "my_reaction": a.my_reaction, # "like", "dislike" یا None
         "created_at": a.created_at.isoformat() if a.created_at else None,
         "user": {
             "id": a.user.id if a.user else None,
@@ -61,12 +65,12 @@ def faq_serialize(f: FAQ, current_user_id: int, include_answers: bool = False) -
             "name": f.user.full_name,
             "avatar": f.user.avatar.url if f.user.avatar else None,
         },
-        "answers_count": f.answers_verified.count()
+        "answers_count": f.answers_num if hasattr(f, "answers_num") else f.answers_verified.count()
     }
     if include_answers:
         data["answers"] = [
             answer_serialize(a, current_user_id) 
-            for a in f.answers.filter(is_active=True).order_by("created_at")
+            for a in answers_with_reactions(current_user_id).filter(faq=f, is_active=True).order_by("created_at")
         ]
     return data
 
@@ -106,7 +110,7 @@ async def list_faqs(
 @database_sync_to_async
 def async_list_faqs(category_id, sort, user_id):
     # استفاده از prefetch_related برای جلوگیری از کوئری اضافی در حلقه
-    qs = FAQ.objects.filter(is_active=True).select_related("category", "user").prefetch_related("answers")
+    qs = FAQ.objects.filter(is_active=True).select_related("category", "user").annotate(answers_num=Count("answers", filter=Q(answers__is_active=True)))
     
     # ۱. فیلتر دسته‌بندی
     if category_id:
@@ -115,7 +119,7 @@ def async_list_faqs(category_id, sort, user_id):
     # ۲. اعمال مرتب‌سازی (فیلتر) درخواستی
     if sort == "most_answered":
         # annotate برای شمارش پاسخ‌ها در سطح دیتابیس (بهینه و سریع)
-        qs = qs.annotate(answers_num=Count('answers')).order_by("-answers_num", "-created_at")
+        qs = qs.order_by("-answers_num", "-created_at")
     elif sort == "my_questions":
         # فقط سوالاتی که خود کاربر پرسیده است
         qs = qs.filter(user_id=user_id).order_by("-created_at")
@@ -239,7 +243,7 @@ async def react_to_answer(
 
 @sync_to_async
 def async_react_to_answer(answer_id, user_id, reaction_type):
-    answer = Answer.objects.filter(id=answer_id, is_active=True).first()
+    answer = Answer.objects.filter(id=answer_id, is_active=True, faq__is_active=True).first()
     if not answer:
         return {"error": "پاسخ یافت نشد"}
 

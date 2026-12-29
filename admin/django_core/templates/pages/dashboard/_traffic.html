@@ -1,0 +1,26 @@
+{% load l10n %}
+<div class="web19" id="traffic" role="region" aria-label="آمار برآوردی سایت" tabindex="0">
+  <div class="wgroup">
+    <div class="wtitle">بازدیدکنندگان روزانه<small id="read19" aria-live="polite">{{ web.last.label }} · <b>{{ web.last.count }} نفر</b></small></div>
+    <div class="wplot">
+      <svg viewBox="0 0 312 66" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="wash19" x1="0" x2="0" y1="0" y2="1"><stop stop-color="currentColor" stop-opacity=".2"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
+        <path d="M12 12H300M12 37H300M12 62H300" stroke="var(--l)" stroke-dasharray="3 4"/>
+        <polygon points="12,66 {% for pt in web.points %}{{ pt.x }},{{ pt.y|unlocalize }} {% endfor %}300,66" fill="url(#wash19)"/>
+        <polyline points="{% for pt in web.points %}{{ pt.x }},{{ pt.y|unlocalize }} {% endfor %}" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" fill="none" vector-effect="non-scaling-stroke"/>
+      </svg>
+      {% for pt in web.points %}<button type="button" aria-label="{{ pt.label }}، {{ pt.count }} نفر" aria-pressed="{{ forloop.last|yesno:'true,false' }}" data-day="{{ pt.label }}" data-count="{{ pt.count }}" style="left:{{ pt.left|unlocalize }}%;--y:{{ pt.y|unlocalize }}px"><span>{{ pt.day }}</span></button>{% endfor %}
+    </div>
+  </div>
+  <div class="wgroup">
+    <div class="wtitle">پربازدیدترین صفحات<small>تعداد بازدید</small></div>
+    {% for name,count,width in web.popular %}<div class="wrank"><small>{{ forloop.counter }}</small><span>{{ name }}</span><i><em style="width:{{ width|unlocalize }}%;background:var(--a)"></em></i><b>{{ count }}</b></div>
+    {% empty %}<small>در این هفت روز بازدید قابل‌شمارشی ثبت نشده است.</small>{% endfor %}
+  </div>
+  <div class="wgroup project21">
+    <div class="wtitle">قیف ثبت پروژه<select name="funnel" aria-label="بازه قیف پروژه"><option value="7">۷ روز اخیر</option><option value="30" {% if data.windows.funnel == 30 %}selected{% endif %}>۳۰ روز اخیر</option></select></div>
+    {% for row in web.stages %}
+    <div class="pf21" title="{% if forloop.first %}کل ورودی فرم{% else %}ریزش از مرحله قبل {{ row.loss }}٪{% endif %}"><span>{{ row.label }}</span><div><i style="width:{{ row.share|unlocalize }}%"></i></div><b>{{ row.count }}</b><small>{{ row.share }}٪</small></div>
+    {% endfor %}
+  </div>
+</div>

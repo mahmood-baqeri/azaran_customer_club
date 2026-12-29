@@ -31,7 +31,6 @@
     <link href="{% static '/' %}adminAssets/css-rtl/colors/default.css" rel="stylesheet" />
     <link href="{% static '/' %}adminAssets/css-rtl/colors/color.css" id="theme" rel="stylesheet" media="all" />
     <link href="{% static '/' %}adminAssets/plugins/select2/css/select2.min.css" rel="stylesheet" />
-    <link href="{% static '/' %}adminAssets/css-rtl/sidemenu/sidemenu.css" rel="stylesheet" />
     <link href="{% static '/' %}adminAssets/plugins/multipleselect/multiple-select.css" rel="stylesheet" />
     <link href="{% static '/' %}adminAssets/plugins/sweet-alert/sweetalert.css" rel="stylesheet" />
     <link href="{% static '/' %}adminAssets/demo.css" rel="stylesheet" />
@@ -41,20 +40,24 @@
     {% block css %}
 
     {% endblock %}
+    <link rel="stylesheet" href="{% static 'azar-admin/css/shell.css' %}">
+    <script defer src="{% static 'azar-admin/js/shell.js' %}"></script>
   </head>
 
-  <body class="main-body leftmenu">
+  <body class="main-body az-admin">
     <div id="global-loader">
       <img src="{% static '/' %}images/loader.svg" class="loader-img" alt="Loader" />
     </div>
 
-    <div class="page">
+    <div class="page az-page">
       {% include 'layout/sidebar.html' %}
-      {% include 'layout/header.html' %}
-      {% block content %}
-
-      {% endblock %}
-      {% include 'layout/footer.html' %}
+      <div class="az-workspace">
+        {% include 'layout/header.html' %}
+        <main class="az-content" id="az-content">
+          {% block content %}{% endblock %}
+        </main>
+        {% include 'layout/footer.html' %}
+      </div>
     </div>
 
     <a href="#top" id="back-to-top"><i class="fe fe-arrow-up"></i></a>
@@ -64,15 +67,11 @@
     <script src="{% static '/' %}adminAssets/plugins/bootstrap/js/popper.min.js"></script>
     <script src="{% static '/' %}adminAssets/plugins/bootstrap/js/bootstrap-rtl.js"></script>
     <script src="{% static '/' %}adminAssets/plugins/perfect-scrollbar/perfect-scrollbar.min-rtl.js"></script>
-    <script src="{% static '/' %}adminAssets/plugins/sidemenu/sidemenu-rtl.js"></script>
-    <script src="{% static '/' %}adminAssets/plugins/sidebar/sidebar-rtl.js"></script>
     <script src="{% static '/' %}adminAssets/plugins/select2/js/select2.min.js"></script>
     <script src="{% static '/' %}adminAssets/js/select2.js"></script>
-    <script src="{% static '/' %}adminAssets/switcher/js/switcher-rtl.js"></script>
     <script src="{% static '/' %}adminAssets/plugins/peity/jquery.peity.min.js"></script>
     <script src="{% static '/' %}adminAssets/plugins/raphael/raphael.min.js"></script>
     <script src="{% static '/' %}adminAssets/plugins/morris.js/morris.min.js"></script>
-    <script src="{% static '/' %}adminAssets/js/sticky.js"></script>
     <script src="{% static '/' %}adminAssets/js/custom.js"></script>
 
     <script src="{% static '/' %}adminAssets/plugins/sweet-alert/sweetalert.min.js"></script>

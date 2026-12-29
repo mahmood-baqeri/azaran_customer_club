@@ -1,0 +1,16 @@
+{% extends "pages/score/base.html" %}
+{% block panel %}
+<form class="editor box" method="post" data-confirm="اصلاح امتیاز این عضو در گردش حساب ثبت شود؟" data-adjust="{{ target.get_score.current_balance|default:0 }}">
+{% csrf_token %}<input type="hidden" name="token" value="{{ token }}">
+<div class="head"><h2>اصلاح امتیاز {{ target.full_name }}</h2></div>
+<div class="inside">
+{% for error in errors %}<p role="alert" class="error">{{ error }}</p>{% endfor %}
+<div class="grid">
+<label>نوع عملیات<select name="direction" required><option value="earned">افزودن امتیاز</option><option value="spent" {% if values.direction == 'spent' %}selected{% endif %}>کسر امتیاز</option></select></label>
+<label>تعداد امتیاز<input inputmode="numeric" name="amount" maxlength="10" pattern="[0-9۰-۹٠-٩]+" value="{{ values.amount }}" required></label>
+<label class="full">دلیل اصلاح<textarea rows="3" maxlength="255" name="reason" required>{{ values.reason }}</textarea></label>
+</div>
+<div class="note">مانده فعلی <b data-quantity>{{ target.get_score.current_balance|default:0 }}</b> ← مانده پس از ثبت <b data-after aria-live="polite">—</b></div>
+</div><footer><button class="primary">ثبت اصلاح</button><a class="btn" href="{% url 'app_score:user_score_detail' target.pk %}">بازگشت</a></footer>
+</form>
+{% endblock %}

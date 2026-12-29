@@ -62,8 +62,8 @@ def factor__store(request, cleaned, user, item=None):
 # ═══════════════════════════════════════════════════════════
 # FACTOR — Actions
 # ═══════════════════════════════════════════════════════════
-def factor__approve(factor_id, admin):
-    return approve_factor(factor_id, admin)
+def factor__approve(factor_id, admin, *, manual_points=None, note=""):
+    return approve_factor(factor_id, admin, manual_points=manual_points, note=note)
 
 
 def factor__reject(factor_id, admin, reason):

@@ -94,7 +94,7 @@ VALID_TRANSITIONS = {
 def order__available_transitions(order):
     return [
         {"value": s, "label": dict(PromotionOrder.Status.choices)[s]}
-        for s in VALID_TRANSITIONS.get(order.status, set())
+        for s in PromotionOrder.Status.values if s in VALID_TRANSITIONS.get(order.status, set())
     ]
 
 
@@ -104,6 +104,9 @@ def _is_valid_transition(current, new):
 
 @transaction.atomic
 def order__change_status(order, cleaned, changed_by):
+    order = PromotionOrder.objects.select_for_update().get(pk=order.pk)
+    if cleaned.get("version") != order.updated_at.isoformat():
+        raise ValueError("اطلاعات سفارش تغییر کرده است. دوباره بررسی کنید.")
     new_status = cleaned["new_status"]
     tracking_code = cleaned["tracking_code"]
     note = cleaned["note"]
@@ -117,7 +120,7 @@ def order__change_status(order, cleaned, changed_by):
     old_status = order.status
     order.status = new_status
     update_fields = ["status", "updated_at"]
-    if tracking_code:
+    if new_status == PromotionOrder.Status.SHIPPED:
         order.tracking_code = tracking_code
         update_fields.append("tracking_code")
 
@@ -135,6 +138,7 @@ def order__change_status(order, cleaned, changed_by):
 
 @transaction.atomic
 def order__assign(order, assigned_to, changed_by):
+    order = PromotionOrder.objects.select_for_update().get(pk=order.pk)
     order.assigned_to = assigned_to
     order.save(update_fields=["assigned_to", "updated_at"])
     PromotionalOrderLog.objects.create(

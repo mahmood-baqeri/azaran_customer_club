@@ -1,0 +1,25 @@
+{% extends "pages/score/base.html" %}
+{% block panel %}
+<form class="editor box" data-editor-body method="post" action="{{ request.path }}">
+{% csrf_token %}
+<div class="head"><h2 id="editor-title">{% if rule %}ویرایش قاعده · {{ rule.get_code_display }}{% else %}افزودن قاعده{% endif %}</h2><a class="close" href="{% url 'app_score:rule_index' %}" data-back aria-label="بستن">×</a></div>
+<div class="inside">
+{% for error in errors %}<p role="alert" class="error">{{ error }}</p>{% endfor %}
+{% if rule.code == 'PROJECT' or rule.code == 'INVOICE' %}<div class="note">در پنل مدیریت، امتیاز نهایی را مدیر هنگام تأیید وارد می‌کند.</div>{% elif rule.code == 'SURVEY' %}<div class="note">سرویس نظرسنجی امتیاز را بر اساس تعداد پاسخ‌ها محاسبه می‌کند.</div>{% endif %}
+<div class="grid">
+{% if not rule %}<label class="full">فعالیت<select required name="code"><option value="">انتخاب فعالیت</option>{% for k,v in codes %}<option value="{{ k }}" {% if values.code == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>{% endif %}
+<label>شیوه محاسبه<select name="calc_type">{% for k,v in methods %}<option value="{{ k }}" {% if values.calc_type == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+<label>مقدار پیش‌فرض<input name="default_amount" inputmode="numeric" value="{{ values.default_amount|default_if_none:'' }}" required></label>
+<label>دوره محدودیت<select name="cap_period"><option value="">بدون محدودیت</option>{% for k,v in periods %}<option value="{{ k }}" {% if values.cap_period == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+<label>حداکثر تعداد در دوره<input name="cap_count" inputmode="numeric" value="{{ values.cap_count|default_if_none:'' }}"></label>
+<label>سقف امتیاز در دوره<input name="max_amount_per_period" inputmode="numeric" value="{{ values.max_amount_per_period|default_if_none:'' }}"></label>
+<label>اولویت<input name="priority" inputmode="numeric" value="{{ values.priority|default_if_none:'' }}"></label>
+<label>اعتبار از<input type="datetime-local" step="1" name="valid_from" value="{% if errors %}{{ values.valid_from }}{% else %}{{ values.valid_from|date:'Y-m-d\TH:i:s' }}{% endif %}"></label>
+<label>اعتبار تا<input type="datetime-local" step="1" name="valid_until" value="{% if errors %}{{ values.valid_until }}{% else %}{{ values.valid_until|date:'Y-m-d\TH:i:s' }}{% endif %}"></label>
+<label class="check"><input type="checkbox" name="requires_reference" {% if values.requires_reference %}checked{% endif %}>نیاز به مرجع</label>
+<label class="check"><input type="checkbox" name="requires_approval" {% if values.requires_approval %}checked{% endif %}>نیاز به تأیید</label>
+<label class="check"><input type="checkbox" name="is_active" {% if values.is_active %}checked{% endif %}>فعال</label>
+<label class="full">تنظیمات تکمیلی (JSON)<textarea name="metadata" dir="ltr" rows="3">{{ metadata }}</textarea></label>
+</div></div>
+<footer><button class="primary">ذخیره قاعده</button><a class="btn" data-back href="{% url 'app_score:rule_index' %}">بازگشت</a></footer></form>
+{% endblock %}

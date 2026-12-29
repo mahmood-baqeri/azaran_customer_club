@@ -1,0 +1,13 @@
+{% extends "pages/review/base.html" %}
+{% block survey %}
+<section class="box inside"><div class="tools"><b>پاسخ‌های ثبت‌شده</b><input data-search placeholder="جست‌وجوی موضوع، نام یا موبایل" value="{{ request.GET.q }}"></div>
+{% for row in page %}
+<details><summary>{{ row.topic_title }} · {{ row.user.full_name }} · <time datetime="{{ row.created_at|date:'c' }}"></time> · <b data-num>{% if row.mean %}میانگین {{ row.mean }} از ۵{% else %}بدون امتیاز رضایت{% endif %}</b></summary>
+{% for a in row.answers.all %}
+<p><span data-num>{{ forloop.counter }}</span> ـ {{ a.question_text|default:a.question.question }} · <b>{{ a.get_answer_display }}</b>
+{% if a.explanation %}<br>توضیح · {{ a.explanation }}{% endif %}
+{% if a.admin_note %}<br>یادداشت مدیر · {{ a.admin_note }}{% endif %}
+<a data-editor href="{% url 'app_review:answer_note' a.pk %}">جزئیات</a></p>{% empty %}پاسخی باقی نمانده است.{% endfor %}
+{% for f in row.feedback %}<p>{{ f.label }} · {{ f.value }}</p>{% endfor %}<small data-num>پاداش ثبت‌شده · {{ row.points }} آذرین</small>
+</details>{% empty %}<p>پاسخی یافت نشد.</p>{% endfor %}
+{% include "pages/user/_pager.html" with page=page unit="نظرسنجی" %}</section>{% endblock %}

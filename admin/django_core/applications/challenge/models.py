@@ -21,7 +21,8 @@ class Challenge(models.Model):
         PUZZLE = "puzzle", "پازل"
         ATTENDANCE = "attendance", "حضور"
 
-    ORDERED_GAMES = (Game.QUIZ, Game.PUZZLE)
+    ORDERED_GAMES = (Game.QUIZ, Game.PUZZLE, Game.TREASURE)
+    cycle_start = models.DateField(null=True, blank=True, editable=False, verbose_name="شروع چرخه هفتگی")
 
     weekday = models.PositiveSmallIntegerField(choices=Day, verbose_name="روز هفته")
     is_day_plan = models.BooleanField(default=True, editable=False)
@@ -58,7 +59,7 @@ class Challenge(models.Model):
             if not self.has_item_bank or not Challenge.objects.filter(
                 weekday=self.weekday, game=self.game, is_day_plan=True,
             ).exists():
-                raise ValidationError("آیتم باید از نوع سؤال یا پازلِ تعریف‌شده برای همان روز باشد.")
+                raise ValidationError("نوع کارت باید با چالش همان روز مطابقت داشته باشد.")
         elif Challenge.objects.filter(weekday=self.weekday, is_day_plan=True).exclude(pk=self.pk).exists():
             raise ValidationError({"weekday": "برای این روز قبلاً یک نوع چالش تعیین شده است."})
         elif self.pk:

@@ -1,0 +1,56 @@
+.sv{font-weight:400;font-size:14px;line-height:1.75}
+.sv .tools,.sv .actions,.sv .summary,.sv .topic,.sv .stats,.sv .subnav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sv .tools,.sv .stats,.sv .summary{justify-content:space-between}
+.sv .summary{padding:18px 22px;background:#113c74;color:white;border-radius:16px;margin-bottom:16px}
+.sv .summary b{font-size:20px}
+.sv .summary small{display:block;color:#ccdef4}
+.sv .meter{display:flex;gap:5px;margin:9px 0}
+.sv .meter i{height:6px;flex:1;background:#dfe8f4;border-radius:8px}
+.sv .meter .now{background:#113d79}
+.sv .meter .past{background:#86abce}
+.sv .pic{width:64px;height:64px;overflow:hidden;border-radius:12px;background:#edf4fc}
+.sv .topic{padding:12px 0;border-top:1px solid var(--l)}
+.sv .topic:first-child{border:0}
+.sv .name{flex:1;min-width:145px}
+.sv small{color:#7387a0;font-size:12px}
+.sv button{font-size:13px;padding:7px 12px}
+.sv button:disabled{opacity:.35}
+.sv .actions{gap:5px}
+.sv .tag{font-size:12px;padding:3px 11px;background:#eef3f8;color:#496584;border-radius:22px}
+.sv .live{color:#136b59;background:#ddf6ee}
+.sv .panel{margin:12px 0;padding:16px}
+.sv summary{cursor:pointer}
+.sv details p{margin:8px 0}
+.sv .subnav{margin:18px 0 12px}
+.sv .index{width:24px;text-align:center;color:#7187a0}
+.sv .stats{font-size:13px}
+
+.sv .caption{margin:5px 0 0;color:#627891}
+.sv .name b{font-size:15px}
+.sv .subnav button:not(.primary){background:transparent}
+@media(max-width:680px){.sv .actions{width:100%;justify-content:end}
+.sv .topic{gap:6px}
+.sv .pic{width:48px;height:48px}
+.sv .summary{padding:12px}
+.sv .summary b{font-size:16px}
+.sv .panel{padding:10px}
+.sv .index{width:14px}}
+
+.members .sv .actions :is(input,select),.members .sv .tools input{width:auto;max-width:100%;min-width:0}
+.members .sv :is(input[type=checkbox],input[type=radio]){width:auto;display:inline-block;vertical-align:middle;accent-color:#113c74}
+.members .sv .tools,.members .sv>form.actions{margin:12px 0}
+.members .sv .inside{padding:16px}
+.members .sv .box{margin:12px 0}
+.sv .pic,.sv .hero{object-fit:contain}
+.sv .hero{display:block;width:130px;height:130px;margin:auto}
+.sv :is(.name,td) small{display:block}
+.members .sv .name,.members .sv td,.members .sv p{white-space:normal;overflow-wrap:anywhere}
+.members .sv p{margin:10px 0}
+.sv fieldset,.sv details{padding:15px 0;border:none;border-bottom:1px solid var(--l);min-width:0}
+.sv fieldset label{display:inline-block;margin:4px 8px}
+.sv fieldset legend{font-weight:bold;padding-top:12px}
+.members .sv [hidden]{display:none}
+.members .sv .errorlist{color:var(--r)}
+.members .sv .summary small{color:#ccdef4}
+.members .sv .actions .btn{font-size:13px;padding:7px 12px}
+@media(max-width:680px){.sv .summary>div{width:46%}.members .sv .actions{justify-content:start}.members .sv .inside{padding:10px}}

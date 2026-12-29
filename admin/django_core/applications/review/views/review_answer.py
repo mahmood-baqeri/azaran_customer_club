@@ -1,3 +1,4 @@
+from ..models import ReviewTopic
 # Path: applications/review/views/review_answer.py
 
 # applications/review/views/review_answer.py
@@ -75,14 +76,15 @@ def answer_index(request):
     except ValueError:
         count = 50
 
-    paginator = Paginator(qs, count)
+    paginator = Paginator(qs, max(1, min(100, count)))
     page = paginator.get_page(request.GET.get("page"))
 
     data = {
         "pageTitle": "پاسخ‌های نظرسنجی",
         "searchUrl": reverse("app_review:answer_index"),
         "exportUrl": reverse("app_review:answer_export"),
-        "filters": answer__filters(get_data=request.GET),
+        "topics": ReviewTopic.objects.all(),
+        "ratings": ReviewAnswer.AnswerItem.choices,
         "searchCount": count,
         "all": page,
         "total": paginator.count,
@@ -126,6 +128,10 @@ def answer_export(request):
             a.created_at.strftime("%Y-%m-%d %H:%M") if a.created_at else "",
         ])
 
+    for row in ws.iter_rows(min_row=2):
+        for cell in row:
+            if cell.data_type == "f":
+                cell.data_type = "s"
     for col_cells in ws.columns:
         length = max(len(str(c.value or "")) for c in col_cells)
         ws.column_dimensions[col_cells[0].column_letter].width = min(max(length + 2, 10), 60)

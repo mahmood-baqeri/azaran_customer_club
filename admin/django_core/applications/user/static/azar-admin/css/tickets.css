@@ -1,0 +1,24 @@
+.members .ticket-table small {display:block;color:var(--m);margin-top:3px}
+.members .ticket-table td:first-child {white-space:normal;overflow-wrap:anywhere;min-width:170px;max-width:340px}
+.members .ticket-table td:first-child b {font-weight:600}
+.members .ticket .thread {max-height:265px;overflow:auto;overscroll-behavior:contain;margin-top:12px;padding-inline-end:5px}
+.members .ticket .thread article {padding:13px 17px;border-radius:12px;margin:0 0 10px}
+.members .ticket .thread p {white-space:pre-wrap;overflow-wrap:anywhere;text-align:start}
+.members .ticket .from-member {background:color-mix(in srgb,#4182f2 10%,var(--p));color:var(--t)}
+.members .ticket .thread small {margin-inline-start:auto}
+.members .ticket .ticket-intro {padding-bottom:0}
+.members .ticket .grid {gap:12px 18px}
+.members .ticket .grid > div {min-width:0}
+.members .ticket textarea {resize:vertical;min-height:84px}
+.members .ticket .errorlist {list-style:none;padding:0;margin:4px 0;color:var(--r);font-size:13px}
+.members .ticket [data-results] {max-height:165px;overflow:auto}
+.members .ticket [data-results] button {width:100%;text-align:right;margin-top:4px}
+.members .ticket input[type=file] {direction:ltr}
+.members .ticket footer {flex-wrap:wrap}
+.members .ticket .ticket-delete {padding:12px 24px;text-align:left}
+.members .ticket [data-error]:empty {display:none}
+@media(max-width:600px) {
+  .members .ticket :is(.inside,footer,.head) {padding:13px}
+  .members .ticket .grid {grid-template-columns:1fr}
+  .members .ticket .thread {max-height:32dvh}
+}

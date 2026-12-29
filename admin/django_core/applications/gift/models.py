@@ -40,10 +40,11 @@ class Gift(ImageProcessingMixin, BaseModel):
 class GiftOrder(BaseModel):
     # بدون تغییر — همان قبلی
     class Status(models.TextChoices):        
-        PENDING = "pending", "ثبت سفارش"
-        APPROVED = "approved", "تایید سفارش"
-        SHIPPED = "shipped", "تحویل به پست"
-        DELIVERED = "delivered", "تحویل به مشتری"
+        PENDING = "pending", "در انتظار بررسی"
+        APPROVED = "approved", "تأیید شده"
+        PREPARING = "preparing", "در حال آماده‌سازی"
+        SHIPPED = "shipped", "ارسال شده"
+        DELIVERED = "delivered", "تحویل شده"
         REJECTED = "rejected", "رد شده"
         CANCELLED = "cancelled", "لغو شده"
         RETURNED = "returned", "مرجوع شده"
@@ -58,6 +59,16 @@ class GiftOrder(BaseModel):
     receiver_phone = models.CharField(max_length=20, verbose_name="تلفن گیرنده")
     address = models.TextField(verbose_name="آدرس")
     postal_code = models.CharField(max_length=20, verbose_name="کد پستی")
+    class Carrier(models.TextChoices):
+        POST = "post", "پست"
+        TIPAX = "tipax", "تیپاکس"
+        FREIGHT = "freight", "باربری"
+        COURIER = "courier", "پیک"
+        PICKUP = "pickup", "تحویل حضوری"
+
+    carrier = models.CharField(max_length=16, choices=Carrier.choices, blank=True, verbose_name="روش ارسال")
+    sent_at = models.DateField(null=True, blank=True, verbose_name="تاریخ ارسال")
+    rejection_reason = models.TextField(blank=True, verbose_name="علت رد")
     tracking_code = models.CharField(max_length=100, null=True, blank=True, verbose_name="کد رهگیری")
 
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING, verbose_name="وضعیت")

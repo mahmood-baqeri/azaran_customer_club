@@ -1,0 +1,15 @@
+{% extends "pages/review/base.html" %}
+{% block survey %}
+<section class="editor box sv" data-editor-body>
+<div class="head"><h2 id="editor-title">{{ topic.title }}</h2><a class="close" data-back href="{% url 'app_review:topic_index' %}">×</a></div>
+<div class="inside">
+{% if topic.image %}<img class="hero" src="{{ topic.image.url }}" alt="">{% endif %}
+<small>پیش‌نمایش عضو · پاسخ‌ها ذخیره نمی‌شوند.</small>
+{% for q in questions %}
+<fieldset {% if q.depends_on %}hidden data-parent="{{ q.depends_on }}" data-option="{{ q.condition_value }}"{% endif %}>
+<legend>{{ q.question }}</legend>
+{% for o in q.options %}<label><input type="radio" name="q{{ q.id }}" value="{{ o.value }}"> {{ o.label }}</label>{% empty %}<textarea aria-label="{{ q.question }}"></textarea>{% endfor %}
+{% if q.kind == 'rating' %}<textarea hidden placeholder="دلیل نارضایتی (الزامی)"></textarea>{% endif %}
+</fieldset>{% empty %}<p>این موضوع سؤال فعال ندارد.</p>{% endfor %}
+{% for label in topic.feedback_fields %}<label>{{ label }} (اختیاری)<textarea></textarea></label>{% endfor %}
+</div></section>{% endblock %}

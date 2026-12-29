@@ -6,10 +6,15 @@ import logging
 
 from django.contrib import messages
 from django.core.paginator import Paginator
-from django.db.models import Count, Q
-from django.http import HttpResponse
+from django.db.models import Count
+from django.db import transaction
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
+from applications.user.member_panel import digits, jalali
+from applications.user.models import User
+from applications.setting.models import Province, City
+from applications.score.api import get_balance
+from applications.core.review_panel import validate_upload
 from django.utils import timezone
 
 from openpyxl import Workbook
@@ -20,12 +25,11 @@ from applications.core.requiredAccess import RequiredAccess
 from applications.core.utils import response_msg
 
 from ..clean_data import gallery__clean__data
-from ..forms import gallery__filters, gallery__form
+from ..panel import filtered, listing
+from ..review import decide, reward
 from ..models import Gallery, GalleryLike
 from ..repositories import (
-    gallery__approve,
     gallery__delete,
-    gallery__reject,
     gallery__store,
 )
 
@@ -33,94 +37,24 @@ logger = logging.getLogger(__name__)
 
 
 # ═══════════════════════════════════════════════════════════
-# Filter helper
-# ═══════════════════════════════════════════════════════════
-def _filtered_galleries_qs(request):
-    qs = (
-        Gallery.objects
-        .select_related("user", "province", "city")
-        .annotate(like_count=Count("likes", distinct=True))
-    )
 
-    q = (request.GET.get("q") or "").strip()
-    if q:
-        cond = (
-            Q(caption__icontains=q)
-            | Q(location__icontains=q) | Q(province__name__icontains=q) | Q(city__name__icontains=q)
-            | Q(user__first_name__icontains=q)
-            | Q(user__last_name__icontains=q)
-            | Q(user__mobile__icontains=q)
-        )
-        if q.isdigit():
-            cond |= Q(id=int(q))
-        qs = qs.filter(cond)
-
-    status = (request.GET.get("status") or "").strip()
-    if status in dict(Gallery.Status.choices):
-        qs = qs.filter(status=status)
-
-    has_likes = (request.GET.get("has_likes") or "").strip()
-    if has_likes == "1":
-        qs = qs.filter(like_count__gt=0)
-    elif has_likes == "0":
-        qs = qs.filter(like_count=0)
-
-    cf = request.GET.get("created_from")
-    ct = request.GET.get("created_to")
-    if cf:
-        qs = qs.filter(created_at__date__gte=cf)
-    if ct:
-        qs = qs.filter(created_at__date__lte=ct)
-
-    sort = request.GET.get("sort", "desc")
-    if sort == "asc":
-        qs = qs.order_by("created_at")
-    elif sort == "likes_desc":
-        qs = qs.order_by("-like_count", "-created_at")
-    elif sort == "likes_asc":
-        qs = qs.order_by("like_count", "-created_at")
-    else:
-        qs = qs.order_by("-created_at")
-
-    return qs
-
-
-# ═══════════════════════════════════════════════════════════
-# LIST
-# ═══════════════════════════════════════════════════════════
 @is_admin_required
 def gallery_index(request):
     RequiredAccess(request, "GalleryRead")
-    qs = _filtered_galleries_qs(request)
-
-    try:
-        count = int(request.GET.get("count", "20"))
-    except ValueError:
-        count = 20
-
-    paginator = Paginator(qs, count)
-    page = paginator.get_page(request.GET.get("page"))
-
-    data = {
-        "pageTitle": "گالری",
-        "newUrl": reverse("app_gallery:gallery_create"),
-        "searchUrl": reverse("app_gallery:gallery_index"),
-        "exportUrl": reverse("app_gallery:gallery_export"),
-        "filters": gallery__filters(get_data=request.GET),
-        "searchCount": count,
-        "all": page,
-        "total": paginator.count,
-    }
-    return render(request, "pages/gallery/all_galleries.html", {"data": data})
+    return render(request, "pages/gallery/all_galleries.html", listing(request.GET))
 
 
-# ═══════════════════════════════════════════════════════════
-# EXPORT
-# ═══════════════════════════════════════════════════════════
 @is_admin_required
 def gallery_export(request):
     RequiredAccess(request, "GalleryRead")
-    qs = _filtered_galleries_qs(request)
+    try:
+        qs, _, _ = filtered(request.GET, export=True)
+    except ValueError as exc:
+        response_msg(request, messages.ERROR, str(exc))
+        return redirect("app_gallery:gallery_index")
+    if not qs.exists():
+        response_msg(request, messages.ERROR, "ردیفی برای دریافت وجود ندارد.")
+        return redirect("app_gallery:gallery_index")
 
     wb = Workbook()
     ws = wb.active
@@ -129,7 +63,7 @@ def gallery_export(request):
 
     headers = [
         "#", "کاربر", "موبایل", "کپشن", "لوکیشن",
-        "تعداد لایک", "وضعیت", "تاریخ ایجاد",
+        "پسند", "وضعیت", "تاریخ ارسال", "گروه", "امتیاز",
     ]
     ws.append(headers)
 
@@ -149,9 +83,13 @@ def gallery_export(request):
             g.location_display or "",
             g.like_count,
             g.get_status_display(),
-            g.created_at.strftime("%Y-%m-%d %H:%M") if g.created_at else "",
+            jalali(g.created_at), g.get_user_nature_display(), g.points or 0,
         ])
 
+    for row in ws.iter_rows(min_row=2):
+        for cell in row:
+            if cell.data_type == "f":
+                cell.data_type = "s"
     for col_cells in ws.columns:
         length = max(len(str(c.value or "")) for c in col_cells)
         ws.column_dimensions[col_cells[0].column_letter].width = min(max(length + 2, 10), 60)
@@ -168,125 +106,73 @@ def gallery_export(request):
 # ═══════════════════════════════════════════════════════════
 # CREATE
 # ═══════════════════════════════════════════════════════════
+
 @is_admin_required
 def gallery_create(request):
     RequiredAccess(request, "GalleryCreate")
-
-    if request.method == "POST":
-        cleaned, errors = gallery__clean__data(request.POST, request.FILES)
-        if errors:
-            for e in errors:
-                response_msg(request, messages.ERROR, e)
-            return render(request, "pages/form.html", {
-                "data": {
-                    "pageTitle": "ایجاد پست گالری",
-                    "backUrl": reverse("app_gallery:gallery_index"),
-                    "storeUrl": reverse("app_gallery:gallery_create"),
-                    "items": gallery__form(raw_data=request.POST),
-                }
-            })
-
-        try:
-            g = gallery__store(cleaned=cleaned)
-        except Exception:
-            logger.exception("gallery_create failed")
-            response_msg(request, messages.ERROR, "خطا در ذخیره پست")
-            return render(request, "pages/form.html", {
-                "data": {
-                    "pageTitle": "ایجاد پست گالری",
-                    "backUrl": reverse("app_gallery:gallery_index"),
-                    "storeUrl": reverse("app_gallery:gallery_create"),
-                    "items": gallery__form(raw_data=request.POST),
-                }
-            })
-
-        response_msg(request, messages.SUCCESS, "پست ایجاد شد")
-        return redirect("app_gallery:gallery_detail", id=g.id)
-
-    return render(request, "pages/form.html", {
-        "data": {
-            "pageTitle": "ایجاد پست گالری",
-            "backUrl": reverse("app_gallery:gallery_index"),
-            "storeUrl": reverse("app_gallery:gallery_create"),
-            "items": gallery__form(),
-        }
-    })
+    return _editor(request)
 
 
-# ═══════════════════════════════════════════════════════════
-# UPDATE
-# ═══════════════════════════════════════════════════════════
 @is_admin_required
 def gallery_update(request, id):
     RequiredAccess(request, "GalleryUpdate")
-    g = get_object_or_404(Gallery, id=id)
+    return _editor(request, get_object_or_404(Gallery.objects.select_related("user"), pk=id))
 
+
+def _editor(request, item=None):
+    values = request.POST.copy()
+    errors = []
+    if request.method == "GET" and "province" in request.GET:
+        key = request.GET["province"]
+        cities = City.objects.filter(province_id=int(key)).order_by("name") if key.isdecimal() and len(key) < 19 else City.objects.none()
+        return JsonResponse({"cities": list(cities.values("id", "name"))})
     if request.method == "POST":
-        cleaned, errors = gallery__clean__data(
-            request.POST, request.FILES, current_gallery=g,
-        )
-        if errors:
-            for e in errors:
-                response_msg(request, messages.ERROR, e)
-            return render(request, "pages/form.html", {
-                "data": {
-                    "pageTitle": f"ویرایش پست #{g.id}",
-                    "backUrl": reverse("app_gallery:gallery_detail", kwargs={"id": g.id}),
-                    "storeUrl": reverse("app_gallery:gallery_update", kwargs={"id": g.id}),
-                    "items": gallery__form(gallery=g, raw_data=request.POST),
-                }
-            })
-
-        try:
-            gallery__store(cleaned=cleaned, item=g)
-        except Exception:
-            logger.exception("gallery_update failed id=%s", id)
-            response_msg(request, messages.ERROR, "خطا در ذخیره تغییرات")
-            return redirect("app_gallery:gallery_detail", id=g.id)
-
-        response_msg(request, messages.SUCCESS, "پست به‌روزرسانی شد")
-        return redirect("app_gallery:gallery_detail", id=g.id)
-
-    return render(request, "pages/form.html", {
-        "data": {
-            "pageTitle": f"ویرایش پست #{g.id}",
-            "backUrl": reverse("app_gallery:gallery_detail", kwargs={"id": g.id}),
-            "storeUrl": reverse("app_gallery:gallery_update", kwargs={"id": g.id}),
-            "items": gallery__form(gallery=g),
-        }
-    })
+        if not item:
+            mobile = digits(values.get("mobile", "").strip())
+            owner = User.objects.filter(mobile=mobile, deleted_at__isnull=True, is_active=True,
+                                        is_staff=False, is_superuser=False, nature__in=["seller","executive"]).first() if mobile else None
+            values["user"] = str(owner.pk) if owner else ""
+        for key in ("province", "city"):
+            if len(values.get(key, "")) > 18 or not values.get(key, "").isdecimal():
+                values[key] = ""
+        clean, errors = gallery__clean__data(values, request.FILES, current_gallery=item)
+        if not errors:
+            try:
+                if clean["photo"]:
+                    validate_upload(clean["photo"], limit=5)
+                with transaction.atomic():
+                    if item:
+                        item = get_object_or_404(Gallery.objects.select_for_update(), pk=item.pk)
+                        if item.status == "approved":
+                            raise ValueError("برای ویرایش ابتدا عکس را از انتشار خارج کنید.")
+                    saved = gallery__store(clean, item=item)
+            except ValueError as exc:
+                errors.append(str(exc))
+            else:
+                response_msg(request, messages.SUCCESS, "عکس ذخیره شد.")
+                return redirect("app_gallery:gallery_detail", id=saved.pk)
+    province = values.get("province", str(item.province_id) if item and item.province_id else "")
+    return render(request, "pages/gallery/editor.html", dict(
+        item=item, errors=errors, province=province, provinces=Province.objects.order_by("name"),
+        cities=City.objects.filter(province_id=province).order_by("name") if province else (),
+        city=values.get("city", str(item.city_id) if item else ""),
+        caption=values.get("caption", item.caption if item else ""), mobile=values.get("mobile", ""),
+    ))
 
 
-# ═══════════════════════════════════════════════════════════
-# DETAIL
-# ═══════════════════════════════════════════════════════════
 @is_admin_required
 def gallery_detail(request, id):
     RequiredAccess(request, "GalleryRead")
-    g = get_object_or_404(
-        Gallery.objects.select_related("user", "province", "city"),
-        id=id,
-    )
-
-    likes = (
-        GalleryLike.objects
-        .filter(gallery=g)
-        .select_related("user", "province", "city")
-        .order_by("-created_at")
-    )
-
-    return render(request, "pages/gallery/gallery_detail.html", {
-        "gallery": g,
-        "likes": likes,
-        "can_approve": g.status != Gallery.Status.APPROVED,
-        "can_reject": g.status != Gallery.Status.REJECTED,
-        "can_delete": True,
-    })
+    item = get_object_or_404(Gallery.objects.select_related("user","province","city").annotate(
+        like_count=Count("likes")), pk=id)
+    history = list(item.reviews.select_related("reviewer")[:30])
+    likes = GalleryLike.objects.filter(gallery=item).select_related("user").order_by("-created_at", "-pk")
+    return render(request, "pages/gallery/gallery_detail.html", dict(
+        item=item, history=history, latest=history[0] if history else None, reward=reward(),
+        balance=get_balance(item.user)["current_balance"], likes=Paginator(likes, 20).get_page(request.GET.get("page")),
+    ))
 
 
-# ═══════════════════════════════════════════════════════════
-# DELETE
-# ═══════════════════════════════════════════════════════════
 @is_admin_required
 def gallery_delete(request, id):
     RequiredAccess(request, "GalleryDelete")
@@ -310,44 +196,36 @@ def gallery_delete(request, id):
 # ═══════════════════════════════════════════════════════════
 # APPROVE
 # ═══════════════════════════════════════════════════════════
+
 @is_admin_required
 def gallery_approve(request, id):
     RequiredAccess(request, "GalleryUpdate")
-    if request.method != "POST":
-        return redirect("app_gallery:gallery_detail", id=id)
-
-    try:
-        gallery__approve(id)
-    except ValueError as e:
-        response_msg(request, messages.ERROR, str(e))
-        return redirect("app_gallery:gallery_detail", id=id)
-    except Exception:
-        logger.exception("gallery_approve failed id=%s", id)
-        response_msg(request, messages.ERROR, "خطا در تأیید")
-        return redirect("app_gallery:gallery_detail", id=id)
-
-    response_msg(request, messages.SUCCESS, "پست تأیید شد")
-    return redirect("app_gallery:gallery_detail", id=id)
+    return _decision(request, id, Gallery.Status.APPROVED)
 
 
-# ═══════════════════════════════════════════════════════════
-# REJECT
-# ═══════════════════════════════════════════════════════════
 @is_admin_required
 def gallery_reject(request, id):
     RequiredAccess(request, "GalleryUpdate")
-    if request.method != "POST":
-        return redirect("app_gallery:gallery_detail", id=id)
+    return _decision(request, id, Gallery.Status.REJECTED)
 
-    try:
-        gallery__reject(id)
-    except ValueError as e:
-        response_msg(request, messages.ERROR, str(e))
-        return redirect("app_gallery:gallery_detail", id=id)
-    except Exception:
-        logger.exception("gallery_reject failed id=%s", id)
-        response_msg(request, messages.ERROR, "خطا در رد")
-        return redirect("app_gallery:gallery_detail", id=id)
 
-    response_msg(request, messages.SUCCESS, "پست رد شد")
+@is_admin_required
+def gallery_pending(request, id):
+    RequiredAccess(request, "GalleryUpdate")
+    return _decision(request, id, Gallery.Status.PENDING)
+
+
+def _decision(request, id, status):
+    if request.method == "POST":
+        try:
+            if request.POST.get("verdict", status) != status:
+                raise ValueError("وضعیت انتخابی با درخواست تطابق ندارد.")
+            decide(id, request.user, status, request.POST.get("reason", ""), request.POST.get("version", "0"),
+                   request.POST.get("updated"))
+        except ValueError as exc:
+            response_msg(request, messages.ERROR, str(exc))
+        except Gallery.DoesNotExist:
+            return redirect("app_gallery:gallery_index")
+        else:
+            response_msg(request, messages.SUCCESS, "تصمیم ثبت شد.")
     return redirect("app_gallery:gallery_detail", id=id)

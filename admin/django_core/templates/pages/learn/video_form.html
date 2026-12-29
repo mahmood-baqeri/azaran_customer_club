@@ -1,48 +1,27 @@
 {% extends "pages/learn/video_base.html" %}
-{% block learn_heading %}{% if item %}ویرایش ویدیو{% else %}افزودن ویدیو{% endif %}{% endblock %}
 {% block learn_content %}
-<style>
-  .learn-video-form { display: grid; gap: 20px; }
-  .learn-video-form select { display: block; width: 100%; }
-  .learn-video-status { display: flex; align-items: center; gap: 10px; margin: 0; cursor: pointer; }
-  .learn-video-status input[type="checkbox"] {
-    position: static; float: none; flex: 0 0 16px; width: 16px; height: 16px; margin: 0;
-  }
-  .learn-video-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-</style>
-<div class="card custom-card w-100">
-  <div class="card-body p-3 p-md-4">
-    <form method="post" enctype="multipart/form-data" class="learn-video-form">
-      {% csrf_token %}
-      {% if form.non_field_errors %}
-        <div class="alert alert-danger mb-0" role="alert">
-          {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
-        </div>
-      {% endif %}
-      <div>
-        <label for="{{ form.category.id_for_label }}" class="form-label fw-semibold">{{ form.category.label }}</label>
-        {{ form.category }}
-        {% for error in form.category.errors %}<div class="text-danger small mt-1" role="alert">{{ error }}</div>{% endfor %}
+<section class="editor box lesson" data-editor-body>
+  <div class="head"><h2 id="editor-title">{% if item %}جزئیات آموزش{% else %}افزودن آموزش{% endif %}</h2><a class="close" aria-label="بستن" data-back href="{{ lessons_url }}">×</a></div>
+  <form method="post" action="{% if item %}{% url 'app_learn:learn_update' item.pk %}{% else %}{% url 'app_learn:learn_create' %}{% endif %}" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="inside grid">
+      {{ form.non_field_errors }}
+      <div class="full">{{ form.title.label_tag }}{{ form.title }}{{ form.title.errors }}</div>
+      <div>{{ form.audience.label_tag }}{{ form.audience }}{{ form.audience.errors }}</div>
+      <div>{{ form.category.label_tag }}{{ form.category }}{{ form.category.errors }}</div>
+      {% if not form.category.field.queryset.exists %}<p class="full note">ابتدا یک دستهٔ آموزش بسازید. <a class="link" href="{{ categories_url }}">مدیریت دسته‌ها</a></p>{% endif %}
+      <div class="full">{{ form.video.label_tag }}{{ form.video }}{{ form.video.errors }}
+        <small>MP4 یا WebM{% if item.video %} · برای حفظ فایل فعلی، فایل تازه انتخاب نکنید.{% endif %}</small>
       </div>
-      <div>
-        <label for="{{ form.video.id_for_label }}" class="form-label fw-semibold">{{ form.video.label }}</label>
-        {{ form.video }}
-        {% for error in form.video.errors %}<div class="text-danger small mt-1" role="alert">{{ error }}</div>{% endfor %}
-        <div class="form-text">فرمت MP4 یا WebM. نام فایل به‌عنوان عنوان نمایش داده می‌شود.</div>
-        {% if item.video %}<a class="d-inline-block mt-2" href="{{ item.video.url }}">مشاهدهٔ فایل فعلی</a>{% endif %}
-      </div>
-      <div class="border rounded-3 bg-light p-3">
-        <label for="{{ form.is_active.id_for_label }}" class="learn-video-status">
-          {{ form.is_active }}
-          <span>ویدیو فعال باشد</span>
-        </label>
-        {% for error in form.is_active.errors %}<div class="text-danger small mt-1" role="alert">{{ error }}</div>{% endfor %}
-      </div>
-      <div class="border-top pt-3 learn-video-actions">
-        <button class="btn btn-primary px-4" type="submit">ذخیره</button>
-        <a class="btn btn-outline-secondary px-3" href="{% url 'app_learn:learn_index' %}">انصراف</a>
-      </div>
-    </form>
-  </div>
-</div>
+      <video class="full" controls playsinline preload="metadata" aria-label="پیش‌نمایش آموزش" {% if item.video %}src="{{ item.video.url }}"{% else %}hidden{% endif %}></video>
+      <label class="check full">{{ form.is_active }} انتشار آموزش</label>
+      {% if item.category and not item.category.is_active %}<small class="full wait">تا فعال شدن دسته، این ویدیو برای اعضا نمایش داده نمی‌شود.</small>{% endif %}
+    </div>
+    <footer><button class="primary">ذخیره</button>
+      {% if item and 'LearnDelete' in adminAccess %}<button type="submit" class="danger" form="delete-lesson">حذف</button>{% endif %}
+      <a class="btn" data-back href="{{ lessons_url }}">انصراف</a>
+    </footer>
+  </form>
+  {% if item and 'LearnDelete' in adminAccess %}<form id="delete-lesson" method="post" action="{% url 'app_learn:learn_delete' item.pk %}" data-confirm="این آموزش حذف شود؟">{% csrf_token %}</form>{% endif %}
+</section>
 {% endblock %}

@@ -1,9 +1,2 @@
 {% extends "pages/challenge/base.html" %}
-{% block challenge_heading %}{% if challenge %}ویرایش چالش{% else %}افزودن چالش{% endif %}{% endblock %}
-{% block challenge_content %}
-<div class="card custom-card"><div class="card-body">
-  {% include "pages/challenge/form.html" %}
-
-</div></div>
-
-{% endblock %}
+{% block challenge %}{% include "pages/challenge/form.html" %}{% endblock %}

@@ -13,8 +13,9 @@ const StepIcon = ({ type }: { type: number }) => {
      switch (type) {
           case 1: return <MyImage src={ICONS.basket_add} className="step-svg-icon" def="/assets/none.png" alt="basket" />;
           case 2: return <MyImage src={ICONS.basket_verify} className="step-svg-icon" def="/assets/none.png" alt="basket" />;
-          case 3: return <MyImage src={ICONS.truck_start} className="step-svg-icon" def="/assets/none.png" alt="truck" />;
-          case 4: return <MyImage src={ICONS.truck_tick} className="step-svg-icon" def="/assets/none.png" alt="truck" />;
+          case 3: return <MyImage src={ICONS.box} className="step-svg-icon" def="/assets/none.png" alt="" />;
+          case 4: return <MyImage src={ICONS.truck_start} className="step-svg-icon" def="/assets/none.png" alt="truck" />;
+          case 5: return <MyImage src={ICONS.truck_tick} className="step-svg-icon" def="/assets/none.png" alt="truck" />;
           default: return null;
      }
 };
@@ -26,8 +27,8 @@ const CheckIcon = () => (
      </svg>
 );
 
-const STATUS_ORDER = ["pending", "approved", "shipped", "delivered"];
-const STATUS_LABELS = ["ثبت سفارش", "تایید سفارش", "تحویل به پست", "تحویل به مشتری"];
+const STATUS_ORDER = ["pending", "approved", "preparing", "shipped", "delivered"];
+const STATUS_LABELS = ["ثبت سفارش", "تایید سفارش", "در حال آماده‌سازی", "ارسال شده", "تحویل به مشتری"];
 
 export default function OrderDetailScreen() {
      const { id } = useParams<{ id: string }>();
@@ -48,7 +49,8 @@ export default function OrderDetailScreen() {
 
      // تاریخ‌های مربوط به هر مرحله (از لاگ‌ها استخراج می‌کنیم)
      const getStepDate = (status: string) => {
-          const log = order.logs?.find((l) => l.to_status === status);
+          if (status === "shipped" && order.sent_at) return convertToJalaliDate(order.sent_at);
+          const log = order.logs?.find((l) => l.to_status === status && l.from_status !== status);
           return log && log.created_at ? convertToJalaliDate(log.created_at) : "";
      };
 
@@ -57,9 +59,17 @@ export default function OrderDetailScreen() {
                <Header title="وضعیت سفارش" showBack showLogo={false} />
 
                <div className="p-4">
+                    {["rejected", "cancelled", "returned"].includes(order.status) ? (
+                         <div className="alert alert-light">
+                              <strong>{order.status_display}</strong>
+                              {order.rejection_reason && <p>{order.rejection_reason}</p>}
+                         </div>
+                    ) : <>
+                    {order.carrier_display && <p>روش ارسال · {order.carrier_display}</p>}
                     <div className="timeline-wrapper">
                          {STATUS_ORDER.map((statusKey, index) => {
                               const isActive = index <= currentStatusIndex;
+                              if (statusKey === "preparing" && currentStatusIndex > index && !order.logs?.some(log => log.to_status === "preparing")) return null;
                               const isLast = index === STATUS_ORDER.length - 1;
                               const stepDate = getStepDate(statusKey);
 
@@ -99,6 +109,7 @@ export default function OrderDetailScreen() {
                               );
                          })}
                     </div>
+                    </>}
                </div>
           </>
      );

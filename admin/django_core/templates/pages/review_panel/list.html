@@ -1,0 +1,57 @@
+{% extends "pages/review_panel/base.html" %}
+{% block review %}
+{% if is_project %}
+<h1>پروژه‌ها</h1><p>بررسی مشخصات، همکاران و تصاویر پروژه‌ها</p>
+{% else %}
+<h1>فاکتورها</h1><p>بررسی فاکتورها و ثبت دستی امتیاز</p>
+{% endif %}
+<div class="bar">
+  <input data-search type="search" aria-label="جست‌وجو" placeholder="{% if is_project %}عنوان، نشانی، نام مجری، موبایل یا کد پروژه…{% else %}عنوان، شماره یا نام عضو…{% endif %}" value="{{ params.q }}">
+  <button data-open="filters">فیلترها{% if filtered %} •{% endif %}</button>
+  {% if filtered or params.q %}<a href="{{ index }}">حذف فیلترها</a>{% endif %}
+  <a class="btn" href="{% if is_project %}{% url 'project:project_export' %}{% else %}{% url 'app_factor:factor_export' %}{% endif %}{% querystring page=None %}">خروجی اکسل</a>
+  {% if is_project and 'ProjectCreate' in adminAccess %}<a class="btn primary" data-editor href="{% url 'project:project_create' %}">＋ ثبت پروژه</a>
+  {% elif not is_project and 'FactorCreate' in adminAccess %}<a class="btn primary" data-editor href="{% url 'app_factor:factor_create' %}">＋ ثبت فاکتور</a>{% endif %}
+</div>
+<nav class="tabs">
+  <a data-num class="{% if state == '' %}on{% endif %}" href="{% querystring status=None page=None %}">همه ({{ counts.total }})</a>
+  <a data-num class="{% if state == 'pending' %}on{% endif %}" href="{% querystring status='pending' page=None %}">در انتظار بررسی ({{ counts.pending }})</a>
+  <a data-num class="{% if state == 'approved' %}on{% endif %}" href="{% querystring status='approved' page=None %}">تأیید شده ({{ counts.approved }})</a>
+  <a data-num class="{% if state == 'rejected' %}on{% endif %}" href="{% querystring status='rejected' page=None %}">رد شده ({{ counts.rejected }})</a>
+</nav>
+<div class="box"><table>
+<thead><tr>{% if is_project %}<th>پروژه</th><th>مجری</th><th>نوع</th><th>واحد</th><th>همکار</th><th>تاریخ ثبت</th>
+{% else %}<th>شماره فاکتور</th><th>عضو</th><th>مبلغ (ریال)</th><th>تاریخ</th>{% endif %}
+<th>وضعیت</th>{% if not is_project %}<th>امتیاز</th>{% endif %}<th>عملیات</th></tr></thead>
+<tbody>{% for item in page %}
+<tr>
+{% if is_project %}<td>{{ item.title|default:"پروژه" }}<small data-num>کد {{ item.pk }}</small></td>
+{% else %}<td data-num>{{ item.invoice_number|default:item.pk }}</td>{% endif %}
+<td>{{ item.user.full_name }}<small data-num>{{ item.user.mobile }}</small></td>
+{% if is_project %}<td>{{ item.get_type_display }}</td><td data-num>{{ item.unit_count|default:"—" }}</td><td data-num>{{ item.team_size }}</td>
+{% else %}<td data-money>{{ item.amount|default_if_none:"—" }}</td>{% endif %}
+<td><time datetime="{{ item.created_at|date:'c' }}">{{ item.created_at|date:"Y/m/d" }}</time></td>
+<td>{% include "pages/review_panel/status.html" %}</td>
+{% if not is_project %}<td data-num>{{ item.points|default_if_none:"—" }}</td>{% endif %}
+<td><a class="link" data-editor href="{{ index }}{{ item.pk }}/">{% if item.status == 'pending' %}بررسی{% else %}جزئیات{% endif %}</a>
+{% if item.status == 'pending' %}
+{% if is_project and 'ProjectUpdate' in adminAccess or not is_project and 'FactorUpdate' in adminAccess %}
+<a class="link" data-editor href="{{ index }}{{ item.pk }}/update/">ویرایش</a>{% endif %}{% endif %}</td>
+</tr>{% empty %}<tr><td colspan="8" class="inside">موردی برای نمایش وجود ندارد.</td></tr>{% endfor %}</tbody>
+</table>{% include "pages/user/_pager.html" with unit="مورد" %}</div>
+<dialog id="filters"><form method="get">
+<div class="head"><h2>فیلترها</h2><button type="button" data-close>×</button></div>
+<input type="hidden" name="q" value="{{ params.q }}"><input type="hidden" name="status" value="{{ state }}">
+<div class="inside grid">
+<label>ثبت از تاریخ<input name="created_from" value="{{ params.created_from }}" placeholder="۱۴۰۴/۰۱/۰۱"></label>
+<label>تا تاریخ<input name="created_to" value="{{ params.created_to }}" placeholder="۱۴۰۴/۱۲/۲۹"></label>
+{% if is_project %}
+<label>نوع پروژه<select name="type"><option value="">همه</option><option value="water" {% if params.type == 'water' %}selected{% endif %}>آبی</option><option value="gas" {% if params.type == 'gas' %}selected{% endif %}>گازی</option></select></label>
+<label>همکاری<select name="team"><option value="">همه</option><option value="yes" {% if params.team == 'yes' %}selected{% endif %}>با همکار</option><option value="no" {% if params.team == 'no' %}selected{% endif %}>بدون همکار</option></select></label>
+{% else %}<label>حداقل مبلغ<input name="amount_min" inputmode="numeric" value="{{ params.amount_min }}"></label><label>حداکثر مبلغ<input name="amount_max" inputmode="numeric" value="{{ params.amount_max }}"></label>{% endif %}
+<label>مرتب‌سازی<select name="sort"><option value="desc">جدیدترین</option><option value="asc" {% if params.sort == 'asc' %}selected{% endif %}>قدیمی‌ترین</option>
+{% if not is_project %}<option value="amount_desc" {% if params.sort == 'amount_desc' %}selected{% endif %}>بیشترین مبلغ</option><option value="amount_asc" {% if params.sort == 'amount_asc' %}selected{% endif %}>کمترین مبلغ</option>{% endif %}</select></label>
+<label>تعداد در صفحه<select name="count">{% for size in sizes %}<option {% if page.paginator.per_page == size %}selected{% endif %} value="{{ size }}">{{ size }}</option>{% endfor %}</select></label>
+</div><footer><button class="primary">اعمال فیلترها</button><a class="btn" href="{{ index }}">پاک کردن</a></footer>
+</form></dialog>
+{% endblock %}

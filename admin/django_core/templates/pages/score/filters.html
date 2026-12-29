@@ -1,0 +1,31 @@
+<dialog id="score-filters" aria-labelledby="score-filter-title">
+<form method="get" action="{{ index }}">
+<div class="head"><h2 id="score-filter-title">فیلترهای گزارش</h2><button class="close" type="button" data-close aria-label="بستن">×</button></div>
+<input type="hidden" name="q" value="{{ params.q }}">
+<div class="grid inside">
+{% if kind == "log" %}
+<input type="hidden" name="tab" value="{{ tab }}">
+{% if params.back %}<input type="hidden" name="back" value="{{ params.back }}">{% endif %}
+<label>از تاریخ<input name="filterDateStart" value="{{ params.filterDateStart }}" placeholder="۱۴۰۵/۰۹/۰۱"></label>
+<label>تا تاریخ<input name="filterDateEnd" value="{{ params.filterDateEnd }}" placeholder="۱۴۰۵/۰۹/۳۰"></label>
+<label>منبع تراکنش<select name="filter"><option value="">همه منابع</option>{% for k,v in codes %}<option value="{{ k }}" {% if params.filter == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+<label>عضو<select name="user" data-person><option value="">همه اعضا</option>{% if params.user %}<option value="{{ params.user }}" selected>{{ chips.0|default:params.user }}</option>{% endif %}</select></label>
+<label class="full">جست‌وجوی عضو<input data-lookup type="search" autocomplete="off" placeholder="نام، موبایل یا کد عضو…"><small aria-live="polite" data-hint></small></label>
+<details class="full"><summary>فیلترهای بیشتر</summary><div class="grid">
+<label>حداقل تغییر<input inputmode="numeric" name="min_amount" value="{{ params.min_amount }}"></label>
+<label>حداکثر تغییر<input inputmode="numeric" name="max_amount" value="{{ params.max_amount }}"></label>
+<label>ثبت‌کننده<select name="source"><option value="">همه</option>{% for k,v in sources %}<option value="{{ k }}" {% if params.source == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+<label>نوع مرجع<input name="reference_type" value="{{ params.reference_type }}"></label>
+<label>برگشت<select name="is_reversed"><option value="">همه</option><option value="1" {% if params.is_reversed == '1' %}selected{% endif %}>برگشت‌خورده</option><option value="0" {% if params.is_reversed == '0' %}selected{% endif %}>بدون برگشت</option></select></label>
+</div></details>
+{% elif kind == "rule" %}
+<label>شیوه محاسبه<select name="filter"><option value="">همه</option>{% for k,v in methods %}<option value="{{ k }}" {% if params.filter == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+<label>وضعیت<select name="is_active"><option value="">همه</option><option value="1" {% if params.is_active == '1' %}selected{% endif %}>فعال</option><option value="0" {% if params.is_active == '0' %}selected{% endif %}>غیرفعال</option></select></label>
+{% else %}
+<label>حداقل مانده<input name="min_balance" value="{{ params.min_balance }}" inputmode="numeric"></label>
+<label>حداکثر مانده<input name="max_balance" value="{{ params.max_balance }}" inputmode="numeric"></label>
+{% endif %}
+<label>تعداد نمایش<select name="count">{% for n in sizes %}<option value="{{ n }}" {% if page.paginator.per_page == n %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>
+<label>مرتب‌سازی<select name="sort">{% for k,v in sorts %}<option value="{{ k }}" {% if params.sort == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+</div><footer><button class="primary">اعمال فیلترها</button><a href="{{ index }}">حذف فیلترها</a></footer>
+</form></dialog>

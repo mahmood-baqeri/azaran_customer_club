@@ -1,3 +1,4 @@
+from ..models import ReviewTopic
 # Path: applications/review/views/review_question.py
 
 # applications/review/views/review_question.py
@@ -119,7 +120,7 @@ def _compute_question_stats(q):
 # Filter helper
 # ═══════════════════════════════════════════════════════════
 def _filtered_questions_qs(request):
-    qs = ReviewQuestion.objects.all()
+    qs = ReviewQuestion.objects.select_related("topic")
 
     q = (request.GET.get("q") or "").strip()
     if q:
@@ -133,7 +134,11 @@ def _filtered_questions_qs(request):
 
     cf = request.GET.get("created_from")
     if cf:
-        qs = qs.filter(created_at__date__gte=cf)
+        from datetime import date
+        try:
+            qs = qs.filter(created_at__date__gte=date.fromisoformat(cf))
+        except ValueError:
+            pass
 
     qs = _annotate_question_counts(qs)
 
@@ -163,7 +168,7 @@ def question_index(request):
     except ValueError:
         count = 20
 
-    paginator = Paginator(qs, count)
+    paginator = Paginator(qs, max(1, min(100, count)))
     page = paginator.get_page(request.GET.get("page"))
 
     # محاسبه آمار برای هر سوال در page
@@ -175,7 +180,8 @@ def question_index(request):
         "newUrl": reverse("app_review:question_create"),
         "searchUrl": reverse("app_review:question_index"),
         "exportUrl": reverse("app_review:question_export"),
-        "filters": question__filters(get_data=request.GET),
+        "topics": ReviewTopic.objects.all(),
+        "ratings": ReviewAnswer.AnswerItem.choices,
         "searchCount": count,
         "all": page,
         "total": paginator.count,
@@ -228,6 +234,10 @@ def question_export(request):
             q.created_at.strftime("%Y-%m-%d %H:%M") if q.created_at else "",
         ])
 
+    for row in ws.iter_rows(min_row=2):
+        for cell in row:
+            if cell.data_type == "f":
+                cell.data_type = "s"
     for col_cells in ws.columns:
         length = max(len(str(c.value or "")) for c in col_cells)
         ws.column_dimensions[col_cells[0].column_letter].width = min(max(length + 2, 10), 60)

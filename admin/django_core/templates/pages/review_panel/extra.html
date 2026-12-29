@@ -1,0 +1,10 @@
+{% extends "pages/review_panel/base.html" %}
+{% block title %}{{ data.pageTitle }}{% endblock %}
+{% block review %}
+<form class="editor box" action="{{ data.storeUrl }}" method="post" enctype="multipart/form-data">
+{% csrf_token %}<div class="head"><h2>{{ data.pageTitle }}</h2></div>
+<div class="inside grid">
+{% for f in data.items %}{% if f.n == "file" %}<label>فایل<input type="file" required name="file" accept=".jpg,.jpeg,.png,.webp,.pdf"></label>
+{% else %}{% include "pages/user/_field.html" %}{% endif %}{% endfor %}
+</div><footer><button class="primary">ثبت</button><a class="btn" href="{{ data.backUrl }}">بازگشت</a></footer></form>
+{% endblock %}

@@ -1,100 +1,24 @@
-<!-- Path: templates/pages/promotion/all_promotion_orders.html -->
-
-{% extends 'layout/app.html' %}
-{% load static %}
-{% load customTags %}
-
-{% block title %}
-  {{ data.pageTitle }}
+{% extends "pages/promotion/base.html" %}
+{% block promotions %}
+<h1>سفارش‌های تبلیغاتی</h1><p>بررسی سفارش و پیگیری ارسال تا تحویل به عضو</p>
+<div class="bar">
+<input type="search" data-search value="{{ data.searchText }}" aria-label="جست‌وجوی سفارش" placeholder="شماره سفارش، نام عضو، موبایل، قلم یا کد رهگیری…">
+<button data-open="promotion-filters">فیلترها</button>
+<a class="btn" href="{{ data.exportUrl }}{% querystring page=None %}">خروجی اکسل</a>
+{% if 'PromotionRead' in adminAccess %}<a class="btn primary" href="{{ catalog }}">اقلام تبلیغاتی</a>{% endif %}
+</div>
+{% include "pages/promotion/filters.html" %}
+<nav class="tabs"><a class="{% if not data.filter %}on{% endif %}" href="{% querystring filter=None page=None %}">همه سفارش‌ها</a>
+{% for key,label,count in data.theFilterItems %}<a class="{% if key == data.filter %}on{% endif %}" data-num href="{% querystring filter=key page=None %}">{{ label }}　{{ count }}</a>{% endfor %}</nav>
+<div class="box"><table><thead><tr><th>سفارش</th><th>عضو</th><th>قلم</th><th>مقصد</th><th>وضعیت</th><th>کد رهگیری</th><th></th></tr></thead>
+<tbody>{% for order in page %}
+<tr><td><b data-num>{{ order.pk }}</b><small><time datetime="{{ order.created_at|date:'c' }}"></time></small></td>
+<td><div class="person"><span class="avatar">{{ order.user.full_name|slice:":1" }}</span><div>{{ order.user.full_name }}<small data-num>{{ order.user.mobile }}</small></div></div></td>
+<td>{{ order.promotion.title }}</td>
+<td title="{{ order.address }}" data-num>{{ order.address|truncatechars:24 }}</td><td>{% include "pages/promotion/status.html" %}</td>
+<td><bdi data-num>{{ order.tracking_code|default:"—" }}</bdi></td>
+<td><a class="link" data-editor href="{% url 'app_promotion:order_detail' order.pk %}">{% if 'PromotionOrderUpdate' not in adminAccess %}جزئیات{% elif order.status == 'pending' %}بررسی سفارش{% elif order.status == 'approved' %}مدیریت ارسال{% elif order.status == 'shipped' %}پیگیری ارسال{% else %}جزئیات{% endif %}</a></td></tr>
+{% empty %}<tr><td colspan="7">سفارشی پیدا نشد.</td></tr>{% endfor %}</tbody></table></div>
+{% include "pages/user/_pager.html" with unit="سفارش" %}
 {% endblock %}
 
-{% block content %}
-  <div class="main-content side-content pt-0">
-    <div class="container-fluid">
-      <div class="inner-body">
-        {% include 'layout/pageHeader.html' %}
-
-        <div class="card custom-card">
-          <div class="card-body">
-            {% if data.searchUrl %}
-              {% include 'components/search.html' %}
-            {% endif %}
-
-            <div class="table-responsive">
-              <table class="table-hover align-middle mt-3 table text-nowrap text-md-nowrap table-striped mg-b-0" id="theMainTabelElement">
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>کاربر</th>
-                    <th>پک</th>
-                    <th>گیرنده</th>
-                    <th>وضعیت</th>
-                    <th>رهگیری</th>
-                    <th>تاریخ</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {% for o in data.all %}
-                    <tr>
-                      <td>{{ o.id }}</td>
-                      <td>
-                        {{ o.user.mobile }}<br />
-                        <small class="text-muted">{{ o.user.full_name }}</small>
-                      </td>
-                      <td>{{ o.promotion.title }}</td>
-                      <td>
-                        {{ o.receiver_name }}<br />
-                        <small class="text-muted">{{ o.receiver_phone }}</small>
-                      </td>
-                      <td>
-                        {% if o.status == 'pending' %}
-                          <span class="badge bg-warning text-dark">ثبت</span>
-                        {% elif o.status == 'approved' %}
-                          <span class="badge bg-info text-dark">تایید</span>
-                        {% elif o.status == 'shipped' %}
-                          <span class="badge bg-primary">ارسال</span>
-                        {% elif o.status == 'delivered' %}
-                          <span class="badge bg-success">تحویل</span>
-                        {% elif o.status == 'rejected' %}
-                          <span class="badge bg-danger">رد</span>
-                        {% elif o.status == 'cancelled' %}
-                          <span class="badge bg-secondary">لغو</span>
-                        {% elif o.status == 'returned' %}
-                          <span class="badge bg-dark">مرجوع</span>
-                        {% endif %}
-                      </td>
-                      <td>
-                        <small>{{ o.tracking_code|default:'—' }}</small>
-                      </td>
-                      <td>
-                        <small>{{ o.created_at|date:'Y/m/d H:i' }}</small>
-                      </td>
-                      <td>
-                        <a href="{% url 'app_promotion:order_detail' o.id %}" class="btn btn-sm btn-outline-primary">جزئیات</a>
-                      </td>
-                    </tr>
-                  {% empty %}
-                    <tr>
-                      <td colspan="8" class="text-center text-muted py-4">سفارشی یافت نشد</td>
-                    </tr>
-                  {% endfor %}
-                </tbody>
-              </table>
-
-              {% if data.searchCount %}
-                <div class="paginateSection">
-                  {% include 'components/pagination.html' with all=data.all %}
-                </div>
-              {% endif %}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-{% endblock %}
-
-{% block js %}
-
-{% endblock %}

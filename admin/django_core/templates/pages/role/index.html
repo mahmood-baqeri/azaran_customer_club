@@ -1,69 +1,19 @@
-<!-- Path: templates/pages/role/index.html -->
-
-{% extends "admin\layout\app.html" %}
-{% load static %}
-
-{% block title %}
-    {{ data.pageTitle }}
-{% endblock %}
-
-{% block content %}
-
-    <div class="main-content side-content pt-0">
-        <div class="container-fluid">
-            <div class="inner-body">
-
-                {% include 'admin\layout\pageHeader.html' %}
-
-                <div class="card custom-card">
-                    <div class="card-body">
-
-                        {% include 'admin\components\search.html' %}
-
-                        <div class="table-responsive">
-                            <table class="table  text-nowrap text-md-nowrap table-striped mg-b-0" >
-                                <thead>
-                                <tr>
-                                    <th>ردیف</th>
-                                    <th>نام</th>
-                                    <th></th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                    {% for item in data.all %}
-                                        <tr>
-                                            <td>{{ forloop.counter }}</td>
-                                            <td>{{ item.title }}</td>
-                                            <td>
-                                                <a href="{% url 'urlsRoleAdmin:update' roleID=item.id %}" data-toggle="tooltip" title="مشاهده و بروزرسانی">
-                                                    <i class="icon-note"></i>
-                                                </a>
-                                                <a href="" data-toggle="tooltip" data-original-title="حذف" class="deleteRecordFromTable" data-deleteId="{{item.id}}">
-                                                    <i class="icon-trash"></i>
-                                                </a>
-                                                <form id="deleteRecordForm_{{item.id}}"
-                                                      action="{% url 'urlsRoleAdmin:delete' roleID=item.id %}"
-                                                      method="post" style="display: none;">
-                                                    {% csrf_token %}
-                                                </form>
-                                            </td>
-                                        </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-
-                            <div class="paginateSection">
-                                {% include 'admin\components\pagination.html' with all=data.all %}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-{% endblock %}
-
-
-{% block js %}
+{% extends "pages/user/base.html" %}
+{% block title %}نقش‌ها و دسترسی‌ها{% endblock %}
+{% block panel %}
+<div class="bar"><h2>نقش‌ها و دسترسی‌ها</h2>
+{% if 'RoleCreate' in adminAccess %}<a class="btn primary" href="{% url 'role:create' %}">＋ افزودن نقش</a>{% endif %}</div>
+<form class="bar"><input name="q" type="search" aria-label="عنوان نقش" placeholder="جستجوی عنوان نقش" value="{{ request.GET.q }}">
+<select name="sort" aria-label="ترتیب"><option value="desc">جدیدترین</option><option value="asc" {% if request.GET.sort == 'asc' %}selected{% endif %}>قدیمی‌ترین</option></select>
+<select name="count" aria-label="تعداد ردیف"><option value="10">۱۰ ردیف</option><option value="25" {% if request.GET.count == '25' %}selected{% endif %}>۲۵ ردیف</option><option value="50" {% if request.GET.count == '50' %}selected{% endif %}>۵۰ ردیف</option></select>
+<button class="primary">اعمال</button><a class="link" href="{% url 'role:index' %}">پاک کردن</a></form>
+<div class="box" style="overflow:auto"><table><thead><tr><th>عنوان نقش</th><th>حساب‌های مرتبط</th><th>دسترسی‌ها</th><th>عملیات</th></tr></thead>
+<tbody>{% for r in page %}<tr><td><strong>{{ r.title }}</strong></td><td data-num>{{ r.users }}</td>
+<td><details><summary style="cursor:pointer"><span class="tag" data-num>{{ r.labels|length }}</span> دسترسی</summary>
+{% for label in r.labels %}<span class="tag">{{ label }}</span>{% empty %}بدون دسترسی{% endfor %}</details></td>
+<td><div class="row">{% if 'RoleUpdate' in adminAccess %}<a class="link" href="{% url 'role:update' r.pk %}">ویرایش</a>{% endif %}
+{% if 'RoleDelete' in adminAccess %}{% if r.title == 'مدیر عامل' %}<span class="tag">محافظت‌شده</span>{% elif r.users %}<span class="tag good">در حال استفاده</span>{% else %}
+<form method="post" action="{% url 'role:delete' r.pk %}" data-confirm="نقش «{{ r.title }}» حذف شود؟">{% csrf_token %}<button style="color:var(--r)">حذف</button></form>{% endif %}{% endif %}</div></td></tr>
+{% empty %}<tr><td colspan="4">نقشی پیدا نشد.</td></tr>{% endfor %}</tbody></table></div>
+{% include "pages/user/_pager.html" with page=page unit="نقش" %}
 {% endblock %}

@@ -7,6 +7,7 @@ import logging
 
 from django.contrib import messages
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Exists, F, OuterRef, Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -16,20 +17,19 @@ from django.utils import timezone
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 
-from applications.core.validators import is_valid_date
+from django.db.models.functions import Concat
+from django.db.models import Value
 from applications.core.constant import LEVEL_THRESHOLD
 from applications.core.decorators import is_admin_required
 from applications.core.requiredAccess import RequiredAccess
 from applications.core.utils import redirect_back, response_msg
 
-from ..clean_data import user__clean__data
-from ..forms import user__form, user__filters
-from ..models import JobCertificate, User
+from .. import member_panel
+from ..models import JobCertificate, MemberNote, User
 from ..repositories import (
     certificate__approve,
     certificate__reject,
     user__delete,
-    user__store,
     user__toggle_active,
     user__verify_mobile,
 )
@@ -42,7 +42,7 @@ logger = logging.getLogger(__name__)
 # ═══════════════════════════════════════════════════════════
 def _filtered_users_qs(request):
     qs = (
-        User.objects
+        User.objects.filter(deleted_at__isnull=True, is_staff=False, is_superuser=False).exclude(nature="manager")
         .select_related(
             "relation_score",
             "relation_profile",
@@ -56,8 +56,10 @@ def _filtered_users_qs(request):
     # ── q ───────────────────────────────────────────────
     q = (request.GET.get("q") or "").strip()
     if q:
+        q = member_panel.digits(q)[:120]
+        qs = qs.annotate(display_name=Concat("first_name", Value(" "), "last_name"))
         cond = (
-            Q(first_name__icontains=q)
+            Q(display_name__icontains=q)
             | Q(last_name__icontains=q)
             | Q(mobile__icontains=q)
             | Q(email__icontains=q)
@@ -66,7 +68,7 @@ def _filtered_users_qs(request):
             | Q(relation_profile__job_title__icontains=q)
             | Q(relation_profile__company_name__icontains=q)
         )
-        if q.isdigit():
+        if q.isdecimal() and len(q) <= 18:
             cond |= Q(id=int(q))
         qs = qs.filter(cond)
 
@@ -152,19 +154,14 @@ def _filtered_users_qs(request):
         qs = qs.filter(relation_received_invitation__isnull=True)
 
     # ── dates ──────────────────────────────────────────
-    joined_from = request.GET.get("joined_from")
-    joined_to = request.GET.get("joined_to")
-    if joined_from and is_valid_date(joined_from):
-        qs = qs.filter(date_joined__date__gte=joined_from)
-    if joined_to and is_valid_date(joined_to):
-        qs = qs.filter(date_joined__date__lte=joined_to)
-
-    active_from = request.GET.get("active_from")
-    active_to = request.GET.get("active_to")
-    if active_from and is_valid_date(active_from):
-        qs = qs.filter(last_active_at__date__gte=active_from)
-    if active_to and is_valid_date(active_to):
-        qs = qs.filter(last_active_at__date__lte=active_to)
+    for key, lookup in (("joined_from", "date_joined__date__gte"), ("joined_to", "date_joined__date__lte"),
+                        ("active_from", "last_active_at__date__gte"), ("active_to", "last_active_at__date__lte")):
+        raw = request.GET.get(key)
+        if raw:
+            try:
+                qs = qs.filter(**{lookup: member_panel.parse_date(raw)})
+            except (ValueError, OverflowError):
+                return qs.none()
 
     # ── role (JSON contains) ──────────────────────────
     role_id = request.GET.get("role")
@@ -230,6 +227,7 @@ def user_index(request):
     except ValueError:
         count = 20
 
+    count = max(1, min(count, 10000))
     paginator = Paginator(qs, count)
     page = paginator.get_page(request.GET.get("page"))
 
@@ -245,7 +243,7 @@ def user_index(request):
         "searchCount": count,
         "all": page,
         "total": paginator.count,
-        "filters": user__filters(get_data=request.GET),
+        "filters": member_panel.filter_fields(request.GET),
         "showAdvanced": show_advanced,
     }
     return render(request, "pages/user/all_users.html", {"data": data})
@@ -258,7 +256,7 @@ def user_index(request):
 def user_export(request):
     RequiredAccess(request, "UserRead")
 
-    qs = _filtered_users_qs(request)
+    qs = member_panel.with_export_counts(_filtered_users_qs(request))
 
     wb = Workbook()
     ws = wb.active
@@ -269,7 +267,8 @@ def user_export(request):
         "#", "نام", "موبایل", "ایمیل", "نوع کاربری", "سطح",
         "کد معرف", "وضعیت", "موبایل تایید", "کد ملی", "جنسیت",
         "استان", "شهر", "امتیاز فعلی", "کل کسب", "کل خرج",
-        "تاریخ عضویت", "آخرین فعالیت",
+        "تاریخ عضویت", "آخرین فعالیت", "فاکتورهای تأیید شده", "فاکتورهای تأیید نشده",
+        "پروژه‌های تأیید شده", "پروژه‌های تأیید نشده",
     ]
     ws.append(headers)
 
@@ -280,7 +279,7 @@ def user_export(request):
         cell.fill = head_fill
         cell.alignment = Alignment(horizontal="center", vertical="center")
 
-    for u in qs.iterator():
+    for row_index, u in enumerate(qs.iterator(), start=2):
         profile = getattr(u, "relation_profile", None)
         score = getattr(u, "relation_score", None)
         level_label = "استادکار" if getattr(u, "is_ostadkar", False) else "کاردان"
@@ -304,7 +303,12 @@ def user_export(request):
             score.total_spent if score else 0,
             u.date_joined.strftime("%Y-%m-%d %H:%M") if u.date_joined else "",
             u.last_active_at.strftime("%Y-%m-%d %H:%M") if u.last_active_at else "",
+            u.invoices_ok, u.invoices_other, u.projects_ok, u.projects_other,
         ])
+        for col in range(1, len(headers) + 1):
+            cell = ws.cell(row_index, col)
+            if cell.data_type == "f":
+                cell.data_type = "s"
 
     for col_cells in ws.columns:
         length = max(len(str(c.value or "")) for c in col_cells)
@@ -325,111 +329,38 @@ def user_export(request):
 @is_admin_required
 def user_create(request):
     RequiredAccess(request, "UserCreate")
-
-    if request.method == "POST":
-        cleaned_user, cleaned_profile, errors, gen_pass = user__clean__data(
-            request.POST, request.FILES, current_user=None
-        )
-
-        if errors:
-            for err in errors:
-                response_msg(request, messages.ERROR, err)
-            return render(request, "pages/form.html", {
-                "data": {
-                    "pageTitle": "ایجاد کاربر جدید",
-                    "backUrl": reverse("app_user:user_index"),
-                    "storeUrl": reverse("app_user:user_create"),
-                    "items": user__form(raw_data=request.POST),
-                }
-            })
-
-        try:
-            user, generated_password = user__store(
-                request, cleaned_user, cleaned_profile, item=None
-            )
-        except Exception:
-            logger.exception("user_create failed")
-            response_msg(request, messages.ERROR, "خطا در ذخیره کاربر")
-            return render(request, "pages/form.html", {
-                "data": {
-                    "pageTitle": "ایجاد کاربر جدید",
-                    "backUrl": reverse("app_user:user_index"),
-                    "storeUrl": reverse("app_user:user_create"),
-                    "items": user__form(raw_data=request.POST),
-                }
-            })
-
-        msg = "کاربر با موفقیت ایجاد شد"
-        if generated_password:
-            msg += f" — رمز عبور موقت: {generated_password}"
-        response_msg(request, messages.SUCCESS, msg)
-        return redirect("app_user:user_index")
-
-    return render(request, "pages/form.html", {
-        "data": {
-            "pageTitle": "ایجاد کاربر جدید",
-            "backUrl": reverse("app_user:user_index"),
-            "storeUrl": reverse("app_user:user_create"),
-            "items": user__form(),
-        }
-    })
+    return _member_editor(request)
 
 
-# ═══════════════════════════════════════════════════════════
-# UPDATE — بدون تغییر
-# ═══════════════════════════════════════════════════════════
 @is_admin_required
 def user_update(request, id):
     RequiredAccess(request, "UserUpdate")
-    user = get_object_or_404(User, id=id)
+    return _member_editor(request, get_object_or_404(User, id=id, deleted_at__isnull=True))
 
+
+def _member_editor(request, member=None):
+    errors = []
+    raw = None
     if request.method == "POST":
-        cleaned_user, cleaned_profile, errors, _ = user__clean__data(
-            request.POST, request.FILES, current_user=user
-        )
-
-        if errors:
-            for err in errors:
-                response_msg(request, messages.ERROR, err)
-            return render(request, "pages/form.html", {
-                "data": {
-                    "pageTitle": f"ویرایش کاربر «{user.full_name}»",
-                    "backUrl": reverse("app_user:user_index"),
-                    "storeUrl": reverse("app_user:user_update", kwargs={"id": user.id}),
-                    "items": user__form(user=user, raw_data=request.POST),
-                }
-            })
-
-        try:
-            user__store(request, cleaned_user, cleaned_profile, item=user)
-        except Exception:
-            logger.exception("user_update failed id=%s", id)
-            response_msg(request, messages.ERROR, "خطا در ذخیره تغییرات")
-            return render(request, "pages/form.html", {
-                "data": {
-                    "pageTitle": f"ویرایش کاربر «{user.full_name}»",
-                    "backUrl": reverse("app_user:user_index"),
-                    "storeUrl": reverse("app_user:user_update", kwargs={"id": user.id}),
-                    "items": user__form(user=user, raw_data=request.POST),
-                }
-            })
-
-        response_msg(request, messages.SUCCESS, "اطلاعات کاربر به‌روزرسانی شد")
-        return redirect("app_user:user_index")
-
-    return render(request, "pages/form.html", {
-        "data": {
-            "pageTitle": f"ویرایش کاربر «{user.full_name}»",
-            "backUrl": reverse("app_user:user_index"),
-            "storeUrl": reverse("app_user:user_update", kwargs={"id": user.id}),
-            "items": user__form(user=user),
-        }
-    })
+        raw = request.POST
+        account, profile, errors, _ = member_panel.validate_member(request, member)
+        if not errors:
+            try:
+                _, generated = member_panel.store_member(request, account, profile, member)
+            except Exception:
+                logger.exception("Member save failed")
+                errors = ["خطا در ذخیره اطلاعات کاربر"]
+            else:
+                message = "اطلاعات کاربر به‌روزرسانی شد" if member else "کاربر با موفقیت ایجاد شد"
+                if generated:
+                    message += f" — رمز عبور موقت: {generated}"
+                response_msg(request, messages.SUCCESS, message)
+                return redirect("app_user:user_index")
+    context = member_panel.form_context(member, raw)
+    context["errors"] = errors
+    return render(request, "pages/user/member_form.html", context)
 
 
-# ═══════════════════════════════════════════════════════════
-# DELETE
-# ═══════════════════════════════════════════════════════════
 @is_admin_required
 def user_delete(request, id):
     RequiredAccess(request, "UserDelete")
@@ -478,7 +409,7 @@ def user_detail(request, id):
     )
 
     return render(request, "pages/user/user_detail.html", {
-        "user": user,
+        "member": user,
         "profile": user.get_profile_info,
         "score": user.get_score,
         "certificates": user.user_job_certificates.all(),
@@ -508,16 +439,23 @@ def user_verify_mobile_action(request, id):
 # ACTION — Toggle active
 # ═══════════════════════════════════════════════════════════
 @is_admin_required
+@transaction.atomic
 def user_toggle_active_action(request, id):
     RequiredAccess(request, "UserUpdate")
     if request.method != "POST":
         return redirect("app_user:user_detail", id=id)
 
-    user = get_object_or_404(User, id=id)
+    user = get_object_or_404(User.objects.select_for_update(), id=id)
     if request.user.id == user.id:
         response_msg(request, messages.ERROR, "نمی‌توانید وضعیت حساب خودتان را تغییر دهید")
         return redirect("app_user:user_detail", id=id)
 
+    if user.is_active:
+        reason = request.POST.get("reason", "").strip()
+        if not reason or len(reason) > 1000:
+            response_msg(request, messages.ERROR, "علت مسدودی را بین ۱ تا ۱۰۰۰ نویسه وارد کنید.")
+            return redirect("app_user:user_detail", id=id)
+        MemberNote.objects.update_or_create(user=user, defaults={"text": reason})
     is_active = user__toggle_active(user)
     response_msg(request, messages.SUCCESS, "کاربر فعال شد" if is_active else "کاربر غیرفعال شد")
     return redirect("app_user:user_detail", id=id)
@@ -526,11 +464,19 @@ def user_toggle_active_action(request, id):
 # ═══════════════════════════════════════════════════════════
 # ACTION — Certificate approve / reject
 # ═══════════════════════════════════════════════════════════
+def _after_review(request, id):
+    if request.POST.get("origin") == "queue":
+        from urllib.parse import urlencode
+        query = urlencode({k: request.POST[k] for k in ("q", "status", "page") if request.POST.get(k)})
+        return redirect(reverse("app_user:certificates") + "?" + query)
+    return redirect("app_user:user_detail", id=id)
+
+
 @is_admin_required
 def user_certificate_approve(request, id, cert_id):
     RequiredAccess(request, "UserUpdate")
     if request.method != "POST":
-        return redirect("app_user:user_detail", id=id)
+        return _after_review(request, id)
 
     cert = get_object_or_404(JobCertificate, id=cert_id, user_id=id)
     changed = certificate__approve(cert)
@@ -539,24 +485,24 @@ def user_certificate_approve(request, id, cert_id):
         messages.SUCCESS if changed else messages.INFO,
         "مدرک تایید شد" if changed else "مدرک از قبل تایید شده بود",
     )
-    return redirect("app_user:user_detail", id=id)
+    return _after_review(request, id)
 
 
 @is_admin_required
 def user_certificate_reject(request, id, cert_id):
     RequiredAccess(request, "UserUpdate")
     if request.method != "POST":
-        return redirect("app_user:user_detail", id=id)
+        return _after_review(request, id)
 
     cert = get_object_or_404(JobCertificate, id=cert_id, user_id=id)
     try:
         changed = certificate__reject(cert, request.POST.get("reason", ""))
     except ValueError as error:
         response_msg(request, messages.ERROR, str(error))
-        return redirect("app_user:user_detail", id=id)
+        return _after_review(request, id)
     response_msg(
         request,
         messages.SUCCESS if changed else messages.INFO,
         "مدرک رد شد" if changed else "مدرک از قبل رد شده بود",
     )
-    return redirect("app_user:user_detail", id=id)
+    return _after_review(request, id)

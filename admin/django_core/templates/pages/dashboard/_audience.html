@@ -1,0 +1,45 @@
+{% load l10n %}
+<section class="dbsection" id="audience">
+  <div class="sectitle"><h2>اعضا</h2>{% if 'UserRead' in adminAccess %}<a href="{% url 'app_user:user_index' %}">مدیریت کاربران ‹</a>{% endif %}</div>
+  <div class="dash innergrid">
+    <article class="box metric" data-detail="members">
+      <span class="mt">کل اعضای باشگاه<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 21v-2a6 6 0 0 1 12 0v2 M9 3a4 4 0 1 0 .1 0 M17 4q6 4 0 8 M18 14q4 1 4 7"/></svg></span><strong>{{ m.total }}</strong>
+      <div class="shares">
+        <small>فعال<b>{{ m.active }} <span>({{ m.active_pct }}٪)</span></b></small>
+        <small>غیرفعال<b>{{ m.inactive }} <span>({{ m.inactive_pct }}٪)</span></b></small>
+        <small>مجری فعال<b>{{ m.executives }}</b></small>
+        <small>فروشنده فعال<b>{{ m.sellers }}</b></small>
+      </div>
+    </article>
+    <article class="box roles">
+      <h3>ترکیب شغلی اعضای فعال</h3>
+      <div class="roleitems">
+        <div class="ringwrap" style="{% if not m.active %}background:var(--l);{% endif %}--one:{{ m.executives_pct|unlocalize }}%;--two:{{ m.second_stop|unlocalize }}%">
+          <div><b>{{ m.active }}</b><small>عضو فعال</small></div>
+        </div>
+        <div class="legend">
+          <div><i style="--dot:var(--blue)"></i>مجری <b>{{ m.executives_pct }}٪</b></div>
+          <div><i style="--dot:var(--aqua)"></i>فروشنده <b>{{ m.sellers_pct }}٪</b></div>
+          <div><i style="--dot:#f0ab39"></i>کاربر عادی <b>{{ m.ordinary_pct }}٪</b></div>
+        </div>
+      </div>
+    </article>
+    <article class="box recent">
+      <div class="row"><h3>اعضای جدید</h3>
+        <select class="pick" aria-label="بازه عضویت جدید" name="recent">
+          <option value="7">هفتگی</option><option value="30" {% if data.windows.recent == 30 %}selected{% endif %}>ماهانه</option>
+        </select>
+      </div>
+      <strong>{{ m.new }}</strong><small>عضو جدید در {{ data.windows.recent }} روز اخیر</small>
+    </article>
+  </div>
+</section>
+<section class="dbsection" id="activity">
+  <div class="sectitle"><h2>پروژه‌ها و فاکتورها</h2>
+    {% if 'ProjectRead' in adminAccess %}<a href="{% url 'project:project_index' %}">پروژه‌ها ‹</a>{% endif %}
+    {% if 'FactorRead' in adminAccess %}<a href="{% url 'app_factor:factor_index' %}">فاکتورها ‹</a>{% endif %}
+  </div>
+  <div class="dash innergrid">
+    {% include "pages/dashboard/_comparison.html" %}
+  </div>
+</section>

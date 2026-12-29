@@ -4,6 +4,7 @@
 
 from .gallery_view import (
     gallery_approve,
+    gallery_pending,
     gallery_create,
     gallery_delete,
     gallery_detail,
@@ -16,5 +17,5 @@ from .gallery_view import (
 __all__ = [
     "gallery_index", "gallery_export",
     "gallery_create", "gallery_update", "gallery_detail", "gallery_delete",
-    "gallery_approve", "gallery_reject",
+    "gallery_approve", "gallery_pending", "gallery_reject",
 ]

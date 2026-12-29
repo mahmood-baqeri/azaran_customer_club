@@ -1,0 +1,10 @@
+<div class="page-end">
+  <small><span data-num>{{ page.paginator.count }}</span> {{ unit }}</small>
+  {% if page.has_other_pages %}
+    <nav aria-label="صفحه‌بندی">
+      {% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">قبلی</a>{% endif %}
+      <span data-num>{{ page.number }} از {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">بعدی</a>{% endif %}
+    </nav>
+  {% endif %}
+</div>

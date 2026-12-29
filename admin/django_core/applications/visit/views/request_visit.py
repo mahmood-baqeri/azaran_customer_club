@@ -25,6 +25,8 @@ from ..clean_data import (
 )
 from ..forms import request__filters, request__form
 from ..models import RequestVisit, Visit
+from ..panel import ReservationForm
+from applications.user.member_panel import digits, jalali
 from ..repositories import (
     request__approve,
     request__delete,
@@ -44,7 +46,8 @@ def _filtered_requests_qs(request):
 
     q = (request.GET.get("q") or "").strip()
     if q:
-        cond = (
+        q = digits(q[:200])
+        cond = (Q(visit__title__icontains=q) |
             Q(user__first_name__icontains=q)
             | Q(user__last_name__icontains=q)
             | Q(user__mobile__icontains=q)
@@ -52,7 +55,7 @@ def _filtered_requests_qs(request):
             | Q(companion_family__icontains=q)
             | Q(companion_mobile__icontains=q)
         )
-        if q.isdigit():
+        if q.isdecimal() and len(q)<=18:
             cond |= Q(id=int(q))
         qs = qs.filter(cond)
 
@@ -61,7 +64,7 @@ def _filtered_requests_qs(request):
         qs = qs.filter(status=status)
 
     visit_id = request.GET.get("visit")
-    if visit_id and str(visit_id).isdigit():
+    if visit_id and visit_id.isdecimal() and len(visit_id)<=18:
         qs = qs.filter(visit_id=int(visit_id))
 
     has_companion = (request.GET.get("has_companion") or "").strip()
@@ -89,19 +92,10 @@ def request_index(request):
     except ValueError:
         count = 20
 
-    paginator = Paginator(qs, count)
+    paginator = Paginator(qs, max(1,min(100,count)))
     page = paginator.get_page(request.GET.get("page"))
 
-    data = {
-        "pageTitle": "درخواست‌های بازدید",
-        "newUrl": reverse("app_visit:request_create"),
-        "searchUrl": reverse("app_visit:request_index"),
-        "exportUrl": reverse("app_visit:request_export"),
-        "filters": request__filters(get_data=request.GET),
-        "searchCount": count,
-        "all": page,
-        "total": paginator.count,
-    }
+    data = {"all":page,"visits":Visit.objects.order_by("-date"),"statuses":RequestVisit.Status.choices}
     return render(request, "pages/visit/all_visit_requests.html", {"data": data})
 
 
@@ -119,7 +113,7 @@ def request_export(request):
     ws.sheet_view.rightToLeft = True
 
     headers = [
-        "#", "کاربر", "موبایل", "تاریخ بازدید", "وضعیت",
+        "#", "عنوان بازدید", "کاربر", "موبایل", "تاریخ بازدید", "وضعیت",
         "همراه", "نام همراه", "موبایل همراه",
         "زمان تأیید", "زمان رد", "دلیل رد", "تاریخ ایجاد",
     ]
@@ -138,10 +132,10 @@ def request_export(request):
             companion_name = f"{r.companion_name or ''} {r.companion_family or ''}".strip()
 
         ws.append([
-            r.id,
+            r.id, r.visit.title,
             r.user.full_name if r.user else "",
             r.user.mobile if r.user else "",
-            r.visit.date.strftime("%Y-%m-%d") if r.visit.date else "",
+            jalali(r.visit.date),
             r.get_status_display(),
             "بله" if r.have_companion else "خیر",
             companion_name,
@@ -152,6 +146,9 @@ def request_export(request):
             r.created_at.strftime("%Y-%m-%d %H:%M") if r.created_at else "",
         ])
 
+        for cell in ws[ws.max_row]:
+            if cell.data_type == "f":
+                cell.data_type = "s"
     for col_cells in ws.columns:
         length = max(len(str(c.value or "")) for c in col_cells)
         ws.column_dimensions[col_cells[0].column_letter].width = min(max(length + 2, 10), 60)
@@ -170,63 +167,20 @@ def request_export(request):
 # ═══════════════════════════════════════════════════════════
 @is_admin_required
 def request_create(request):
-    RequiredAccess(request, "VisitCreate")
-
-    # اگر از صفحه‌ی یک Visit آمده‌ایم
-    visit_id_q = request.GET.get("visit") or request.POST.get("visit")
-    visit_fixed = None
-    if visit_id_q and str(visit_id_q).isdigit():
-        visit_fixed = Visit.objects.filter(id=int(visit_id_q)).first()
-
-    if request.method == "POST":
-        cleaned, errors = request__clean__data(request.POST)
-        if errors:
-            for e in errors:
-                response_msg(request, messages.ERROR, e)
-            return render(request, "pages/form.html", {
-                "data": {
-                    "pageTitle": "افزودن درخواست بازدید",
-                    "backUrl": reverse("app_visit:request_index"),
-                    "storeUrl": reverse("app_visit:request_create"),
-                    "items": request__form(raw_data=request.POST, visit_fixed=visit_fixed),
-                }
-            })
-
+    RequiredAccess(request,"VisitCreate")
+    form = ReservationForm(request.POST if request.method=="POST" else None,
+                           initial={"visit":request.GET.get("visit")})
+    if form.is_valid():
         try:
-            r = request__store(cleaned=cleaned)
-        except Exception:
-            logger.exception("request_create failed")
-            response_msg(request, messages.ERROR, "خطا در ذخیره درخواست")
-            return render(request, "pages/form.html", {
-                "data": {
-                    "pageTitle": "افزودن درخواست بازدید",
-                    "backUrl": reverse("app_visit:request_index"),
-                    "storeUrl": reverse("app_visit:request_create"),
-                    "items": request__form(raw_data=request.POST, visit_fixed=visit_fixed),
-                }
-            })
-
-        response_msg(request, messages.SUCCESS, "درخواست ایجاد شد")
-        return redirect("app_visit:request_detail", id=r.id)
-
-    return render(request, "pages/form.html", {
-        "data": {
-            "pageTitle": "افزودن درخواست بازدید",
-            "backUrl": (
-                reverse("app_visit:visit_detail", kwargs={"id": visit_fixed.id})
-                if visit_fixed else reverse("app_visit:request_index")
-            ),
-            "storeUrl": reverse("app_visit:request_create") + (
-                f"?visit={visit_fixed.id}" if visit_fixed else ""
-            ),
-            "items": request__form(visit_fixed=visit_fixed),
-        }
-    })
+            request__store(form.cleaned_data)
+        except ValueError as exc:
+            form.add_error(None,str(exc))
+        else:
+            response_msg(request,messages.SUCCESS,"درخواست ثبت شد.")
+            return redirect("app_visit:request_index")
+    return render(request,"pages/visit/reservation.html",{"form":form})
 
 
-# ═══════════════════════════════════════════════════════════
-# DETAIL
-# ═══════════════════════════════════════════════════════════
 @is_admin_required
 def request_detail(request, id):
     RequiredAccess(request, "VisitRead")

@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib import messages
 from django.db import transaction
-from django.db.models import Count
+from django.db.models import Max
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST
@@ -65,13 +65,13 @@ class QuestionForm(forms.ModelForm):
         if parent:
             if not value.isdigit() or int(value) >= len(parent.options or []):
                 self.add_error("condition_value", "شماره گزینه سؤال شرطی را از صفر وارد کنید.")
-            if (parent.position, parent.pk) >= (data.get("position", 0), self.instance.pk or 10**18) or parent.depends_on_id:
+            if (parent.position, parent.pk) >= ((data.get("position") or 0), self.instance.pk or 10**18) or parent.depends_on_id:
                 self.add_error("depends_on", "سؤال شرطی باید یک سؤال چندگزینه‌ای مستقل و زودتر باشد.")
         elif value:
             self.add_error("condition_value", "ابتدا سؤال شرطی را انتخاب کنید.")
         if self.instance.pk and self.instance.dependent_questions.exists():
             if data.get("kind") != "choice" or parent or any(
-                (data.get("position", 0), self.instance.pk) >= (d.position, d.pk)
+                ((data.get("position") or 0), self.instance.pk) >= (d.position, d.pk)
                 or not d.condition_value.isdigit() or int(d.condition_value) >= len(lines)
                 for d in self.instance.dependent_questions.all()
             ):
@@ -81,26 +81,18 @@ class QuestionForm(forms.ModelForm):
 
 
 @is_admin_required
-def topic_index(request):
-    RequiredAccess(request, "ReviewRead")
-    topics = ReviewTopic.objects.annotate(question_count=Count("questions", distinct=True),
-                                          submission_count=Count("submissions", distinct=True))
-    return render(request, "pages/review/topics.html", {"topics": topics})
-
-
-@is_admin_required
 @require_http_methods(["GET", "POST"])
 def topic_edit(request, id=None):
     RequiredAccess(request, "ReviewUpdate" if id else "ReviewCreate")
-    item = get_object_or_404(ReviewTopic, pk=id) if id else ReviewTopic()
-    form = TopicForm(request.POST or None, request.FILES or None, instance=item)
+    item = get_object_or_404(ReviewTopic, pk=id) if id else ReviewTopic(position=(ReviewTopic.objects.aggregate(p=Max("position"))["p"] or 0)+1)
+    form = TopicForm(request.POST if request.method == "POST" else None, request.FILES or None, instance=item)
     if request.method == "POST" and form.is_valid():
         with transaction.atomic():
             if id:
                 ReviewTopic.objects.select_for_update().get(pk=id)
             form.save()
         messages.success(request, "موضوع ذخیره شد.")
-        return redirect("app_review:topic_edit", id=item.pk)
+        return redirect("app_review:topic_index")
     return render(request, "pages/review/topic_edit.html", {
         "form": form, "topic": item, "questions": item.questions.all() if item.pk else []})
 
@@ -110,14 +102,14 @@ def topic_edit(request, id=None):
 def question_edit(request, topic_id, id=None):
     RequiredAccess(request, "ReviewUpdate" if id else "ReviewCreate")
     topic = get_object_or_404(ReviewTopic, pk=topic_id)
-    item = get_object_or_404(ReviewQuestion, pk=id, topic=topic) if id else ReviewQuestion(topic=topic)
-    form = QuestionForm(request.POST or None, instance=item, topic=topic)
+    item = get_object_or_404(ReviewQuestion, pk=id, topic=topic) if id else ReviewQuestion(topic=topic, position=(topic.questions.aggregate(p=Max("position"))["p"] or 0)+1)
+    form = QuestionForm(request.POST if request.method == "POST" else None, instance=item, topic=topic)
     if request.method == "POST" and form.is_valid():
         with transaction.atomic():
             ReviewTopic.objects.select_for_update().get(pk=topic.pk)
             form.save()
         messages.success(request, "سؤال ذخیره شد.")
-        return redirect("app_review:topic_edit", id=topic.pk)
+        return redirect("app_review:topic_index")
     return render(request, "pages/review/topic_edit.html", {"form": form, "topic": topic, "editing_question": True})
 
 
@@ -130,7 +122,7 @@ def question_switch(request, topic_id, id):
         item = get_object_or_404(ReviewQuestion, pk=id, topic_id=topic_id)
         item.is_active = not item.is_active
         item.save(update_fields=["is_active", "updated_at"])
-    return redirect("app_review:topic_edit", id=topic_id)
+    return redirect("app_review:topic_index")
 
 
 @is_admin_required

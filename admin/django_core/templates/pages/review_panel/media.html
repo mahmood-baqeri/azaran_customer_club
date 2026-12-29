@@ -1,0 +1,4 @@
+{% if file %}
+{% if file.name|lower|slice:"-4:" == ".pdf" %}<a class="btn" href="{{ file.url }}" target="_blank" rel="noopener">{{ label }} · PDF</a>
+{% else %}<button class="review-thumb" type="button" data-photo><img loading="lazy" src="{{ file.url }}" alt="{{ label }}">{{ label }}</button>{% endif %}
+{% endif %}

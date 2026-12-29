@@ -1,0 +1,22 @@
+{% extends "pages/support/base.html" %}
+{% block tickets %}
+<form class="editor ticket box" data-editor-body enctype="multipart/form-data" method="post" action="{{ request.path }}">
+  {% csrf_token %}
+  <div class="head"><h2 id="editor-title">{% if ticket %}ویرایش تیکت{% else %}تیکت جدید{% endif %}</h2><a class="close" aria-label="بستن" data-back href="{{ tickets_url }}">×</a></div>
+  <div class="inside grid">
+    {{ form.non_field_errors }}
+    {% if not ticket %}
+    <div class="full member-find">
+      <label>عضو<input data-members="{% url 'app_support:member_search' %}" type="search" autocomplete="off" placeholder="نام، موبایل یا کد عضو" value="{{ form.cleaned_data.user.full_name }}" required></label>
+      {{ form.user }}{{ form.user.errors }}<div data-results aria-live="polite"></div>
+    </div>
+    {% endif %}
+    <div>{{ form.category.label_tag }}{{ form.category }}{{ form.category.errors }}</div>
+    <div>{{ form.priority.label_tag }}{{ form.priority }}{{ form.priority.errors }}</div>
+    <div class="full">{{ form.subject.label_tag }}{{ form.subject }}{{ form.subject.errors }}</div>
+    {% if not ticket %}<div class="full">{{ form.text.label_tag }}{{ form.text }}{{ form.text.errors }}</div>
+    {% include "pages/support/_file.html" %}{% endif %}
+  </div>
+  <footer><button class="primary">{% if ticket %}ذخیره{% else %}ثبت تیکت{% endif %}</button><a class="btn" data-back href="{{ tickets_url }}">انصراف</a></footer>
+</form>
+{% endblock %}

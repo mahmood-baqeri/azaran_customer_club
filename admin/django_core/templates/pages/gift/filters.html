@@ -1,0 +1,20 @@
+<dialog id="gift-filters">
+<form method="get" action="{{ data.searchUrl }}">
+<div class="head"><h2>فیلترها</h2><button type="button" class="close" data-close>×</button></div>
+<div class="inside grid">
+<input type="hidden" name="q" value="{{ data.searchText }}">
+{% if data.filterDate %}
+<input type="hidden" name="filter" value="{{ data.filter }}">
+<label class="full">هدیه<select name="filter2"><option value="">همه هدایا</option>{% for key,title in data.theFilterItems2 %}<option value="{{ key }}" {% if data.filter2 == key %}selected{% endif %}>{{ title }}</option>{% endfor %}</select></label>
+<label>از تاریخ<input type="date" name="filterDateStart" value="{{ data.filterDateStart }}"></label>
+<label>تا تاریخ<input type="date" name="filterDateEnd" value="{{ data.filterDateEnd }}"></label>
+{% else %}
+<label class="full">گروه اعضا<select name="filter"><option value="">همه</option>{% for key,title in data.theFilterItems %}<option value="{{ key }}" {% if data.filter == key %}selected{% endif %}>{{ title }}</option>{% endfor %}</select></label>
+{% endif %}
+<label>ترتیب<select name="sort">
+<option value="desc">جدیدترین</option><option value="asc" {% if data.searchSort == 'asc' %}selected{% endif %}>قدیمی‌ترین</option>
+{% if not data.filterDate %}<option value="active" {% if data.searchSort == 'active' %}selected{% endif %}>فقط فعال</option><option value="deactive" {% if data.searchSort == 'deactive' %}selected{% endif %}>فقط غیرفعال</option>{% endif %}
+</select></label>
+<label>تعداد در صفحه<input name="count" type="number" min="1" max="100" value="{{ page.paginator.per_page }}"></label>
+</div><footer><button class="primary">اعمال فیلتر</button><a href="{{ data.searchUrl }}" class="btn">پاک کردن</a></footer>
+</form></dialog>

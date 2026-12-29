@@ -1,0 +1,31 @@
+{% load static customTags %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}داشبورد{% endblock %}</title>
+  {% if sitSettings.FavIcon %}<link rel="icon" href="/media/{{ sitSettings.FavIcon }}">{% endif %}
+  <link rel="stylesheet" href="{% static 'azar-admin/css/shell.css' %}">
+  {% block css %}{% endblock %}
+  <script defer src="{% static 'azar-admin/js/shell.js' %}"></script>
+</head>
+<body class="az-admin {% block panel_class %}az-dashboard{% endblock %}">
+  <div class="az-page">
+    {% include "layout/sidebar.html" %}
+    <div class="az-workspace">
+      {% include "layout/header.html" %}
+      <main class="az-content" id="az-content">
+        {% for message in messages %}
+          {% with msg=message.message|parseJson %}
+            <p role="status">{{ msg.text|default:message }}</p>
+          {% endwith %}
+        {% endfor %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+  {% block excel %}<script defer src="{% static 'myPlugins/xlsx.full.min.js' %}"></script>{% endblock %}
+  {% block js %}{% endblock %}
+</body>
+</html>

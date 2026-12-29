@@ -21,8 +21,8 @@ class ChallengeForm(forms.ModelForm):
                 self.initial[name] = getattr(bank_plan, name)
                 self.fields[name].disabled = True
         self.fields["position"].required = False
-        self.fields["position"].games = "quiz puzzle"
-        self.fields["position"].widget.attrs["data-challenge-games"] = "quiz puzzle"
+        self.fields["position"].games = "quiz puzzle treasure"
+        self.fields["position"].widget.attrs["data-challenge-games"] = "quiz puzzle treasure"
         self.fields["position"].help_text = "عدد کوچک‌تر زودتر نمایش داده می‌شود."
         config = self.instance.config or {}
         self.uploads = {}
@@ -87,10 +87,18 @@ class ChallengeForm(forms.ModelForm):
         if game in {"wheel", "box"}:
             config["prizes"] = [{"points": data.get(f"points_{i}"), "weight": data.get(f"weight_{i}")}
                                 for i in range(12) if data.get(f"points_{i}") is not None or data.get(f"weight_{i}") is not None]
+            if game == "wheel":
+                if sum(p["weight"] or 0 for p in config["prizes"]) != 100:
+                    self.add_error(None, "مجموع احتمال‌های گردونه باید ۱۰۰ درصد باشد.")
             if game == "box":
                 config["boxes"] = data.get("boxes") or 6
         elif game == "quiz":
             slots = [data.get(f"option_{i}") for i in range(6)]
+            choices = [value for value in slots if value]
+            if len(choices) != len(set(choices)):
+                self.add_error("question", "گزینه‌های سؤال باید متفاوت باشند.")
+            if self.data.get("four_choices") and len(choices) != 4:
+                self.add_error("question", "چهار گزینه برای سؤال وارد کنید.")
             correct = (data.get("correct") or 0) - 1
             config = {"question": data.get("question"), "options": [text for text in slots if text],
                       "correct": sum(bool(text) for text in slots[:correct]) if 0 <= correct < 6 and slots[correct] else -1}
@@ -103,6 +111,8 @@ class ChallengeForm(forms.ModelForm):
                 label = data.get(f"label_{i}")
                 if label or image:
                     config["tiles"].append({"label": label, "image": image})
+        if game == "treasure" and self.data.get("nine_tiles") and len(config["tiles"]) != 9:
+            self.add_error(None, "برای این سری ۹ تصویر و نام محصول وارد کنید.")
         self.instance.config = config
         return data
 

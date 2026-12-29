@@ -1,45 +1,22 @@
-<table class="table table-striped align-middle mb-0">
-  <thead>
-    <tr>
-      <th scope="col">ترتیب</th>
-      <th scope="col">عنوان</th>
-      <th scope="col">امتیاز</th>
-      <th scope="col">وضعیت</th>
-      {% if 'ChallengeUpdate' in adminAccess %}<th scope="col">عملیات</th>{% endif %}
-    </tr>
-  </thead>
-  <tbody>
-    {% for item in bank %}
-      <tr>
-        <td>{{ item.position }}</td>
-        <td>{{ item.title }}</td>
-        <td>{{ item.reward }}</td>
-        <td>{% include "pages/challenge/status_badge.html" with item=item %}</td>
-        {% if 'ChallengeUpdate' in adminAccess %}
-          <td>
-            <div class="d-flex flex-wrap gap-2 align-items-center">
-              <form action="{% url 'app_challenge:bank_item_action' item.pk %}" method="post"
-                    class="d-flex flex-wrap gap-2" data-bank-actions data-item-id="{{ item.pk }}">
-                {% csrf_token %}
-                <div class="btn-group btn-group-sm" role="group" aria-label="تغییر ترتیب {{ item.title }}">
-                  <button class="btn btn-outline-secondary" type="submit" name="operation" value="up"
-                          aria-label="بالا بردن {{ item.title }}" title="بالا بردن"{% if forloop.first %} disabled{% endif %}>↑</button>
-                  <button class="btn btn-outline-secondary" type="submit" name="operation" value="down"
-                          aria-label="پایین بردن {{ item.title }}" title="پایین بردن"{% if forloop.last %} disabled{% endif %}>↓</button>
-                </div>
-                {% if item.enabled %}
-                  <button class="btn btn-sm btn-outline-secondary" type="submit" name="operation" value="disable"
-                          aria-label="غیرفعال کردن {{ item.title }}">غیرفعال‌کردن</button>
-                {% else %}
-                  <button class="btn btn-sm btn-outline-success" type="submit" name="operation" value="enable"
-                          aria-label="فعال کردن {{ item.title }}">فعال‌کردن</button>
-                {% endif %}
-              </form>
-              <a class="btn btn-sm btn-outline-primary" href="{% url 'app_challenge:edit' item.pk %}">ویرایش محتوا</a>
-            </div>
-          </td>
-        {% endif %}
-      </tr>
-    {% endfor %}
-  </tbody>
-</table>
+<div class="cw-wall">
+{% for card in bank %}
+<article class="box inside cw-card {% if card == current %}cw-chosen{% endif %}">
+<div class="row"><b data-num>{% if card.game == "treasure" %}سری{% else %}کارت{% endif %} {{ forloop.counter }}</b>
+{% if not card.enabled %}<span class="tag wait">غیرفعال</span>{% elif card == current %}<span class="tag good">{% if offset or not selected.weekly %}پیش‌نمایش{% else %}این هفته{% endif %}</span>{% endif %}
+<button class="link cw-push" data-open="demo-{{ card.pk }}">نمایش</button></div>
+<h3>{{ card.title }}</h3>
+{% if card.game == 'quiz' %}<p>{{ card.config.question }}</p>
+{% for answer in card.config.options %}<div class="cw-option {% if forloop.counter0 == card.config.correct %}cw-answer{% endif %}">{% if forloop.counter0 == card.config.correct %}✓{% else %}<span data-num>{{ forloop.counter }}.</span>{% endif %} {{ answer }}</div>{% endfor %}
+{% elif card.game == 'puzzle' %}<img class="cw-image" src="{{ card.config.image }}" alt="{{ card.title }}"><small data-num>{{ card.config.seconds }} ثانیه</small>
+{% else %}<div class="cw-tiles">{% for t in card.config.tiles %}<img loading="lazy" src="{{ t.image }}" alt="{{ t.label }}">{% endfor %}</div>{% endif %}
+{% if 'ChallengeUpdate' in adminAccess %}
+<form class="row cw-wrap" method="post" action="{% url 'app_challenge:bank_item_action' card.pk %}">{% csrf_token %}
+<input type="hidden" name="panel" value="cards">
+<a class="link" data-editor href="{% url 'app_challenge:edit' card.pk %}">ویرایش</a>
+<button class="link" name="operation" value="{{ card.enabled|yesno:'disable,enable' }}">{{ card.enabled|yesno:'غیرفعال کردن,فعال کردن' }}</button>
+<button type="submit" class="cw-push" name="operation" value="up" aria-label="انتقال به قبل" {% if forloop.first %}disabled{% endif %}>→</button>
+<button type="submit" name="operation" value="down" aria-label="انتقال به بعد" {% if forloop.last %}disabled{% endif %}>←</button>
+</form>{% endif %}
+</article>
+{% include "pages/challenge/preview.html" %}
+{% endfor %}</div>

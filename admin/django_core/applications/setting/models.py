@@ -12,7 +12,7 @@ from applications.core.baseModel import SoftDeleteModel, BaseModel
 ##   Setting
 #######################################
 class Setting(ImageProcessingMixin, models.Model):
-    key = models.CharField(max_length=100, choices=appSettings(), verbose_name="Key")
+    key = models.CharField(max_length=100, choices=appSettings(), unique=True, verbose_name="Key")
     value_file = models.ImageField(verbose_name="photo")
     value_text = models.TextField(null=True, blank=True, verbose_name="text", max_length=500)
 
@@ -32,6 +32,16 @@ class Slider(ImageProcessingMixin, models.Model):
         SELLER = "seller", "فروشنده"
         EXECUTIVE = "executive", "مجری"
 
+    class Destination(models.TextChoices):
+        SURVEY = "survey", "نظرسنجی"
+        PROJECT = "project", "ثبت پروژه"
+        FACTOR = "factor", "ثبت فاکتور"
+        INVITE = "invite", "معرفی همکاران"
+        GIFTS = "gifts", "ویترین هدایا"
+        CHALLENGE = "challenge", "چالش روز"
+
+    destination = models.CharField(max_length=16, choices=Destination.choices, blank=True, verbose_name="مقصد")
+    position = models.PositiveIntegerField(default=1, verbose_name="ترتیب نمایش")
     audience = models.CharField(
         max_length=16, choices=Audience.choices, default=Audience.ALL,
         verbose_name="ماهیت کاربر",
@@ -46,6 +56,7 @@ class Slider(ImageProcessingMixin, models.Model):
 
     class Meta:
         db_table = "setting_slider"
+        ordering = ["position", "pk"]
 
 
 #######################################
@@ -83,45 +94,6 @@ class City(models.Model):
     def __str__(self):
         return f"{self.name} ({self.province.name})"
 
-#######################################
-#######################################
-#######################################
-#######################################
-#######################################
-#######################################
-#######################################
-#######################################     Store
 
-#
-#
-#
-#######################################  Slider
-def setting__slider__store(request, item=None):
-    data = {
-        'audience': request.POST.get('audience', Slider.Audience.ALL),
-        'title': request.POST.get('title'),
-        'paragraph': request.POST.get('paragraph'),
-        'is_active': bool(request.POST.get('is_active')),
-    }
-
-    # ذخیره عکس اگر فرستاده شده باشه
-    if 'photo' in request.FILES:
-        data['photo'] = request.FILES['photo']
-
-    # ساخت یا آپدیت شیء Slider
-    if item is None:
-        item = Slider.objects.create(**data)
-    else:
-        for key, value in data.items():
-            setattr(item, key, value)
-        item.save()
-
-    return item
-
-
-#
-#
-#
-#######################################  Ad
 def setting__ad__store(request, item=None):
     pass

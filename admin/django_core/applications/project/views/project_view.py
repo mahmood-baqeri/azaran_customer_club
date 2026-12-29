@@ -5,8 +5,10 @@
 import logging
 
 from django.contrib import messages
-from django.core.paginator import Paginator
-from django.db.models import Q
+from applications.core import review_panel
+from applications.score.models import UserScore
+from ..panel import save_project, photo_fields
+from applications.user.member_panel import jalali
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -19,19 +21,8 @@ from applications.core.decorators import is_admin_required
 from applications.core.requiredAccess import RequiredAccess
 from applications.core.utils import response_msg
 
-from ..clean_data import (
-    attachment__clean__data,
-    colleague__clean__data,
-    project__clean__data,
-    reject__clean__data,
-)
-from ..forms import (
-    attachment__form,
-    colleague__form,
-    project__filters,
-    project__form,
-    reject__form,
-)
+from ..clean_data import attachment__clean__data, colleague__clean__data, reject__clean__data
+from ..forms import attachment__form, colleague__form
 from ..models import Project
 from ..repositories import (
     project__add_colleague,
@@ -40,7 +31,6 @@ from ..repositories import (
     project__reject,
     project__remove_attachment,
     project__remove_colleague,
-    project__store,
     project__upload_attachment,
 )
 from ..services import ProjectError
@@ -51,75 +41,23 @@ logger = logging.getLogger(__name__)
 # ═══════════════════════════════════════════════════════════
 # Filter helper
 # ═══════════════════════════════════════════════════════════
-def _filtered_projects_qs(request):
-    qs = (
-        Project.objects.exclude(status=Project.Status.DRAFT)
-        .select_related("user", "approved_by")
-        .prefetch_related("colleagues")
-    )
-
-    q = (request.GET.get("q") or "").strip()
-    if q:
-        cond = Q(title__icontains=q) | Q(address__icontains=q) | Q(owner_mobile__icontains=q)
-        if q.isdigit():
-            cond |= Q(id=int(q))
-        qs = qs.filter(cond)
-
-    status = (request.GET.get("status") or "").strip()
-    if status in dict(Project.Status.choices):
-        qs = qs.filter(status=status)
-
-    type_val = (request.GET.get("type") or "").strip()
-    if type_val in dict(Project.Type.choices):
-        qs = qs.filter(type=type_val)
-
-    cf = request.GET.get("created_from")
-    ct = request.GET.get("created_to")
-    if cf:
-        qs = qs.filter(created_at__date__gte=cf)
-    if ct:
-        qs = qs.filter(created_at__date__lte=ct)
-
-    sort = request.GET.get("sort", "desc")
-    return qs.order_by("created_at" if sort == "asc" else "-created_at")
+def _filtered_projects_qs(request, *, include_status=True):
+    rows = Project.objects.exclude(status="draft").select_related("user", "approved_by")
+    return review_panel.filtered(rows, request.GET, True, include_status=include_status)
 
 
-# ═══════════════════════════════════════════════════════════
-# LIST
-# ═══════════════════════════════════════════════════════════
 @is_admin_required
 def project_index(request):
     RequiredAccess(request, "ProjectRead")
-    qs = _filtered_projects_qs(request)
-
-    try:
-        count = int(request.GET.get("count", "20"))
-    except ValueError:
-        count = 20
-
-    paginator = Paginator(qs, count)
-    page = paginator.get_page(request.GET.get("page"))
-
-    data = {
-        "pageTitle": "پروژه‌ها",
-        "newUrl": reverse("project:project_create"),
-        "searchUrl": reverse("project:project_index"),
-        "exportUrl": reverse("project:project_export"),
-        "filters": project__filters(get_data=request.GET),
-        "searchCount": count,
-        "all": page,
-        "total": paginator.count,
-    }
-    return render(request, "pages/project/all_projects.html", {"data": data})
+    qs = _filtered_projects_qs(request, include_status=False)
+    context = review_panel.listing(request, qs, True)
+    return render(request, "pages/project/all_projects.html", context)
 
 
-# ═══════════════════════════════════════════════════════════
-# EXPORT
-# ═══════════════════════════════════════════════════════════
 @is_admin_required
 def project_export(request):
     RequiredAccess(request, "ProjectRead")
-    qs = _filtered_projects_qs(request)
+    qs = review_panel.scored(_filtered_projects_qs(request), True)
 
     wb = Workbook()
     ws = wb.active
@@ -132,7 +70,7 @@ def project_export(request):
         "اتصالات", "متراژ لوله", "تأییدکننده",
         "تاریخ ایجاد", "تاریخ اتمام",
     ]
-    ws.append(headers)
+    ws.append([*headers, "امتیاز"])
 
     head_font = Font(bold=True, color="FFFFFF")
     head_fill = PatternFill("solid", fgColor="4472C4")
@@ -154,8 +92,12 @@ def project_export(request):
             p.approved_by.full_name if p.approved_by else "",
             p.created_at.strftime("%Y-%m-%d %H:%M") if p.created_at else "",
             p.completion_at.strftime("%Y-%m-%d") if p.completion_at else "",
-        ])
+        ] + [p.points])
 
+    for row in ws.iter_rows(min_row=2):
+        for cell in row:
+            if cell.data_type == "f":
+                cell.data_type = "s"
     for col_cells in ws.columns:
         length = max(len(str(c.value or "")) for c in col_cells)
         ws.column_dimensions[col_cells[0].column_letter].width = min(max(length + 2, 10), 60)
@@ -175,121 +117,55 @@ def project_export(request):
 @is_admin_required
 def project_create(request):
     RequiredAccess(request, "ProjectCreate")
-
-    if request.method == "POST":
-        cleaned, errors = project__clean__data(request.POST)
-        if errors:
-            for e in errors:
-                response_msg(request, messages.ERROR, e)
-            return render(request, "pages/form.html", {
-                "data": {
-                    "pageTitle": "ایجاد پروژه",
-                    "backUrl": reverse("project:project_index"),
-                    "storeUrl": reverse("project:project_create"),
-                    "items": project__form(raw_data=request.POST),
-                }
-            })
-
-        try:
-            project = project__store(cleaned, user=request.user)
-        except ProjectError as e:
-            response_msg(request, messages.ERROR, str(e))
-            return render(request, "pages/form.html", {
-                "data": {
-                    "pageTitle": "ایجاد پروژه",
-                    "backUrl": reverse("project:project_index"),
-                    "storeUrl": reverse("project:project_create"),
-                    "items": project__form(raw_data=request.POST),
-                }
-            })
-
-        response_msg(request, messages.SUCCESS, "پروژه ایجاد شد. اکنون همکاران و پیوست‌ها را اضافه کنید.")
-        return redirect("project:project_detail", id=project.id)
-
-    return render(request, "pages/form.html", {
-        "data": {
-            "pageTitle": "ایجاد پروژه",
-            "backUrl": reverse("project:project_index"),
-            "storeUrl": reverse("project:project_create"),
-            "items": project__form(),
-        }
-    })
+    if request.method == "GET" and "member" in request.GET:
+        return review_panel.owner_results(request, True)
+    return _editor(request)
 
 
-# ═══════════════════════════════════════════════════════════
-# UPDATE
-# ═══════════════════════════════════════════════════════════
 @is_admin_required
 def project_update(request, id):
     RequiredAccess(request, "ProjectUpdate")
-    project = get_object_or_404(Project, id=id)
+    item = get_object_or_404(Project.objects.exclude(status="draft").select_related("user"), pk=id)
+    if item.status != "pending":
+        response_msg(request, messages.ERROR, "فقط موارد در انتظار قابل ویرایش هستند.")
+        return redirect("project:project_detail", id=id)
+    return _editor(request, item)
 
-    if project.status != Project.Status.PENDING:
-        response_msg(request, messages.ERROR, "فقط پروژه‌های در انتظار قابل ویرایش هستند")
-        return redirect("project:project_detail", id=project.id)
 
+def _editor(request, item=None):
+    error = ""
     if request.method == "POST":
-        cleaned, errors = project__clean__data(request.POST, current_project=project)
-        if errors:
-            for e in errors:
-                response_msg(request, messages.ERROR, e)
-            return render(request, "pages/form.html", {
-                "data": {
-                    "pageTitle": f"ویرایش «{project}»",
-                    "backUrl": reverse("project:project_detail", kwargs={"id": project.id}),
-                    "storeUrl": reverse("project:project_update", kwargs={"id": project.id}),
-                    "items": project__form(project=project, raw_data=request.POST),
-                }
-            })
-
         try:
-            project__store(cleaned, user=request.user, item=project)
-        except ProjectError as e:
-            response_msg(request, messages.ERROR, str(e))
-            return redirect("project:project_detail", id=project.id)
+            saved = save_project(request, item)
+        except (ProjectError, ValueError) as exc:
+            error = str(exc)
+        except Exception:
+            logger.exception("Saving project failed")
+            error = "ذخیره انجام نشد. اطلاعات و فایل‌ها را بررسی کنید."
+        else:
+            response_msg(request, messages.SUCCESS, "پروژه ذخیره شد.")
+            return redirect("project:project_detail", id=saved.pk)
+    context = dict(
+        is_project=True, item=item, values=request.POST if request.method == "POST" else item,
+        error=error, owner=review_panel.selected_owner(request.POST, True) if not item else None,
+        date_value=request.POST.get("completion_at", jalali(item.completion_at) if item else ""),
+    )
+    context["photos"] = photo_fields(item)
+    return render(request, "pages/review_panel/editor.html", context)
 
-        response_msg(request, messages.SUCCESS, "پروژه به‌روزرسانی شد")
-        return redirect("project:project_detail", id=project.id)
 
-    return render(request, "pages/form.html", {
-        "data": {
-            "pageTitle": f"ویرایش «{project}»",
-            "backUrl": reverse("project:project_detail", kwargs={"id": project.id}),
-            "storeUrl": reverse("project:project_update", kwargs={"id": project.id}),
-            "items": project__form(project=project),
-        }
-    })
-
-
-# ═══════════════════════════════════════════════════════════
-# DETAIL
-# ═══════════════════════════════════════════════════════════
 @is_admin_required
 def project_detail(request, id):
     RequiredAccess(request, "ProjectRead")
-    project = get_object_or_404(
-        Project.objects.exclude(status=Project.Status.DRAFT).select_related("user", "approved_by"),
-        id=id,
-    )
-    colleagues = project.colleagues.select_related("user").all()
-    attachments = project.attachments.all()
-
-    total_percent = project.colleagues.aggregate(t=__import__("django.db.models", fromlist=["Sum"]).Sum("percent"))["t"] or 0
-
-    return render(request, "pages/project/project_detail.html", {
-        "project": project,
-        "colleagues": colleagues,
-        "attachments": attachments,
-        "total_percent": total_percent,
-        "can_edit": project.status == Project.Status.PENDING,
-        "can_approve": project.status == Project.Status.PENDING,
-        "can_delete": project.status != Project.Status.APPROVED,
-    })
+    rows = Project.objects.exclude(status="draft").select_related("user", "approved_by")
+    item = get_object_or_404(review_panel.scored(rows, True), pk=id)
+    balance = UserScore.objects.filter(user_id=item.user_id).values_list("current_balance", flat=True).first() or 0
+    context = dict(item=item, balance=balance, is_project=True)
+    context["colleagues"] = item.colleagues.select_related("user")
+    context["attachments"] = item.attachments.all()
+    return render(request, "pages/project/project_detail.html", context)
 
 
-# ═══════════════════════════════════════════════════════════
-# DELETE
-# ═══════════════════════════════════════════════════════════
 @is_admin_required
 def project_delete(request, id):
     RequiredAccess(request, "ProjectDelete")
@@ -320,8 +196,9 @@ def project_approve_action(request, id):
         return redirect("project:project_detail", id=id)
 
     try:
-        project__approve(id, admin=request.user)
-    except ProjectError as e:
+        project__approve(id, admin=request.user, manual_points=review_panel.manual_score(request.POST),
+                         note=request.POST.get("reason", "").strip()[:2000])
+    except (ProjectError, ValueError) as e:
         response_msg(request, messages.ERROR, str(e))
         return redirect("project:project_detail", id=id)
     except Exception:
@@ -365,14 +242,14 @@ def project_reject_action(request, id):
 @is_admin_required
 def project_colleague_add(request, id):
     RequiredAccess(request, "ProjectUpdate")
-    project = get_object_or_404(Project, id=id)
+    project = get_object_or_404(Project, id=id, status="pending")
 
     if request.method == "POST":
         cleaned, errors = colleague__clean__data(request.POST)
         if errors:
             for e in errors:
                 response_msg(request, messages.ERROR, e)
-            return render(request, "pages/form.html", {
+            return render(request, "pages/review_panel/extra.html", {
                 "data": {
                     "pageTitle": f"افزودن همکار به «{project}»",
                     "backUrl": reverse("project:project_detail", kwargs={"id": project.id}),
@@ -385,14 +262,14 @@ def project_colleague_add(request, id):
             project__add_colleague(
                 project.id, cleaned["user_mobile"], cleaned["percent"], as_admin=True,
             )
-        except ProjectError as e:
+        except (ProjectError, ValueError) as e:
             response_msg(request, messages.ERROR, str(e))
             return redirect("project:project_detail", id=project.id)
 
         response_msg(request, messages.SUCCESS, "همکار اضافه شد")
         return redirect("project:project_detail", id=project.id)
 
-    return render(request, "pages/form.html", {
+    return render(request, "pages/review_panel/extra.html", {
         "data": {
             "pageTitle": f"افزودن همکار به «{project}»",
             "backUrl": reverse("project:project_detail", kwargs={"id": project.id}),
@@ -424,14 +301,14 @@ def project_colleague_delete(request, id, colleague_id):
 @is_admin_required
 def project_attachment_upload(request, id):
     RequiredAccess(request, "ProjectUpdate")
-    project = get_object_or_404(Project, id=id)
+    project = get_object_or_404(Project, id=id, status="pending")
 
     if request.method == "POST":
         cleaned, errors = attachment__clean__data(request.POST, request.FILES)
         if errors:
             for e in errors:
                 response_msg(request, messages.ERROR, e)
-            return render(request, "pages/form.html", {
+            return render(request, "pages/review_panel/extra.html", {
                 "data": {
                     "pageTitle": f"افزودن پیوست به «{project}»",
                     "backUrl": reverse("project:project_detail", kwargs={"id": project.id}),
@@ -441,6 +318,7 @@ def project_attachment_upload(request, id):
             })
 
         try:
+            review_panel.validate_upload(cleaned["file"], pdf=cleaned["file_type"] == "Invoice", limit=20)
             project__upload_attachment(
                 project.id, request.user,
                 file_type=cleaned["file_type"],
@@ -449,7 +327,7 @@ def project_attachment_upload(request, id):
                 mime_type=cleaned["mime_type"],
                 as_admin=True,
             )
-        except ProjectError as e:
+        except (ProjectError, ValueError) as e:
             response_msg(request, messages.ERROR, str(e))
             return redirect("project:project_detail", id=project.id)
         except Exception:
@@ -460,7 +338,7 @@ def project_attachment_upload(request, id):
         response_msg(request, messages.SUCCESS, "پیوست اضافه شد")
         return redirect("project:project_detail", id=project.id)
 
-    return render(request, "pages/form.html", {
+    return render(request, "pages/review_panel/extra.html", {
         "data": {
             "pageTitle": f"افزودن پیوست به «{project}»",
             "backUrl": reverse("project:project_detail", kwargs={"id": project.id}),

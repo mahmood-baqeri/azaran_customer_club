@@ -25,10 +25,19 @@ from ..clean_data import MOBILE_RE, manager__clean__data
 from ..forms import (                                                   # ← backend__ جدید
     backend__changePass,
     backend__profileForm,
-    manager__filters,
+
     manager__form,
 )
-from ..forms import manager__filters, manager__form
+from django.db import connection
+from applications.setting.models import City
+
+
+def _manager_fields(**kwargs):
+    fields = manager__form(**kwargs)
+    for field in fields:
+        if field["b"] == "province_city.html":
+            field["locations"] = list(City.objects.order_by("name").values("id", "name", "province_id"))
+    return fields
 from ..models import User
 from ..repositories import (
     manager__delete,
@@ -113,11 +122,15 @@ def _filtered_managers_qs(request):
         qs = qs.filter(is_mobile_verified=False)
 
     role_id = request.GET.get("role")
-    if role_id and str(role_id).isdigit():
-        try:
-            qs = qs.filter(role_ids__contains=[int(role_id)])
-        except Exception:
-            logger.warning("role filter failed for role=%s", role_id)
+    if role_id:
+        if not role_id.isdecimal() or len(role_id) > 18:
+            return qs.none()
+        rid = int(role_id)
+        if connection.features.supports_json_field_contains:
+            qs = qs.filter(role_ids__contains=[rid])
+        else:
+            matches = [pk for pk, ids in qs.values_list("pk", "role_ids") if rid in (ids or [])]
+            qs = qs.filter(pk__in=matches)
 
     sort = request.GET.get("sort", "desc")
     if sort == "asc":
@@ -145,7 +158,7 @@ def manager_index(request):
     except ValueError:
         count = 20
 
-    paginator = Paginator(qs, count)
+    paginator = Paginator(qs, max(1, min(count, 100)))
     page = paginator.get_page(request.GET.get("page"))
 
     # resolve roles in bulk
@@ -156,7 +169,7 @@ def manager_index(request):
         "newUrl": reverse("app_user:manager_create"),
         "searchUrl": reverse("app_user:manager_index"),
         "exportUrl": reverse("app_user:manager_export"),
-        "filters": manager__filters(get_data=request.GET),
+        "filters": Role.objects.all(),
         "searchCount": count,
         "all": page,
         "total": paginator.count,
@@ -245,12 +258,12 @@ def manager_create(request):
         if errors:
             for e in errors:
                 response_msg(request, messages.ERROR, e)
-            return render(request, "pages/form.html", {
+            return render(request, "pages/user/manager_form.html", {
                 "data": {
                     "pageTitle": "ایجاد مدیر جدید",
                     "backUrl": reverse("app_user:manager_index"),
                     "storeUrl": reverse("app_user:manager_create"),
-                    "items": manager__form(raw_data=request.POST),
+                    "items": _manager_fields(raw_data=request.POST),
                 }
             })
 
@@ -261,12 +274,12 @@ def manager_create(request):
         except Exception:
             logger.exception("manager_create failed")
             response_msg(request, messages.ERROR, "خطا در ذخیره مدیر")
-            return render(request, "pages/form.html", {
+            return render(request, "pages/user/manager_form.html", {
                 "data": {
                     "pageTitle": "ایجاد مدیر جدید",
                     "backUrl": reverse("app_user:manager_index"),
                     "storeUrl": reverse("app_user:manager_create"),
-                    "items": manager__form(raw_data=request.POST),
+                    "items": _manager_fields(raw_data=request.POST),
                 }
             })
 
@@ -276,12 +289,12 @@ def manager_create(request):
         response_msg(request, messages.SUCCESS, msg)
         return redirect("app_user:manager_index")
 
-    return render(request, "pages/form.html", {
+    return render(request, "pages/user/manager_form.html", {
         "data": {
             "pageTitle": "ایجاد مدیر جدید",
             "backUrl": reverse("app_user:manager_index"),
             "storeUrl": reverse("app_user:manager_create"),
-            "items": manager__form(),
+            "items": _manager_fields(),
         }
     })
 
@@ -302,12 +315,12 @@ def manager_update(request, id):
         if errors:
             for e in errors:
                 response_msg(request, messages.ERROR, e)
-            return render(request, "pages/form.html", {
+            return render(request, "pages/user/manager_form.html", {
                 "data": {
                     "pageTitle": f"ویرایش مدیر «{manager.full_name}»",
                     "backUrl": reverse("app_user:manager_detail", kwargs={"id": manager.id}),
                     "storeUrl": reverse("app_user:manager_update", kwargs={"id": manager.id}),
-                    "items": manager__form(manager=manager, raw_data=request.POST),
+                    "items": _manager_fields(manager=manager, raw_data=request.POST),
                 }
             })
 
@@ -321,12 +334,12 @@ def manager_update(request, id):
         response_msg(request, messages.SUCCESS, "اطلاعات مدیر به‌روزرسانی شد")
         return redirect("app_user:manager_detail", id=manager.id)
 
-    return render(request, "pages/form.html", {
+    return render(request, "pages/user/manager_form.html", {
         "data": {
             "pageTitle": f"ویرایش مدیر «{manager.full_name}»",
             "backUrl": reverse("app_user:manager_detail", kwargs={"id": manager.id}),
             "storeUrl": reverse("app_user:manager_update", kwargs={"id": manager.id}),
-            "items": manager__form(manager=manager),
+            "items": _manager_fields(manager=manager),
         }
     })
 
@@ -552,3 +565,4 @@ def manager_change_password(request):
             "items": backend__changePass(),
         }
     })
+

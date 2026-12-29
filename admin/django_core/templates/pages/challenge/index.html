@@ -1,131 +1,51 @@
-{% extends 'pages/challenge/base.html' %}
-{% block challenge_actions %}
-  {% if 'ChallengeUpdate' in adminAccess %}
-    <div class="d-flex flex-wrap gap-2">
-      <a class="btn btn-primary" href="{% url 'app_challenge:create' %}">تعریف چالش روز</a>
-      <a class="btn btn-outline-primary" href="{% url 'app_challenge:reward' %}">پاداش هفته</a>
-      <a class="btn btn-outline-primary" href="{% url 'app_challenge:attempts' %}">سوابق شرکت</a>
-    </div>
-  {% endif %}
-{% endblock %}
-{% block challenge_content %}
-  {% url 'app_challenge:index' as challenge_index %}
-  {% if editor %}
-    <section class="card custom-card border border-primary" id="challenge-editor" aria-labelledby="challenge-editor-title">
-      <div class="card-body">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-          <h5 id="challenge-editor-title" class="mb-0">افزودن {{ editor_plan.get_game_display }} · {{ editor_plan.get_weekday_display }}</h5>
-          <a class="btn btn-sm btn-outline-secondary" href="{{ challenge_index }}#challenge-day-{{ editor_plan.weekday }}">انصراف</a>
-        </div>
-        {% include 'pages/challenge/form.html' with form=editor form_action=editor_action %}
-      </div>
-    </section>
-  {% endif %}
-  <div class="card custom-card">
-    <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
-      <p class="mb-0 text-muted">نوع چالش هر روز مشخص است. آیتم‌های سؤال و پازل به ترتیب عدد نمایش داده می‌شوند.</p>
-      <span class="badge rounded-pill btn-primary">پاداش هفته: {{ reward.points|default_if_none:'۰' }} امتیاز</span>
-    </div>
-  </div>
-  {% for entry in days %}
-    <section class="card custom-card" id="challenge-day-{{ entry.day.value }}" aria-labelledby="challenge-heading-{{ entry.day.value }}">
-      <div class="card-body">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-          <div class="d-flex flex-wrap align-items-center gap-2">
-            <h5 id="challenge-heading-{{ entry.day.value }}" class="mb-0">{{ entry.day.label }}</h5>
-            {% if entry.plan %}
-              <span class="badge rounded-pill bg-light text-dark">{{ entry.plan.get_game_display }}</span>
-            {% endif %}
-          </div>
-          {% if 'ChallengeUpdate' in adminAccess and entry.plan %}
-            <div class="d-flex flex-wrap gap-2">
-              <a class="btn btn-sm btn-outline-secondary" href="{% url 'app_challenge:edit' entry.plan.pk %}">ویرایش چالش روز</a>
-              {% if entry.plan.has_item_bank %}
-                <a class="btn btn-sm btn-primary" href="{{ challenge_index }}?bank={{ entry.day.value }}#challenge-editor">افزودن {{ entry.plan.get_game_display }}</a>
-              {% endif %}
-            </div>
-          {% endif %}
-        </div>
-        {% if entry.plan.has_item_bank %}
-          <div class="mt-3" data-challenge-bank>
-            <div class="table-responsive" data-bank-rows>
-              {% include 'pages/challenge/bank_table.html' with bank=entry.bank %}
-            </div>
-            {% if 'ChallengeUpdate' in adminAccess %}
-              <p class="form-text mb-0" data-bank-message role="status" aria-live="polite"></p>
-            {% endif %}
-          </div>
-        {% elif entry.plan %}
-          <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
-            <span class="fw-semibold">{{ entry.plan.title }}</span>
-            {% include 'pages/challenge/status_badge.html' with item=entry.plan %}
-          </div>
-        {% else %}
-          <p class="text-muted mt-3 mb-0">نوع چالش این روز هنوز تعریف نشده است.</p>
-        {% endif %}
-        {% if entry.archived %}
-          <details class="mt-3">
-            <summary class="text-muted">آیتم‌های قبلی خارج از برنامهٔ این روز ({{ entry.archived|length }})</summary>
-            <ul class="mb-0">
-              {% for item in entry.archived %}
-                <li>{{ item.title }} · {{ item.get_game_display }}</li>
-              {% endfor %}
-            </ul>
-          </details>
-        {% endif %}
-      </div>
-    </section>
-  {% endfor %}
-  {% if 'ChallengeUpdate' in adminAccess %}
-    <script>
-      document.addEventListener('submit', async (event) => {
-        const form = event.target
-        const button = event.submitter
-        if (!form.matches('[data-bank-actions]') || !button || !window.fetch) return
-      
-        event.preventDefault()
-        const bank = form.closest('[data-challenge-bank]')
-        if (bank.getAttribute('aria-busy') === 'true') return
-        const data = new FormData(form)
-        data.set('operation', button.value)
-        const rows = bank.querySelector('[data-bank-rows]')
-        const feedback = bank.querySelector('[data-bank-message]')
-        const itemId = form.dataset.itemId
-        const buttons = Array.from(rows.querySelectorAll('button:not(:disabled)'))
-        bank.setAttribute('aria-busy', 'true')
-        buttons.forEach((control) => {
-          control.disabled = true
-        })
-        feedback.textContent = 'در حال ذخیره…'
-        feedback.classList.remove('text-danger')
-      
-        try {
-          const response = await fetch(form.action, {
-            method: 'POST',
-            body: data,
-            headers: { Accept: 'application/json' }
-          })
-          if (response.redirected) {
-            window.location.assign(response.url)
-            return
-          }
-          const result = await response.json()
-          if (!response.ok) throw new Error(result.message || 'ذخیره انجام نشد.')
-          rows.innerHTML = result.html
-          feedback.textContent = result.message
-          const updated = rows.querySelector(`[data-item-id="${itemId}"]`)
-          const matching = updated?.querySelector(`button[value="${button.value}"]:not(:disabled)`)
-          ;(matching || updated?.querySelector('button:not(:disabled)'))?.focus()
-        } catch (error) {
-          feedback.textContent = error instanceof SyntaxError ? 'ذخیره انجام نشد. دوباره تلاش کنید.' : error.message || 'ذخیره انجام نشد.'
-          feedback.classList.add('text-danger')
-        } finally {
-          bank.removeAttribute('aria-busy')
-          buttons.forEach((control) => {
-            control.disabled = false
-          })
-        }
-      })
-    </script>
-  {% endif %}
+{% extends "pages/challenge/base.html" %}
+{% block challenge %}
+{% if editor %}{% include "pages/challenge/form.html" with form=editor form_action=editor_action challenge=editor_plan adding=True %}{% endif %}
+<div class="row cw-wrap"><h1>چالش‌های روزانه</h1>
+{% if 'ChallengeUpdate' in adminAccess %}
+<a class="btn cw-push" data-editor href="{% url 'app_challenge:reward' %}" data-num>پاداش ۷ روز · {{ reward.points|default_if_none:"۰" }} امتیاز</a>
+<a class="btn" href="{% url 'app_challenge:attempts' %}">سوابق شرکت</a>{% endif %}</div>
+<p>در چرخهٔ هفتگی، هر شنبه کارت فعال بعدی نمایش داده می‌شود. در حالت شخصی، نوبت هر عضو به سابقهٔ او بستگی دارد.</p>
+{% if selected %}
+<nav class="tabs">{% for row in days %}{% if row.plan.has_item_bank %}<a class="{% if row == selected %}on{% endif %}" href="{{ home }}?day={{ row.day.value }}">{{ row.day.label }} · {{ row.plan.title }}</a>{% endif %}{% endfor %}<a href="{{ home }}">همه چالش‌ها</a></nav>
+<section class="box inside cw-cycle">
+<div class="row cw-wrap"><b data-num>{{ selected.day.label }} · {{ selected.count }} محتوای فعال</b>
+<span class="tag good">{% if selected.weekly %}چرخهٔ هفتگی{% else %}ترتیب شخصی{% endif %}</span>
+{% if 'ChallengeUpdate' in adminAccess %}
+<form class="cw-push" action="{% url 'app_challenge:cycle' selected.plan.pk %}" method="post" data-confirm="چرخهٔ مشترک همه اعضا از اولین کارت فعال این هفته آغاز شود؟">{% csrf_token %}<input type="hidden" name="mode" value="weekly"><button>{% if selected.weekly %}شروع دوباره از اول{% else %}فعال‌سازی چرخهٔ هفتگی{% endif %}</button></form>
+{% if selected.weekly and selected.plan.game != 'treasure' %}<form action="{% url 'app_challenge:cycle' selected.plan.pk %}" method="post" data-confirm="نمایش بر اساس سوابق هر عضو انجام شود؟">{% csrf_token %}<input type="hidden" name="mode" value="personal"><button>بازگشت به ترتیب شخصی</button></form>{% endif %}
+{% endif %}
+{% if selected.current %}<button class="primary" data-open="demo-{{ selected.current.pk }}">نمای کاربر</button>{% endif %}</div>
+{% if not selected.weekly %}<small>پیش‌نمایش بر اساس عضوی است که هنوز کارتی انجام نداده و هر هفته یک کارت را تمام می‌کند.</small>{% endif %}
+{% endif %}
+<div class="bar"><a class="btn {% if not offset %}primary{% endif %}" href="{% querystring week=None bank=None %}">هفته جاری</a>
+{% if offset %}<a class="btn" href="{% querystring week=previous bank=None %}">هفته قبل</a>{% endif %}
+{% if offset < 520 %}<a class="btn" href="{% querystring week=following bank=None %}">پیش‌نمایش هفته بعد</a>{% endif %}
+{% if offset %}<b data-num>{{ offset }} هفته بعد</b>{% endif %}
+{% if selected and 'ChallengeUpdate' in adminAccess %}
+{% if selected.plan.game == 'puzzle' %}<button data-open="puzzles">بارگذاری گروهی تصاویر</button>{% endif %}
+<a class="btn primary" data-editor href="{{ home }}?bank={{ selected.day.value }}#challenge-editor">＋ افزودن {% if selected.plan.game == 'treasure' %}سری{% else %}کارت{% endif %}</a>
+{% endif %}</div>
+{% if selected %}
+</section>
+{% if selected.plan.game == 'puzzle' and 'ChallengeUpdate' in adminAccess %}
+<dialog id="puzzles"><form method="post" action="{% url 'app_challenge:bulk' selected.plan.pk %}" enctype="multipart/form-data" data-confirm="تصاویر انتخاب‌شده با روش مشخص‌شده ذخیره و فعال شوند؟">
+{% csrf_token %}<div class="head"><h2>بارگذاری تصاویر محصول</h2><button type="button" class="close" data-close>×</button></div>
+<div class="inside"><label>حداکثر ۱۰ تصویر، هر کدام تا ۵ مگابایت<input type="file" name="images" multiple required accept="image/jpeg,image/png,image/webp"></label>
+<label>روش ذخیره<select name="mode"><option value="append">افزودن به انتهای فهرست</option><option value="replace">جایگزینی از کارت اول به تعداد تصاویر</option></select></label><small>جایگزینی تصویر، سابقهٔ انجام آن کارت را پاک نمی‌کند.</small><ol></ol></div><footer><button class="primary">ذخیره تصاویر</button></footer></form></dialog>
+{% endif %}
+{% include "pages/challenge/bank_table.html" with bank=selected.bank current=selected.current %}
+{% else %}
+<div class="box cw-week"><table><thead><tr><th>روز</th><th>چالش</th><th>محتوای نوبت انتخابی</th><th>نوبت</th><th></th></tr></thead>
+<tbody>{% for row in days %}<tr id="challenge-day-{{ row.day.value }}"><td>{{ row.day.label }}</td>
+<td>{{ row.plan.title|default:"تعریف نشده" }}{% if row.plan.has_item_bank %}<small>{% if row.weekly %}چرخهٔ هفتگی{% else %}ترتیب شخصی{% endif %}</small>{% endif %}</td>
+<td>{% if row.current %}<button class="link cw-content" data-open="demo-{{ row.current.pk }}">{% if row.current.config.image %}<img class="avatar" src="{{ row.current.config.image }}" alt="">{% endif %}{{ row.current.config.question|default:row.current.title|truncatechars:45 }}</button>{% elif row.exhausted %}پایان کارت‌های این روز{% else %}<span class="tag wait">غیرفعال</span>{% endif %}</td>
+<td>{% if row.current %}<span class="tag" data-num>{{ row.number }} از {{ row.count }}</span>{% else %}—{% endif %}</td>
+<td><div class="row cw-wrap">{% if row.plan.has_item_bank %}
+<a class="link" href="{{ home }}?day={{ row.day.value }}&amp;week={{ offset }}">مدیریت کارت‌ها</a>
+{% if 'ChallengeUpdate' in adminAccess %}<a class="link" data-editor href="{{ home }}?bank={{ row.day.value }}#challenge-editor">＋ افزودن</a>{% endif %}
+{% elif 'ChallengeUpdate' in adminAccess %}{% if row.plan %}<a data-editor class="link" href="{% url 'app_challenge:edit' row.plan.pk %}">مدیریت محتوا</a>{% else %}<a data-editor class="link" href="{% url 'app_challenge:create' %}?day={{ row.day.value }}">＋ تعریف چالش</a>{% endif %}{% endif %}</div></td></tr>
+{% endfor %}</tbody></table></div>
+{% for row in days %}{% if row.current %}{% include "pages/challenge/preview.html" with card=row.current %}{% endif %}{% endfor %}
+{% endif %}
 {% endblock %}

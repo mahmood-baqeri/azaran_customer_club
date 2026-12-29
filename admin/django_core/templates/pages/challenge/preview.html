@@ -1,0 +1,13 @@
+<dialog id="demo-{{ card.pk }}" class="cw-demo" data-game="{{ card.game }}" data-tries="{{ card.config.tries }}" data-reward="{{ card.reward }}">
+<div class="head"><h2>{{ card.title }} · نمای کاربر</h2><button class="close" data-close aria-label="بستن">×</button></div>
+<div class="inside"><small>پیش‌نمایش آزمایشی · امتیاز و سابقه‌ای ثبت نمی‌شود.</small>
+<p>{{ card.description }}</p>
+{% if card.game == "quiz" %}<h3>{{ card.config.question }}</h3>
+{% for answer in card.config.options %}<button class="cw-option" data-answer="{% if forloop.counter0 == card.config.correct %}yes{% endif %}">{{ answer }}</button>{% endfor %}
+{% elif card.game == "puzzle" %}<img class="cw-image" src="{{ card.config.image }}" alt="{{ card.title }}"><p data-num>تصویر هدف پازل · {{ card.config.seconds }} ثانیه</p>
+{% elif card.game == "treasure" %}<div class="cw-tiles">{% for tile in card.config.tiles %}<button data-pick><img src="{{ tile.image }}" alt="{{ tile.label }}"><small>{{ tile.label }}</small></button>{% endfor %}</div>
+{% elif card.game == "attendance" %}<button class="primary" data-play>ثبت حضور آزمایشی</button>
+{% else %}{% for prize in card.config.prizes %}<div class="line" data-num data-prize="{{ prize.points }}" data-weight="{{ prize.weight }}">{{ prize.points }} امتیاز · وزن {{ prize.weight }}</div>{% endfor %}
+{% if card.game == "box" %}<div class="cw-tiles">{% for n in "123456789012" %}{% if forloop.counter <= card.config.boxes %}<button data-play data-num>جعبه {{ forloop.counter }}</button>{% endif %}{% endfor %}</div>{% else %}<button class="primary" data-play>چرخاندن آزمایشی</button>{% endif %}
+{% endif %}
+<p class="cw-result" role="status"></p></div><footer><button data-close>بازگشت</button></footer></dialog>

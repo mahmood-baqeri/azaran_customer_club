@@ -20,7 +20,8 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from django.utils import timezone
 from ..clean_data import gift__clean__data
-from ..forms import gift__form
+from applications.core.review_panel import validate_upload
+from django.conf import settings
 from ..models import Gift
 from ..repositories import gift__store
 
@@ -68,11 +69,11 @@ def gift_index(request):
     except ValueError:
         count = 10
 
-    paginator = Paginator(qs, count)
+    paginator = Paginator(qs, max(1, min(100, count)))
     page = paginator.get_page(request.GET.get("page"))
 
     data = {
-        "pageTitle": "لیست هدایا",
+        "pageTitle": "ویترین هدایا",
         "newUrl": reverse("app_gift:gift_create"),
         "searchUrl": reverse("app_gift:gift_index"),
         "exportUrl": reverse("app_gift:gift_export"),   # ← جدید
@@ -83,9 +84,9 @@ def gift_index(request):
         "theFilterItems": list(Gift.ForUser.choices),
         "filter": filter_val,
         "all": page,
-        "total": qs.count(),
+        "total": paginator.count,
     }
-    return render(request, "pages/gift/all_gifts.html", {"data": data})
+    return render(request, "pages/gift/all_gifts.html", {"data": data, "page": page})
 
 
 # ═══════════════════════════════════════════════════════════
@@ -125,6 +126,9 @@ def gift_export(request):
         ])
 
     for col_cells in ws.columns:
+        for cell in col_cells:
+            if cell.data_type == "f":
+                cell.data_type = "s"
         length = max(len(str(c.value or "")) for c in col_cells)
         ws.column_dimensions[col_cells[0].column_letter].width = min(max(length + 2, 10), 60)
 
@@ -143,102 +147,45 @@ def gift_export(request):
 @is_admin_required
 def gift_create(request):
     RequiredAccess(request, "GiftCreate")
-
-    if request.method == "POST":
-        cleaned, errors = gift__clean__data(request.POST)
-
-        if errors:
-            for err in errors:
-                response_msg(request, messages.ERROR, err)
-            return render(request, "pages/form.html", {
-                "data": {
-                    "pageTitle": "ایجاد هدیه جدید",
-                    "backUrl": reverse("app_gift:gift_index"),
-                    "storeUrl": reverse("app_gift:gift_create"),
-                    "items": gift__form(raw_data=request.POST),
-                }
-            })
-
-        try:
-            gift__store(request, cleaned=cleaned)
-        except Exception:
-            logger.exception("gift_create failed")
-            response_msg(request, messages.ERROR, "خطا در ذخیره هدیه")
-            return render(request, "pages/form.html", {
-                "data": {
-                    "pageTitle": "ایجاد هدیه جدید",
-                    "backUrl": reverse("app_gift:gift_index"),
-                    "storeUrl": reverse("app_gift:gift_create"),
-                    "items": gift__form(raw_data=request.POST),
-                }
-            })
-
-        response_msg(request, messages.SUCCESS, "هدیه با موفقیت ایجاد شد")
-        return redirect("app_gift:gift_index")
-
-    return render(request, "pages/form.html", {
-        "data": {
-            "pageTitle": "ایجاد هدیه جدید",
-            "backUrl": reverse("app_gift:gift_index"),
-            "storeUrl": reverse("app_gift:gift_create"),
-            "items": gift__form(),
-        }
-    })
+    return _editor(request)
 
 
-# ═══════════════════════════════════════════════════════════
-# UPDATE
-# ═══════════════════════════════════════════════════════════
 @is_admin_required
 def gift_update(request, id):
     RequiredAccess(request, "GiftUpdate")
-    gift = get_object_or_404(Gift, id=id)
+    return _editor(request, get_object_or_404(Gift, pk=id))
 
+
+def _editor(request, gift=None):
+    errors = []
+    values = gift or {"is_active": True, "stock": 0}
     if request.method == "POST":
-        cleaned, errors = gift__clean__data(request.POST)
-
-        if errors:
-            for err in errors:
-                response_msg(request, messages.ERROR, err)
-            return render(request, "pages/form.html", {
-                "data": {
-                    "pageTitle": "ویرایش هدیه",
-                    "backUrl": reverse("app_gift:gift_index"),
-                    "storeUrl": reverse("app_gift:gift_update", kwargs={"id": gift.id}),
-                    "items": gift__form(gift=gift, raw_data=request.POST),
-                }
-            })
-
-        try:
-            gift__store(request, cleaned=cleaned, item=gift)
-        except Exception:
-            logger.exception("gift_update failed id=%s", id)
-            response_msg(request, messages.ERROR, "خطا در ذخیره هدیه")
-            return render(request, "pages/form.html", {
-                "data": {
-                    "pageTitle": "ویرایش هدیه",
-                    "backUrl": reverse("app_gift:gift_index"),
-                    "storeUrl": reverse("app_gift:gift_update", kwargs={"id": gift.id}),
-                    "items": gift__form(gift=gift, raw_data=request.POST),
-                }
-            })
-
-        response_msg(request, messages.SUCCESS, "هدیه با موفقیت به‌روزرسانی شد")
-        return redirect("app_gift:gift_index")
-
-    return render(request, "pages/form.html", {
-        "data": {
-            "pageTitle": "ویرایش هدیه",
-            "backUrl": reverse("app_gift:gift_index"),
-            "storeUrl": reverse("app_gift:gift_update", kwargs={"id": gift.id}),
-            "items": gift__form(gift=gift),
-        }
+        values = request.POST
+        cleaned, errors = gift__clean__data(values)
+        if gift and (values.get("version") != gift.updated_at.isoformat()
+                     or values.get("original_stock") != str(gift.stock)):
+            response_msg(request, messages.ERROR, "موجودی یا اطلاعات هدیه تغییر کرده است. مقادیر تازه را بررسی کنید.")
+            return redirect("app_gift:gift_update", id=gift.pk)
+        if not errors:
+            try:
+                for key in ("photo", "gallery"):
+                    for upload in request.FILES.getlist(key):
+                        validate_upload(upload, limit=5)
+                gift__store(request, cleaned, item=gift)
+            except ValueError as exc:
+                errors.append(str(exc))
+            except Exception:
+                logger.exception("gift store failed")
+                errors.append("ذخیره هدیه انجام نشد.")
+            else:
+                response_msg(request, messages.SUCCESS, "هدیه ذخیره شد.")
+                return redirect("app_gift:gift_index")
+    return render(request, "pages/gift/editor.html", {
+        "gift": gift, "values": values, "errors": errors, "media": settings.MEDIA_URL,
+        "choices": Gift.ForUser.choices, "data": {"pageTitle": "ویترین هدایا"},
     })
 
 
-# ═══════════════════════════════════════════════════════════
-# DELETE
-# ═══════════════════════════════════════════════════════════
 @is_admin_required
 def gift_delete(request, id):
     RequiredAccess(request, "GiftDelete")
@@ -249,7 +196,7 @@ def gift_delete(request, id):
     gift = get_object_or_404(Gift, id=id)
     if gift.orders.exists():
         response_msg(request, messages.ERROR, "این هدیه دارای سفارش است و قابل حذف نیست")
-        return redirect_back(request)
+        return redirect("app_gift:gift_index")
 
     gift.delete()
     response_msg(request, messages.SUCCESS, "هدیه با موفقیت حذف شد")
@@ -261,6 +208,7 @@ def gift_delete(request, id):
 # ═══════════════════════════════════════════════════════════
 @is_admin_required
 def remove_attachment(request):
+    RequiredAccess(request, "GiftUpdate")
     if request.method != "POST":
         return JsonResponse({"data": "درخواست نامعتبر"}, status=400)
 

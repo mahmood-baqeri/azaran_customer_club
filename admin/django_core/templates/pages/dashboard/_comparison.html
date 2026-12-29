@@ -1,0 +1,16 @@
+<article class="box pair26">
+  <div class="r26 h26"><div>پروژه <small>مجریان</small></div><div>فاکتور <small>فروشندگان</small></div></div>
+  <div class="period26"><small>بازه نرخ ثبت و زمان تأیید</small>
+    <select class="pick" name="period" aria-label="بازه نرخ ثبت و زمان تأیید"><option value="30">۳۰ روز اخیر</option><option value="7" {% if data.windows.period == 7 %}selected{% endif %}>۷ روز اخیر</option></select>
+  </div>
+  <div class="r26 rate26">
+    <div><span>نرخ ثبت</span><div class="ratio27"><button type="button" title="روش محاسبه" data-detail="project">{{ p.rate }}٪</button><small>{{ p.recent }} از {{ m.executives }} نفر فعال</small></div></div>
+    <div><span>نرخ ثبت</span><div class="ratio27"><button type="button" title="روش محاسبه" data-detail="factor">{{ f.rate }}٪</button><small>{{ f.recent }} از {{ m.sellers }} نفر فعال</small></div></div>
+  </div>
+  <div class="r26 members27"><div><span>اعضای دارای پروژه در کل دوره</span><b>{{ p.authors }}</b></div><div><span>اعضای دارای فاکتور در کل دوره</span><b>{{ f.authors }}</b></div></div>
+  <div class="r26"><div><span>میانگین زمان تأیید</span><b>{% if p.days != None %}{{ p.days }} روز{% else %}—{% endif %}</b></div><div><span>میانگین زمان تأیید</span><b>{% if f.days != None %}{{ f.days }} روز{% else %}—{% endif %}</b></div></div>
+  <div class="period26 status28"><small>وضعیت بررسی در کل دوره</small></div>
+  <div class="r26"><div><span>تأییدشده</span><b>{{ p.approved }}</b></div><div><span>تأییدشده</span><b>{{ f.approved }}</b></div></div>
+  <div class="r26"><div><span>ردشده</span><b>{{ p.rejected }}</b></div><div><span>ردشده</span><b>{{ f.rejected }}</b></div></div>
+  <div class="r26 links26"><div>{% if 'ProjectRead' in adminAccess %}<a href="{% url 'project:project_index' %}">مشاهده پروژه‌ها ‹</a>{% endif %}</div><div><button type="button" data-detail="invoices">جزئیات گزارش فاکتور ‹</button></div></div>
+</article>

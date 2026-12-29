@@ -20,7 +20,7 @@ from applications.core.requiredAccess import RequiredAccess
 from applications.core.utils import response_msg
 
 from ..clean_data import category__clean__data
-from ..forms import category__filters, category__form
+
 from ..models import Category
 from ..repositories import (
     category__delete,
@@ -73,7 +73,7 @@ def category_index(request):
     except ValueError:
         count = 20
 
-    paginator = Paginator(qs, count)
+    paginator = Paginator(qs, max(1, min(100, count)))
     page = paginator.get_page(request.GET.get("page"))
 
     data = {
@@ -81,12 +81,12 @@ def category_index(request):
         "newUrl": reverse("app_faq:category_create"),
         "searchUrl": reverse("app_faq:category_index"),
         "exportUrl": reverse("app_faq:category_export"),
-        "filters": category__filters(get_data=request.GET),
+
         "searchCount": count,
         "all": page,
         "total": paginator.count,
     }
-    return render(request, "pages/faq/all_categories.html", {"data": data})
+    return render(request, "pages/faq/all_categories.html", {"data": data, "page": page})
 
 
 # ═══════════════════════════════════════════════════════════
@@ -122,6 +122,9 @@ def category_export(request):
         ])
 
     for col_cells in ws.columns:
+        for cell in col_cells:
+            if cell.data_type == "f":
+                cell.data_type = "s"
         length = max(len(str(c.value or "")) for c in col_cells)
         ws.column_dimensions[col_cells[0].column_letter].width = min(max(length + 2, 10), 60)
 
@@ -140,93 +143,28 @@ def category_export(request):
 @is_admin_required
 def category_create(request):
     RequiredAccess(request, "FaqCreate")
-
-    if request.method == "POST":
-        cleaned, errors = category__clean__data(request.POST)
-        if errors:
-            for e in errors:
-                response_msg(request, messages.ERROR, e)
-            return render(request, "pages/form.html", {
-                "data": {
-                    "pageTitle": "ایجاد دسته‌بندی",
-                    "backUrl": reverse("app_faq:category_index"),
-                    "storeUrl": reverse("app_faq:category_create"),
-                    "items": category__form(raw_data=request.POST),
-                }
-            })
-
-        try:
-            category__store(cleaned=cleaned)
-        except Exception:
-            logger.exception("category_create failed")
-            response_msg(request, messages.ERROR, "خطا در ذخیره دسته‌بندی")
-            return render(request, "pages/form.html", {
-                "data": {
-                    "pageTitle": "ایجاد دسته‌بندی",
-                    "backUrl": reverse("app_faq:category_index"),
-                    "storeUrl": reverse("app_faq:category_create"),
-                    "items": category__form(raw_data=request.POST),
-                }
-            })
-
-        response_msg(request, messages.SUCCESS, "دسته‌بندی ایجاد شد")
-        return redirect("app_faq:category_index")
-
-    return render(request, "pages/form.html", {
-        "data": {
-            "pageTitle": "ایجاد دسته‌بندی",
-            "backUrl": reverse("app_faq:category_index"),
-            "storeUrl": reverse("app_faq:category_create"),
-            "items": category__form(),
-        }
-    })
+    return _editor(request)
 
 
-# ═══════════════════════════════════════════════════════════
-# UPDATE
-# ═══════════════════════════════════════════════════════════
 @is_admin_required
 def category_update(request, id):
     RequiredAccess(request, "FaqUpdate")
-    category = get_object_or_404(Category, id=id)
+    return _editor(request, get_object_or_404(Category, pk=id))
 
+
+def _editor(request, item=None):
+    errors = []
+    values = item or {"is_active": True}
     if request.method == "POST":
-        cleaned, errors = category__clean__data(request.POST, current_category=category)
-        if errors:
-            for e in errors:
-                response_msg(request, messages.ERROR, e)
-            return render(request, "pages/form.html", {
-                "data": {
-                    "pageTitle": f"ویرایش «{category.title}»",
-                    "backUrl": reverse("app_faq:category_index"),
-                    "storeUrl": reverse("app_faq:category_update", kwargs={"id": category.id}),
-                    "items": category__form(category=category, raw_data=request.POST),
-                }
-            })
-
-        try:
-            category__store(cleaned=cleaned, item=category)
-        except Exception:
-            logger.exception("category_update failed id=%s", id)
-            response_msg(request, messages.ERROR, "خطا در ذخیره تغییرات")
+        values = request.POST
+        cleaned, errors = category__clean__data(values, current_category=item)
+        if not errors:
+            category__store(cleaned, item=item)
+            response_msg(request, messages.SUCCESS, "دسته‌بندی ذخیره شد.")
             return redirect("app_faq:category_index")
-
-        response_msg(request, messages.SUCCESS, "دسته‌بندی به‌روزرسانی شد")
-        return redirect("app_faq:category_index")
-
-    return render(request, "pages/form.html", {
-        "data": {
-            "pageTitle": f"ویرایش «{category.title}»",
-            "backUrl": reverse("app_faq:category_index"),
-            "storeUrl": reverse("app_faq:category_update", kwargs={"id": category.id}),
-            "items": category__form(category=category),
-        }
-    })
+    return render(request, "pages/faq/category_editor.html", {"values": values, "errors": errors, "item": item})
 
 
-# ═══════════════════════════════════════════════════════════
-# DELETE
-# ═══════════════════════════════════════════════════════════
 @is_admin_required
 def category_delete(request, id):
     RequiredAccess(request, "FaqDelete")

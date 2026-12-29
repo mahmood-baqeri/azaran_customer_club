@@ -1,0 +1,51 @@
+{% extends "pages/user/base.html" %}
+{% block title %}دعوت از همکاران{% endblock %}
+{% block panel %}
+<h1>دعوت از همکاران</h1>
+<p>ثبت‌نام با کد معرف و پیگیری تأیید مدارک شغلی همکاران</p>
+<form class="bar" method="get" role="search">
+  <input type="search" name="q" value="{{ query }}" maxlength="100" data-search
+         aria-label="جست‌وجوی دعوت‌ها" placeholder="جست‌وجوی نام معرف، کد معرف، موبایل یا نام همکار…">
+  <input type="hidden" name="status" value="{{ state }}">
+</form>
+<nav class="tabs" aria-label="وضعیت مدرک">
+  {% for key,title in tabs %}
+    <a href="{% querystring status=key page=None %}" {% if state == key %}class="on" aria-current="page"{% endif %}>{{ title }}</a>
+  {% endfor %}
+</nav>
+<div class="box">
+  <table>
+    <thead><tr><th>معرف</th><th>کد معرف</th><th>همکار معرفی‌شده</th><th>وضعیت مدرک</th><th>امتیاز دعوت</th><th></th></tr></thead>
+    <tbody>
+    {% for row in page %}
+      <tr>
+        <td>{{ row.inviter.full_name }}</td>
+        <td><bdi dir="ltr" data-num>{{ row.inviter.referral_code|default:"—" }}</bdi></td>
+        <td>{{ row.invited_user.full_name }}</td>
+        <td>
+          {% if row.doc_state == "approved" %}<span class="tag good">تأیید شده</span>
+          {% elif row.doc_state == "pending" %}<span class="tag wait">در انتظار بررسی</span>
+          {% else %}<span class="tag bad">نیازمند پیگیری</span>{% endif %}
+        </td>
+        <td>
+          {% if row.doc_state != "approved" %}—
+          {% elif row.awarded != None %}<span data-num>{{ row.awarded }}</span>
+          {% elif row.is_rewarded %}ثبت شده
+          {% elif default_points != None %}<span data-num>{{ default_points }}</span> <small>طبق قاعده، واریز نشده</small>
+          {% else %}—{% endif %}
+        </td>
+        <td>
+          {% if row.has_documents %}
+            <a class="link" href="{% url 'app_user:certificates' %}?status=all&amp;member={{ row.invited_user_id }}">مشاهده مدرک</a>
+          {% else %}<small>مدرکی بارگذاری نشده</small>{% endif %}
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6">{% if query or state != "all" %}دعوتی با این مشخصات پیدا نشد.{% else %}هنوز ثبت‌نامی با کد معرف انجام نشده است.{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "pages/user/_pager.html" with unit="ثبت‌نام با معرف" %}
+<small>امتیاز دعوت پس از تأیید حداقل یک مدرک شغلی همکار نمایش داده می‌شود. مشاهدهٔ این گزارش تغییری در موجودی اعضا ایجاد نمی‌کند.</small>
+{% endblock %}

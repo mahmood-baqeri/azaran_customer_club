@@ -4,9 +4,13 @@
 
 from django.urls import path
 from ..view import user_view
+from .. import member_panel, referrals
 
 
 urlpatterns = [
+    path("referrals/", referrals.index, name="referrals"),
+    path("certificates/", member_panel.certificates, name="certificates"),
+    path("cities/", member_panel.cities, name="member_cities"),
     path("", user_view.user_index, name="user_index"),
     path("create/", user_view.user_create, name="user_create"),
     path("export/", user_view.user_export, name="user_export"),

@@ -1,0 +1,38 @@
+{% extends "pages/score/base.html" %}
+{% block panel %}
+<h1>{{ title }}</h1>
+<p>{% if kind == 'log' %}سوابق کسب، خرج و اصلاح امتیاز به تفکیک عضو و منبع{% elif kind == 'rule' %}نحوه تخصیص امتیاز در باشگاه{% else %}مانده برابر است با کل امتیاز کسب‌شده پس از اصلاحات، منهای امتیاز خرج‌شده.{% endif %}</p>
+<div class="bar">
+<input type="search" data-search aria-label="جست‌وجو" value="{{ params.q }}" placeholder="{% if kind == 'log' %}نام، موبایل، کد عضو، شناسه تراکنش یا شرح…{% elif kind == 'rule' %}نام فعالیت یا کد قاعده…{% else %}نام، موبایل، شناسه یا کد عضو…{% endif %}">
+<button data-open="score-filters">فیلترها</button>
+{% if page.paginator.count %}<a class="btn primary" href="{{ export_url }}{% querystring page=None %}">خروجی اکسل</a>{% else %}<button disabled>خروجی اکسل</button>{% endif %}
+{% if kind == 'rule' and 'ScoreRuleCreate' in adminAccess %}<a data-editor class="btn" href="{% url 'app_score:rule_create' %}">＋ افزودن قاعده</a>{% endif %}
+</div>
+{% if kind == 'log' %}
+<nav class="tabs">{% for key,label in tabs %}<a href="{% querystring tab=key page=None filter2=None %}" class="{% if tab == key %}on{% endif %}">{{ label }}</a>{% endfor %}
+{% if params.user and 'UserScoreRead' in adminAccess %}<a class="back-list" href="{% url 'app_score:user_score_index' %}?{{ params.back|urlencode:'=&%' }}">بازگشت به امتیازات کاربران</a>{% endif %}
+</nav>
+{% endif %}
+{% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+<div class="row score-line">
+<span class="tag score-info" data-num>{{ page.paginator.count }} {% if kind == "log" %}تراکنش{% elif kind == 'rule' %}قاعده{% else %}عضو{% endif %}</span>
+{% for chip in chips %}<span class="tag score-info" data-num>{{ chip }}</span>{% endfor %}
+{% if chips or params.q or error %}<a href="{{ index }}">پاک کردن فیلترها</a>{% endif %}
+<small>خروجی اکسل شامل همهٔ نتایج فیلترشده است.</small>
+</div>
+<div class="box">
+<table class="score-table">
+{% block rows %}{% endblock %}
+</table>
+{% include "pages/user/_pager.html" with unit="مورد" %}
+</div>
+{% if missing %}
+<div class="note">برای این فعالیت‌ها هنوز قاعده‌ای ثبت نشده است.
+{% for code,label in missing %}<div class="line">{{ label }}{% if 'ScoreRuleCreate' in adminAccess %}<a data-editor href="{% url 'app_score:rule_create' %}?code={{ code }}">تعریف قاعده</a>{% endif %}</div>{% endfor %}
+</div>
+{% endif %}
+{% if kind == 'rule' and 'ScoreRuleCreate' in adminAccess %}
+<form method="post" class="section" action="{% url 'app_score:rule_seed_defaults' %}" data-confirm="قواعد پیش‌فرضی که هنوز وجود ندارند اضافه شوند؟">{% csrf_token %}<button>تکمیل قواعد پیش‌فرض</button></form>
+{% endif %}
+{% include "pages/score/filters.html" %}
+{% endblock %}

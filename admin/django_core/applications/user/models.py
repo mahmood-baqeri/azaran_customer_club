@@ -531,4 +531,9 @@ class RefreshToken(BaseModel):
         """لغو توکن"""
         self.revoked_at = timezone.now()
         self.save(update_fields=['revoked_at'])
-        
+
+
+class MemberNote(models.Model):
+    """Private panel note. Never part of the public user profile."""
+    user = models.OneToOneField(User, related_name="panel_note", on_delete=models.CASCADE)
+    text = models.CharField(max_length=1000)

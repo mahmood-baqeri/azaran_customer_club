@@ -1,108 +1,19 @@
-<!-- Path: templates/pages/promotion/promotion_detail.html -->
-
-{% extends 'layout/app.html' %}
-{% load static %}
-{% load customTags %}
-
-{% block title %}
-  پک «{{ promotion.title }}»
-{% endblock %}
-
-{% block content %}
-  <div class="main-content side-content pt-0">
-    <div class="container-fluid">
-      <div class="inner-body">
-        {% include 'layout/pageHeader.html' %}
-
-        <div class="card custom-card mb-3">
-          <div class="card-body">
-            <div class="d-flex justify-content-between align-items-center">
-              <div>
-                <h5 class="mb-1">{{ promotion.title }}</h5>
-                <p class="text-muted mb-0 small">
-                  {% if promotion.is_active %}
-                    <span class="badge bg-success">فعال</span>
-                  {% else %}
-                    <span class="badge bg-secondary">غیرفعال</span>
-                  {% endif %}· {{ items.count }} آیتم
-                </p>
-              </div>
-              <div>
-                <a href="{% url 'app_promotion:promotion_update' promotion.id %}" class="btn btn-sm btn-outline-primary">ویرایش پک</a>
-                <a href="{% url 'app_promotion:promotion_index' %}" class="btn btn-sm btn-outline-secondary">بازگشت</a>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="card custom-card">
-          <div class="card-body">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-              <h6 class="mb-0">آیتم‌های پک</h6>
-              <a href="{% url 'app_promotion:promotion_item_create' promotion.id %}" class="btn btn-sm btn-dark"><i class="fe fe-plus"></i> افزودن آیتم</a>
-            </div>
-
-            <div class="table-responsive">
-              <table class="table table-hover align-middle">
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>تصویر</th>
-                    <th>عنوان</th>
-                    <th>برچسب</th>
-                    <th>فعال</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {% for item in items %}
-                    <tr>
-                      <td>{{ item.id }}</td>
-                      <td>
-                        {% if item.photo %}
-                          <img src="{{ item.photo.url }}" width="40" height="40" class="rounded object-fit-cover" alt="{{ item.title }}" />
-                        {% else %}
-                          <span class="text-muted small">—</span>
-                        {% endif %}
-                      </td>
-                      <td>{{ item.title }}</td>
-                      <td>
-                        {% if item.badge %}
-                          <span class="badge bg-info text-dark">{{ item.badge }}</span>
-                        {% else %}
-                          —
-                        {% endif %}
-                      </td>
-                      <td>
-                        {% if item.is_active %}
-                          <span class="badge bg-success">فعال</span>
-                        {% else %}
-                          <span class="badge bg-secondary">غیرفعال</span>
-                        {% endif %}
-                      </td>
-                      <td class="text-end">
-                        <a href="{% url 'app_promotion:promotion_item_update' promotion.id item.id %}" class="btn btn-sm btn-outline-primary">ویرایش</a>
-                        <form method="post" action="{% url 'app_promotion:promotion_item_delete' promotion.id item.id %}" class="d-inline" onsubmit="return confirm('حذف آیتم «{{ item.title }}»؟');">
-                          {% csrf_token %}
-                          <button class="btn btn-sm btn-outline-danger">حذف</button>
-                        </form>
-                      </td>
-                    </tr>
-                  {% empty %}
-                    <tr>
-                      <td colspan="6" class="text-center text-muted py-4">هیچ آیتمی اضافه نشده است. از دکمه «افزودن آیتم» استفاده کنید.</td>
-                    </tr>
-                  {% endfor %}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-{% endblock %}
-
-{% block js %}
-
+{% extends "pages/promotion/base.html" %}
+{% block promotions %}
+<h1>{{ promotion.title }}</h1><p data-num>{{ promotion.audience }} · {% if promotion.stock == None %}موجودی ثبت نشده{% else %}{{ promotion.stock }} عدد{% endif %} · {{ promotion.is_active|yesno:"فعال,غیرفعال" }}</p>
+<div class="bar">
+<a class="btn" href="{{ catalog }}">بازگشت به اقلام</a>
+{% if 'PromotionOrderRead' in adminAccess %}<a class="btn" href="{{ orders }}?filter2={{ promotion.pk }}">سفارش‌های این پک</a>{% endif %}
+{% if 'PromotionUpdate' in adminAccess %}
+<a class="btn" data-editor href="{% url 'app_promotion:promotion_update' promotion.pk %}">ویرایش پک</a>
+<a class="btn primary" data-editor href="{% url 'app_promotion:promotion_item_create' promotion.pk %}">＋ افزودن آیتم</a>{% endif %}
+{% if 'PromotionDelete' in adminAccess %}<form method="post" action="{% url 'app_promotion:promotion_delete' promotion.pk %}" data-confirm="این پک حذف شود؟">{% csrf_token %}<button class="danger">حذف پک</button></form>{% endif %}
+</div>
+<div class="box"><table><thead><tr><th>آیتم</th><th>برچسب</th><th>وضعیت</th><th></th></tr></thead>
+<tbody>{% for i in items %}<tr><td><div class="person">{% if i.photo %}<img class="avatar" src="{{ i.photo.url }}" alt="" loading="lazy">{% endif %}{{ i.title }}</div></td>
+<td>{{ i.badge|default:"—" }}</td><td><span class="tag {{ i.is_active|yesno:'good,wait' }}">{{ i.is_active|yesno:"فعال,غیرفعال" }}</span></td>
+<td>{% if 'PromotionUpdate' in adminAccess %}<div class="row">
+<a class="link" data-editor href="{% url 'app_promotion:promotion_item_update' promotion.pk i.pk %}">ویرایش</a>
+<form method="post" action="{% url 'app_promotion:promotion_item_delete' promotion.pk i.pk %}" data-confirm="آیتم از پک حذف شود؟">{% csrf_token %}<button class="danger">حذف</button></form></div>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="4">هنوز آیتمی به این پک اضافه نشده است.</td></tr>{% endfor %}</tbody></table></div>
 {% endblock %}

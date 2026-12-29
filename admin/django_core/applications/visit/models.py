@@ -13,6 +13,7 @@ from applications.user.models import User
 # Visit (بازدید از کارخانه)
 #######################################
 class Visit(BaseModel):
+    title = models.CharField(max_length=200, default="بازدید از کارخانه", verbose_name="عنوان")
     date = models.DateTimeField(null=True, blank=True, verbose_name="زمان")
     is_active = models.BooleanField(default=True, verbose_name="فعال")
     capacity = models.IntegerField(null=True, blank=True, verbose_name="ظرفیت")
@@ -27,7 +28,7 @@ class Visit(BaseModel):
         verbose_name_plural = "بازدیدها"
 
     def __str__(self):
-        return f"بازدید {self.id} - {self.date}"
+        return f"{self.title} - {self.date}"
 
 
 #######################################

@@ -1,0 +1,10 @@
+{% extends "pages/user/base.html" %}
+{% load static %}
+{% block title %}تنظیمات سایت{% endblock %}
+{% block css %}{{ block.super }}<link rel="stylesheet" href="{% static 'azar-admin/css/settings.css' %}?v=18">{% endblock %}
+{% block js %}{{ block.super }}<script defer src="{% static 'azar-admin/js/settings.js' %}?v=18"></script>{% endblock %}
+{% block panel %}
+{% url 'setting:indexSlider' as slides %}
+{% url 'setting:index' as general %}
+{% block settings %}{% endblock %}
+{% endblock %}

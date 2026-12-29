@@ -18,6 +18,8 @@ def match_legacy_cities(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
+    atomic = False
+    
     dependencies = [
         ("app_gallery", "0004_gallery_user_nature"),
         ("app_setting", "0003_province_city"),

@@ -1,0 +1,9 @@
+{% extends "pages/review/base.html" %}
+{% block survey %}
+<section class="box inside">
+<form method="post">{% csrf_token %}
+<div class="tools"><label>{{ form.delay_days.label }} {{ form.delay_days }}</label>
+{% if 'ReviewUpdate' in adminAccess %}<button class="primary">ذخیره تنظیمات</button>{% endif %}</div>{{ form.errors }}
+<p>برای فعال‌سازی در شنبهٔ بعد، کادر را خالی بگذارید. برای فاصلهٔ ثابت، عدد ۱ تا ۳۶۵ را وارد کنید. تغییر فقط برای پاسخ‌هایی اعمال می‌شود که از این پس ثبت می‌شوند.</p>
+<p>هر عضو فقط به اولین موضوع تکمیل‌نشده دسترسی دارد. برای پاسخ‌های ناراضی و خیلی ناراضی توضیح لازم است. «اطلاعی ندارم» در میانگین محاسبه نمی‌شود.</p>
+</form></section>{% endblock %}

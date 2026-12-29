@@ -1,0 +1,65 @@
+{% load l10n %}
+<section class="dbsection" id="social">
+  <div class="sectitle"><h2>تعامل و مشارکت</h2><small>کل دوره</small></div>
+  <div class="dash innergrid">
+    <article class="box social">
+      {% if 'ChallengeRead' in adminAccess %}<a href="{% url 'app_challenge:index' %}">چالش‌های روزانه ‹</a>{% else %}<b>چالش‌های روزانه</b>{% endif %}
+      <strong>{{ data.challenges.participants }}</strong>عضو شرکت‌کننده<small>{{ data.challenges.done }} چالش تکمیل‌شده</small>
+    </article>
+    <article class="box social">
+      {% if 'FaqRead' in adminAccess %}<a href="{% url 'app_faq:faq_index' %}">پرسش از اهل فن ‹</a>{% else %}<b>پرسش از اهل فن</b>{% endif %}
+      <strong>{{ data.questions.total }}</strong>پرسش ثبت‌شده<small>{{ data.questions.pending }} پرسش و پاسخ غیرفعال</small>
+    </article>
+    <article class="box social">
+      {% if 'GalleryRead' in adminAccess %}<a href="{% url 'app_gallery:gallery_index' %}">گالری ‹</a>{% else %}<b>گالری</b>{% endif %}
+      <strong>{{ data.gallery.published }}</strong>عکس منتشرشده<small>{{ data.gallery.pending }} عکس در انتظار بررسی</small>
+    </article>
+    <article class="box social">
+      {% if 'ReviewRead' in adminAccess %}<a href="{% url 'app_review:answer_index' %}">نظرسنجی ‹</a>{% else %}<b>نظرسنجی</b>{% endif %}
+      <strong>{{ data.reviews }}</strong>پاسخ ثبت‌شده<small>{{ data.topics }} موضوع</small>
+    </article>
+    <article class="box social">
+      {% if 'UserRead' in adminAccess %}<a href="{% url 'app_user:user_index' %}">دعوت از همکاران ‹</a>{% else %}<b>دعوت از همکاران</b>{% endif %}
+      <strong>{{ data.invites.total }}</strong>ثبت‌نام با معرف<small>{{ data.invites.verified }} مدرک تأییدشده</small>
+    </article>
+  </div>
+</section>
+<section class="dbsection" id="presents">
+  <div class="sectitle"><h2>هدایا</h2>
+    {% if 'GiftOrderRead' in adminAccess %}<a href="{% url 'app_gift:order_index' %}">سفارش‌های هدایا ‹</a>{% endif %}
+    {% if 'GiftRead' in adminAccess %}<a href="{% url 'app_gift:gift_index' %}">ویترین هدایا ‹</a>{% endif %}
+  </div>
+  <div class="dash innergrid">
+    <div class="giftGroup">
+      <article class="box metric" data-detail="gifts"><span class="mt">هدایای ارسالی<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18v5H3z M5 13v8h14v-8 M12 8v13 M12 8C1 8 7-3 12 8C17-3 23 8 12 8"/></svg></span><strong>{{ gifts.sent }}</strong></article>
+      <article class="box metric" data-detail="gifts"><span class="mt">ارزش هدایا (آذر)<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z"/></svg></span><strong>{{ gifts.cost }}</strong></article>
+      <article class="box metric"><span class="mt">میانگین ارسال ماهانه</span><strong>{{ gifts.monthly }}</strong><small>بر اساس تاریخ ثبت سفارش</small></article>
+      <article class="box metric ship25"><span class="mt">میانگین زمان درخواست تا ارسال هدیه</span><strong>{% if gifts.days != None %}{{ gifts.days }} روز{% else %}—{% endif %}</strong></article>
+    </div>
+    <article class="box popular">
+      <div class="row"><h3>محبوب‌ترین هدایا</h3>
+        <select class="pick" name="gifts" aria-label="بازه محبوبیت و زمان ارسال هدایا"><option value="30">۳۰ روز اخیر</option><option value="7" {% if data.windows.gifts == 7 %}selected{% endif %}>۷ روز اخیر</option></select>
+      </div>
+      <small>بر اساس تعداد سفارش‌های تأییدشده، ارسال‌شده و تحویل‌شده</small>
+      {% for gift in gifts.popular %}
+        <div class="gbar"><span>{{ gift.gift__title }}</span><div class="meter"><i style="width:{{ gift.width|unlocalize }}%"></i></div><b>{{ gift.count }}</b></div>
+      {% empty %}<p>در این بازه سفارشی تأیید نشده است.</p>{% endfor %}
+    </article>
+  </div>
+</section>
+<section class="dbsection" id="pending">
+  <div class="sectitle"><h2>صف بررسی</h2></div>
+  <div class="dash innergrid"><article class="box work">
+    <div>سفارش هدایا<b>{{ data.pending_gifts }}</b>{% if 'GiftOrderRead' in adminAccess %}<a href="{% url 'app_gift:order_index' %}" aria-label="سفارش هدایا">‹</a>{% endif %}</div>
+    <div>مدارک شغلی<b>{{ data.documents }}</b>{% if 'UserRead' in adminAccess %}<a href="{% url 'app_user:certificates' %}" aria-label="مدارک شغلی">‹</a>{% endif %}</div>
+    <div>پروژه‌ها<b>{{ data.projects.pending }}</b>{% if 'ProjectRead' in adminAccess %}<a href="{% url 'project:project_index' %}?status=pending" aria-label="پروژه‌ها">‹</a>{% endif %}</div>
+    <div>فاکتورها<b>{{ data.factors.pending }}</b>{% if 'FactorRead' in adminAccess %}<a href="{% url 'app_factor:factor_index' %}?status=pending" aria-label="فاکتورها">‹</a>{% endif %}</div>
+    <div>عکس‌های گالری<b>{{ data.gallery.pending }}</b>{% if 'GalleryRead' in adminAccess %}<a href="{% url 'app_gallery:gallery_index' %}" aria-label="عکس‌های گالری">‹</a>{% endif %}</div>
+    <div>تیکت‌های باز<b>{{ data.tickets }}</b>{% if 'SupportRead' in adminAccess %}<a href="{% url 'app_support:support_index' %}" aria-label="تیکت‌های باز">‹</a>{% endif %}</div>
+  </article>
+  <article class="box dispatch22">
+    <div><b>میانگین زمان تأیید مدارک شغلی</b><small>از ثبت تا تأیید</small></div>
+    <div class="row"><select name="docs" class="pick" aria-label="بازه تأیید مدارک شغلی"><option value="30">۳۰ روز اخیر</option><option value="7" {% if data.windows.docs == 7 %}selected{% endif %}>۷ روز اخیر</option></select>
+    <strong>{% if data.doc_days != None %}{{ data.doc_days }} روز{% else %}—{% endif %}</strong></div>
+  </article></div>
+</section>

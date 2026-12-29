@@ -1,7 +1,7 @@
 {% extends "pages/challenge/base.html" %}
-{% block challenge_heading %}پاداش هفت روز متوالی{% endblock %}
-{% block challenge_content %}
-<div class="card custom-card"><div class="card-body">
-  <form method="post">{% csrf_token %}{% if form.errors %}<div class="alert alert-danger" role="alert">ذخیره انجام نشد. خطاهای فرم را بررسی کنید.</div>{% endif %}{{ form.as_p }}<button class="btn btn-primary" type="submit">ذخیره</button></form>
-</div></div>
+{% block challenge %}
+<form class="editor box" data-editor-body action="{{ request.path }}" method="post">{% csrf_token %}
+<div class="head"><h2 id="editor-title">پاداش هفت روز متوالی</h2><a class="close" data-back href="{{ home }}">×</a></div>
+<div class="inside">{{ form.as_p }}</div>
+<footer><button class="primary">ذخیره</button><a class="btn" data-back href="{{ home }}">انصراف</a></footer></form>
 {% endblock %}

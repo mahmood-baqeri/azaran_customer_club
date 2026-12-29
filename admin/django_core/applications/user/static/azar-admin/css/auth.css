@@ -1,0 +1,142 @@
+#signin {
+  display:grid;
+  min-height:100dvh;
+  place-items:center;
+  padding:22px;
+  background:radial-gradient(ellipse at 70% 15%,#165879,transparent 58%),var(--auth-background);
+  position:relative;
+  overflow:hidden;
+}
+
+#signin:before,#signin:after {
+  content:"";
+  position:absolute;
+  border:1px solid #99d5ee35;
+  border-radius:50%;
+  width:70vw;
+  height:70vw;
+  left:-36vw;
+  bottom:-45vw;
+  box-shadow:0 0 0 60px #7cbcd010,0 0 0 120px #7cbcd00b,0 0 0 180px #7cbcd008;
+  pointer-events:none;
+}
+
+#signin:after {
+  left:auto;
+  bottom:auto;
+  right:-44vw;
+  top:-47vw;
+}
+
+#loginForm {
+  width:min(410px,100%);
+  background:white;
+  color:var(--auth-text);
+  box-shadow:0 28px 75px #001c3680;
+  border-radius:23px;
+  padding:32px clamp(21px,5vw,39px);
+  position:relative;
+  z-index:1;
+  display:block;
+  color-scheme:light;
+}
+
+#loginForm img {
+  width:157px;
+  display:block;
+  margin:auto;
+}
+
+#loginForm h1 {
+  font-size:22px;
+  text-align:center;
+  margin:20px 0 4px;
+  color:#0c345b;
+}
+
+#loginForm p {
+  font-size:13px;
+  text-align:center;
+  color:#64758c;
+  margin:0 0 20px;
+}
+
+#loginForm label {
+  display:block;
+  font-size:14px;
+  font-weight:bold;
+  margin:13px 0 5px;
+}
+
+#loginForm input {
+  display:block;
+  width:100%;
+  height:46px;
+  border-radius:10px;
+  font-size:15px;
+  padding:8px 13px;
+}
+
+#loginForm input {
+  background:#f8fafc;
+  color:#163552;
+  border:1px solid #d6e0ea;
+}
+
+#loginForm input:focus {
+  outline:2px solid #2992ac;
+}
+
+#passRow {
+  position:relative;
+}
+#passRow input {
+  padding-right:65px;
+}
+#eye {
+  position:absolute;
+  right:4px;
+  top:3px;
+  color:#166783;
+  font-size:12px;
+}
+
+#loginForm .enter {
+  background:var(--auth-primary);
+  color:white;
+  width:100%;
+  padding:11px;
+  border:0;
+  border-radius:11px;
+  font-size:16px;
+  margin:17px 0 12px;
+}
+
+#quick {
+  background:#ebf6f7;
+  color:#096479;
+  width:100%;
+  border:0;
+  border-radius:11px;
+  padding:9px;
+}
+
+#loginForm small {
+  text-align:center;
+  color:#576d87;
+  margin-top:12px;
+  display:block;
+}
+
+
+#signin { min-height: 100vh; min-height: 100dvh; grid-template-columns: minmax(0, 1fr); }
+#loginForm img { max-width: 100%; }
+#eye { border: none; background: transparent; padding: 4px 7px; height: 40px; font-weight: bold; }
+#quick { display: block; text-align: center; text-decoration: none; }
+#quick:hover { background: #dff1f4; }
+#loginForm .enter:hover { background: #093b63; }
+#loginForm .enter:disabled { opacity: .8; cursor: wait; }
+#loginForm .notice { margin-top: 6px; font-size: 13px; color: var(--auth-error); }
+#loginForm .notice.success { color: var(--auth-success); }
+#loginForm .notice.warning { color: #965b00; }
+#loginForm .notice.info { color: var(--auth-primary); }

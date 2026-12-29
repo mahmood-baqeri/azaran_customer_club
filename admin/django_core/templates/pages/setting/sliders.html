@@ -1,0 +1,25 @@
+{% extends "pages/setting/base.html" %}
+{% block title %}اسلایدرها{% endblock %}
+{% block settings %}
+<h1>اسلایدرها</h1><p>مدیریت بنرهای صفحهٔ اصلی باشگاه</p>
+<div class="grid slide-panels">
+{% for role,banners in previews %}
+<section class="box inside"><b>پیش‌نمایش {{ role }}</b>
+{% for s in banners %}
+<figure>{% if s.photo %}<img loading="lazy" src="{{ s.photo.url }}" alt="{{ s.title }}">{% endif %}
+<figcaption><small>{{ s.title }} · {{ s.get_destination_display|default:"بدون مقصد" }}</small></figcaption></figure>
+{% empty %}<p>بنر فعالی وجود ندارد.</p>{% endfor %}
+</section>
+{% endfor %}
+</div>
+<div class="bar"><input type="search" data-search value="{{ q }}" placeholder="جست‌وجوی عنوان بنر…" aria-label="جست‌وجوی عنوان بنر">
+{% if 'SettingCreate' in adminAccess %}<a class="btn primary" data-editor href="{% url 'setting:createSlider' %}">＋ اسلایدر جدید</a>{% endif %}</div>
+<div class="box"><table><thead><tr><th>ترتیب</th><th>عنوان بنر</th><th>مخاطب</th><th>مقصد</th><th>وضعیت</th><th></th></tr></thead>
+<tbody>{% for s in page %}
+<tr><td data-num>{{ s.position }}</td><td>{{ s.title }}</td><td>{{ s.role }}</td><td>{{ s.get_destination_display|default:"بدون مقصد" }}</td>
+<td><span class="tag {{ s.is_active|yesno:'good,wait' }}">{{ s.is_active|yesno:"فعال,غیرفعال" }}</span></td>
+<td><div class="row">{% if 'SettingUpdate' in adminAccess %}<a class="link" data-editor href="{% url 'setting:updateSlider' s.pk %}">ویرایش</a>{% endif %}
+{% if 'SettingDelete' in adminAccess %}<form method="post" action="{% url 'setting:deleteSlider' s.pk %}" data-confirm="این بنر از اسلایدر حذف شود؟">{% csrf_token %}<button class="danger">حذف</button></form>{% endif %}</div></td></tr>
+{% empty %}<tr><td colspan="6">بنری پیدا نشد.</td></tr>{% endfor %}</tbody></table></div>
+{% include "pages/user/_pager.html" with unit="بنر" %}
+{% endblock %}

@@ -1,0 +1,24 @@
+.members .gallery-thumb{width:74px;height:62px;object-fit:cover;border-radius:10px;background:var(--s)}
+.members .gallery-chip{color:var(--a)}
+.members .gallery-cut{max-width:225px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.members .gallery-card .row time{margin-inline-start:auto;font-size:13px;color:var(--m)}
+.members .gallery-card .avatar{font-size:16px}
+.members .gallery-card [data-zoom]{margin-top:10px;padding:8px;background:var(--az-bg);border-radius:14px}
+.members .gallery-card [data-zoom] img{border-radius:10px;max-height:310px}
+.members .gallery-card [data-zoom] span{display:block;margin-top:6px;font-size:13px}
+.members .gallery-card .zoomed img{max-height:65dvh}
+.members .gallery-card .zoomed>div+div{display:none}
+.members .gallery-upload{width:100%;object-fit:contain;max-height:260px;margin-top:14px;border-radius:10px}
+.members .gallery-card .note{font-size:14px}
+.members .gallery-card details{padding-block:10px;border-top:1px solid var(--l)}
+.members .gallery-card .line time{white-space:nowrap}
+.members .gallery-card .good,.members .gallery-card .bad{background:color-mix(in srgb,currentColor 9%,var(--p))}
+.members .gallery-card button.good,.members .gallery-card button.bad{border-color:transparent}
+.members .gallery-card [hidden],.members .gallery-thumb[hidden]{display:none}
+@media(max-width:720px){
+ .members .gallery-thumb{width:54px;height:54px}
+ .members .gallery-cut{max-width:145px}
+ .members .gallery-card footer :is(.btn,button){font-size:13px;padding:7px 10px}
+ .members .gallery-card [data-zoom] img{max-height:190px}
+ .members .gallery-card .zoomed img{max-height:65dvh}
+}

@@ -224,7 +224,7 @@
 
 .gift-detail-section {
      width: 100%;
-     max-width: 430px;
+     /* max-width: 430px; */
      background: #ffffff;
      display: flex;
      flex-direction: column;

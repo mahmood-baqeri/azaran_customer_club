@@ -9,6 +9,8 @@ from applications.user.models import User
 
 class Promotion(BaseModel): 
     title = models.CharField(max_length=200, verbose_name="عنوان")
+    audience = models.CharField(max_length=120, default="همه اعضا", verbose_name="مخاطب")
+    stock = models.PositiveIntegerField(null=True, blank=True, verbose_name="موجودی ثبت‌شده")
     is_active = models.BooleanField(default=True, verbose_name="فعال")
 
     class Meta:

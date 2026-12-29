@@ -1,0 +1,16 @@
+.members .visit-list small {display:block;color:var(--m);margin-top:3px}
+.members .visit-list td:first-child {white-space:normal;overflow-wrap:anywhere;min-width:145px;max-width:320px}
+.members .visit-select select {width:auto;max-width:100%}
+.members .visit-editor .grid>div {min-width:0}
+.members .visit-editor .visit-checks {display:grid;align-content:center;gap:8px}
+.members .visit-editor .check input {margin:0;width:17px;height:17px}
+.members .visit-editor .errorlist {margin:4px 0;padding:0;list-style:none;color:var(--r);font-size:13px}
+.members .visit-editor .visit-stats {border-top:1px solid var(--l)}
+.members .visit-editor .row,.members .visit-editor footer {flex-wrap:wrap}
+.members .visit-editor summary {cursor:pointer;color:var(--r)}
+.members .visit-editor [hidden] {display:none}
+.members .visit-editor .line {flex-wrap:wrap}
+@media(max-width:600px){
+  .members .visit-editor :is(.inside,footer,.head) {padding:14px}
+  .members .visit-editor .grid {grid-template-columns:1fr}
+}

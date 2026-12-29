@@ -35,14 +35,16 @@ def notification__store(request, cleaned, item=None):
     }
 
     if item is None:
-        item = Notification(**fields, status=Notification.Status.DRAFT)
+        item = Notification(**fields, created_by=request.user, status=Notification.Status.DRAFT)
     else:
         for k, v in fields.items():
             setattr(item, k, v)
 
-    # اگر scheduled_at دارد و هنوز draft است → scheduled
-    if cleaned["scheduled_at"] and item.status == Notification.Status.DRAFT:
-        item.status = Notification.Status.SCHEDULED
+    if cleaned.get("test"):
+        item.status = Notification.Status.TEST
+        item.scheduled_at = None
+    else:
+        item.status = Notification.Status.SCHEDULED if item.scheduled_at else Notification.Status.DRAFT
 
     new_image = request.FILES.get("image")
     if new_image:
@@ -59,7 +61,7 @@ def notification__store(request, cleaned, item=None):
 
 def _sync_targets(notification, target_type, user_ids):
     """همگام‌سازی NotificationTarget بر اساس target_type."""
-    if target_type == Notification.TargetType.ALL:
+    if target_type not in (Notification.TargetType.USER, Notification.TargetType.USERS):
         notification.targets.all().delete()
         return
 
@@ -95,12 +97,20 @@ def notification__send(notification):
             f"وضعیت فعلی ({notification.get_status_display()}) اجازه ارسال نمی‌دهد"
         )
 
+    from django.utils import timezone
+    if notification.expires_at and notification.expires_at <= timezone.now():
+        raise ValueError("زمان اعتبار اعلان به پایان رسیده است.")
+    active = User.objects.filter(is_active=True, deleted_at__isnull=True)
     if notification.target_type == Notification.TargetType.ALL:
-        total = User.objects.filter(is_active=True).count()
+        total = active.count()
+    elif notification.target_type in ("seller", "executive"):
+        total = active.filter(nature=notification.target_type).count()
     else:
-        total = notification.targets.count()
-        if total == 0:
-            raise ValueError("گیرنده‌ای انتخاب نشده است")
+        total = notification.targets.filter(user__in=active).count()
+        if total != notification.targets.count():
+            raise ValueError("فهرست گیرندگان را دوباره بررسی کنید.")
+    if not total:
+        raise ValueError("گیرندهٔ فعالی برای ارسال وجود ندارد.")
 
     notification.mark_as_sent(total_recipients=total)
     return notification

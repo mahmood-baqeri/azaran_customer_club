@@ -1,0 +1,32 @@
+{% if f.b == "province_city.html" %}
+  <label>استان<select name="province" data-province>
+    <option value="">انتخاب استان</option>
+    {% for item in f.provinces %}<option value="{{ item.id }}" {% if f.provinceValue == item.id %}selected{% endif %}>{{ item.label }}</option>{% endfor %}
+  </select></label>
+  <label>شهر<select name="city" data-city>
+    <option value="">انتخاب شهر</option>
+    {% for item in f.cities %}<option value="{{ item.id }}" {% if f.cityValue == item.id %}selected{% endif %}>{{ item.label }}</option>{% endfor %}
+  </select></label>
+{% elif f.b == "switch.html" %}
+  <label class="check"><input type="checkbox" name="{{ f.n }}" {% if f.checked %}checked{% endif %}>{{ f.l }}</label>
+{% else %}
+<label>{% if f.n == 'nature' %}عنوان شغلی{% elif f.n == 'job_title' %}شرح شغل{% else %}{{ f.l }}{% endif %}{% if f.r %} *{% endif %}
+  {% if f.b == "select2.html" %}
+    <select name="{{ f.n }}" {% if f.m %}multiple{% endif %} {% if f.r %}required{% endif %}>
+      {% if f.emptyLabel and not f.m %}<option value="">{{ f.emptyLabel }}</option>{% endif %}
+      {% for item in f.data %}{% with id=item.id|stringformat:"s" %}
+        <option value="{{ item.id }}" {% if f.m and id in f.v or not f.m and id == f.v %}selected{% endif %}>{{ item.label }}</option>
+      {% endwith %}{% endfor %}
+    </select>
+  {% elif f.b == "date.html" %}
+    <input name="{{ f.n }}" placeholder="۱۴۰۰/۰۱/۰۱" dir="ltr" value="{% if f.n == 'birth_date' %}{{ f.display }}{% else %}{{ f.hiddenValue }}{% endif %}" data-jalali>
+  {% elif f.b == "imageUpload.html" %}
+    <input type="file" name="avatar" accept="image/*">
+  {% elif f.t == "textarea" %}
+    <textarea name="{{ f.n }}" rows="2">{{ f.v|default_if_none:"" }}</textarea>
+  {% else %}
+    <input name="{{ f.n }}" type="{{ f.t|default:'text' }}" value="{{ f.v|default_if_none:'' }}" {% if f.r %}required{% endif %}
+      {% if f.n == "mobile" %}inputmode="numeric" dir="ltr" maxlength="11"{% elif f.n == "national_code" %}inputmode="numeric" maxlength="10"{% elif f.t == "password" %}autocomplete="new-password" minlength="6"{% endif %}>
+  {% endif %}
+</label>
+{% endif %}

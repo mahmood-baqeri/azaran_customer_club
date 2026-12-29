@@ -19,16 +19,16 @@ logger = logging.getLogger(__name__)
 @transaction.atomic
 def visit__store(cleaned, item=None):
     if item is None:
-        item = Visit(
-            date=cleaned.get("date"),
-            capacity=cleaned.get("capacity"),
-            is_active=cleaned["is_active"],
-        )
+        item = Visit()
     else:
-        item.date = cleaned.get("date")
-        item.capacity = cleaned.get("capacity")
-        item.is_active = cleaned["is_active"]
-
+        item = Visit.objects.select_for_update().get(pk=item.pk)
+    capacity = cleaned.get("capacity")
+    if item.pk and capacity is not None and capacity < occupied(item):
+        raise ValueError("ظرفیت از تعداد افراد تأییدشده و در انتظار کمتر است.")
+    item.title = cleaned.get("title",item.title)
+    item.date = cleaned.get("date")
+    item.capacity = capacity
+    item.is_active = cleaned["is_active"]
     item.save()
     return item
 
@@ -55,8 +55,9 @@ def visit__delete(visit_id):
 # ═══════════════════════════════════════════════════════════
 # VISIT — Toggle active
 # ═══════════════════════════════════════════════════════════
+@transaction.atomic
 def visit__toggle_active(visit_id):
-    item = Visit.objects.filter(id=visit_id).first()
+    item = Visit.objects.select_for_update().filter(id=visit_id).first()
     if not item:
         raise ValueError("بازدید یافت نشد")
     item.is_active = not item.is_active
@@ -67,26 +68,36 @@ def visit__toggle_active(visit_id):
 # ═══════════════════════════════════════════════════════════
 # VISIT — Stats helper
 # ═══════════════════════════════════════════════════════════
+def seats(prefix=""):
+    from django.db.models import Count
+    active = Q(**{prefix+"status__in":["pending","approved"]})
+    companion = Q(**{prefix+"have_companion":True})
+    return Count(prefix+"pk",filter=active) + Count(prefix+"pk",filter=active & companion)
+
+
+def occupied(visit):
+    return visit.requests.aggregate(people=seats())["people"]
+
+
+def check_registration(visit, companion):
+    if not visit.is_active or not visit.date or visit.date <= timezone.now():
+        raise ValueError("این بازدید برای ثبت درخواست در دسترس نیست.")
+    if visit.capacity is not None and occupied(visit) + 1 + int(companion) > visit.capacity:
+        raise ValueError("ظرفیت باقی‌مانده برای این تعداد نفر کافی نیست.")
+
+
 def visit__stats(visit):
-    """محاسبه آمار برای نمایش."""
-    from .models import RequestVisit as R
-    qs = visit.requests.all()
-    approved = qs.filter(status=R.Status.APPROVED).count()
-    pending = qs.filter(status=R.Status.PENDING).count()
-    rejected = qs.filter(status=R.Status.REJECTED).count()
-    remaining = (visit.capacity - approved) if visit.capacity else None
-    return {
-        "approved": approved,
-        "pending": pending,
-        "rejected": rejected,
-        "total": approved + pending + rejected,
-        "remaining": remaining,
-    }
+    from django.db.models import Count
+    stats = visit.requests.aggregate(
+        approved=Count("pk",filter=Q(status="approved")),
+        pending=Count("pk",filter=Q(status="pending")),
+        rejected=Count("pk",filter=Q(status="rejected")),
+        total=Count("pk"), people=seats(),
+    )
+    stats["remaining"] = None if visit.capacity is None else max(0,visit.capacity-stats["people"])
+    return stats
 
 
-# ═══════════════════════════════════════════════════════════
-# REQUEST — Approve
-# ═══════════════════════════════════════════════════════════
 @transaction.atomic
 def request__approve(request_id):
     req = (
@@ -111,15 +122,10 @@ def request__approve(request_id):
     if not visit.is_active:
         raise ValueError("این بازدید غیرفعال شده است")
 
-    # چک ظرفیت
-    if visit.capacity:
-        approved_count = RequestVisit.objects.filter(
-            visit=visit, status=RequestVisit.Status.APPROVED,
-        ).count()
-        if approved_count >= visit.capacity:
-            raise ValueError(
-                f"ظرفیت بازدید ({visit.capacity} نفر) تکمیل شده است"
-            )
+    if visit.capacity is not None:
+        approved = visit.requests.filter(status="approved").aggregate(people=seats())["people"]
+        if approved + 1 + int(req.have_companion) > visit.capacity:
+            raise ValueError("ظرفیت بازدید برای این درخواست کافی نیست.")
 
     req.status = RequestVisit.Status.APPROVED
     req.approved_at = timezone.now()
@@ -163,6 +169,10 @@ def request__reject(request_id, reason):
 @transaction.atomic
 def request__store(cleaned, item=None):
     if item is None:
+        visit = Visit.objects.select_for_update().get(pk=cleaned["visit"].pk)
+        check_registration(visit,cleaned["have_companion"])
+        if visit.requests.filter(user=cleaned["user"]).exists():
+            raise ValueError("درخواست این عضو قبلاً ثبت شده است.")
         item = RequestVisit(
             user=cleaned["user"],
             visit=cleaned["visit"],

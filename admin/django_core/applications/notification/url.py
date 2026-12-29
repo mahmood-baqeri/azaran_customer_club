@@ -5,10 +5,12 @@
 from django.urls import path
 
 from . import views
+from .views.notification_view import member_search
 
 app_name = "notification"
 
 urlpatterns = [
+    path("members/", member_search, name="member_search"),
     # List
     path("", views.notification_index, name="notification_index"),
     path("export/", views.notification_export, name="notification_export"),

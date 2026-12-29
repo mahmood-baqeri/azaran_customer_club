@@ -20,6 +20,7 @@ urlpatterns = [
     path("<int:id>/delete/", views.gallery_delete, name="gallery_delete"),
 
     # Actions
+    path("<int:id>/pending/", views.gallery_pending, name="gallery_pending"),
     path("<int:id>/approve/", views.gallery_approve, name="gallery_approve"),
     path("<int:id>/reject/", views.gallery_reject, name="gallery_reject"),
 ]

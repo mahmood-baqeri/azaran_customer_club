@@ -1,0 +1,7 @@
+{% extends "pages/user/base.html" %}
+{% block title %}{{ data.pageTitle|default:"اقلام تبلیغاتی" }}{% endblock %}
+{% block panel %}
+{% url 'app_promotion:promotion_index' as catalog %}
+{% url 'app_promotion:order_index' as orders %}
+{% block promotions %}{% endblock %}
+{% endblock %}

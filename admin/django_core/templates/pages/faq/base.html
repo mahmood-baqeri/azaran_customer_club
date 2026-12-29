@@ -1,0 +1,11 @@
+{% extends "pages/user/base.html" %}
+{% load static %}
+{% block title %}پرسش از اهل فن{% endblock %}
+{% block css %}{{ block.super }}<link rel="stylesheet" href="{% static 'azar-admin/css/faq.css' %}?v=18">{% endblock %}
+{% block js %}{{ block.super }}<script defer src="{% static 'azar-admin/js/faq.js' %}?v=18"></script>{% endblock %}
+{% block panel %}
+{% url 'app_faq:faq_index' as questions_url %}
+{% url 'app_faq:answer_index' as answers_url %}
+{% url 'app_faq:category_index' as categories_url %}
+{% block qa %}{% endblock %}
+{% endblock %}

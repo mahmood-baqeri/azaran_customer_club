@@ -4,6 +4,7 @@ export type VisitStatus = "pending" | "approved" | "rejected";
 
 export interface AvailableVisit {
   id: number;
+  title: string;
   date: string;
   capacity: number | null;
   remaining_capacity: number | null;
@@ -28,6 +29,7 @@ export interface RequestVisit {
   companion: Companion | null;
   visit: {
     id: number;
+    title: string;
     date: string; // ISO Date String
   };
 }

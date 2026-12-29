@@ -10,6 +10,7 @@ import "../../../shared/styles/gift.css";
 const STATUS_CLASSES: Record<string, string> = {
      pending: "pending",
      approved: "approved",
+     preparing: "approved",
      shipped: "shipped",
      delivered: "delivered",
      rejected: "rejected",

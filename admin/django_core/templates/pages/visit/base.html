@@ -1,0 +1,10 @@
+{% extends "pages/user/base.html" %}
+{% load static %}
+{% block title %}بازدید از کارخانه{% endblock %}
+{% block css %}{{ block.super }}<link rel="stylesheet" href="{% static 'azar-admin/css/visits.css' %}?v=19">{% endblock %}
+{% block js %}{{ block.super }}<script defer src="{% static 'azar-admin/js/visits.js' %}?v=19"></script>{% endblock %}
+{% block panel %}
+{% url 'app_visit:visit_index' as visits_url %}
+{% url 'app_visit:request_index' as requests_url %}
+{% block visits %}{% endblock %}
+{% endblock %}

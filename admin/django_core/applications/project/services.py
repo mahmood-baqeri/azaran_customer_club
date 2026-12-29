@@ -197,6 +197,8 @@ def approve_project(
     admin: User,
     *,
     auto_award: bool = True,
+    manual_points: int | None = None,
+    note: str = "",
 ) -> Project:
     project = (
         Project.objects
@@ -222,27 +224,36 @@ def approve_project(
             f"مجموع درصد مشارکت ({total}%) نامعتبر است — تأیید لغو شد"
         )
 
+    if manual_points is not None:
+        if project.user.deleted_at:
+            raise ProjectError("عضو حذف شده است.")
+        if not 1 <= manual_points <= 2147483647:
+            raise ProjectError("امتیاز باید عدد صحیح مثبت باشد.")
     project.status = Project.Status.APPROVED
     project.approved_by = admin
     project.approved_at = timezone.now()
     project.save(update_fields=["status", "approved_by", "approved_at"])
 
     if auto_award:
-        _award_project_scores(project)
+        _award_project_scores(project, manual_points, note)
 
     return project
 
 
-def _award_project_scores(project: Project) -> None:
+def _award_project_scores(project: Project, manual_points=None, note="") -> None:
     owner_log = score_api.award(
         project.user,
         UserScoreLog.TransactionCode.PROJECT,
         reference_type="project",
         reference_id=str(project.id),
-        reason=f"تأیید پروژه «{project.title or project.id}»",
-        extra={"project_id": project.id, "role": "owner"},
-        strict=True,
+        reason=f"تأیید پروژه «{project.title or project.id}»"[:255],
+        extra={"project_id": project.id, "role": "owner", "review_note": note},
+        amount_override=manual_points,
+        created_by=project.approved_by,
+        source=UserScoreLog.Source.ADMIN,
     )
+    if manual_points is not None and (not owner_log or owner_log.amount != manual_points):
+        raise ProjectError("امتیاز ثبت نشد. وضعیت و قوانین امتیازدهی را بررسی کنید.")
 
     base_points = owner_log.amount if owner_log else 0
     logger.info(
@@ -265,7 +276,7 @@ def _award_project_scores(project: Project) -> None:
             continue
 
         try:
-            score_api.award(
+            colleague_log = score_api.award(
                 collab.user,
                 UserScoreLog.TransactionCode.PROJECT_PARTICIPATION,
                 amount_override=points,
@@ -277,13 +288,18 @@ def _award_project_scores(project: Project) -> None:
                     "base_points": base_points,
                     "project_owner_id": project.user_id,
                 },
-                strict=False,
+                created_by=project.approved_by,
+                source=UserScoreLog.Source.ADMIN,
             )
+            if manual_points is not None and not colleague_log:
+                raise ProjectError("ثبت امتیاز همکار انجام نشد. قوانین امتیازدهی را بررسی کنید.")
             logger.info(
                 "PROJECT_PARTICIPATION: project=%s user=%s percent=%s points=%s",
                 project.id, collab.user_id, collab.percent, points,
             )
         except Exception:
+            if manual_points is not None:
+                raise
             logger.exception(
                 "PROJECT_PARTICIPATION failed project=%s colleague=%s",
                 project.id, collab.id,

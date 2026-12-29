@@ -1,0 +1,10 @@
+{% extends "pages/user/base.html" %}
+{% load static %}
+{% block title %}{% if is_project %}پروژه‌ها{% else %}فاکتورها{% endif %}{% endblock %}
+{% block css %}{{ block.super }}<link rel="stylesheet" href="{% static 'azar-admin/css/reviews.css' %}">{% endblock %}
+{% block js %}{{ block.super }}<script defer src="{% static 'azar-admin/js/reviews.js' %}"></script>{% endblock %}
+{% block panel %}
+{% if is_project %}{% url 'project:project_index' as index %}{% else %}{% url 'app_factor:factor_index' as index %}{% endif %}
+{% block review %}{% endblock %}
+<dialog id="review-photo"><div class="head"><strong></strong><button data-close aria-label="بستن">×</button></div><img alt=""></dialog>
+{% endblock %}

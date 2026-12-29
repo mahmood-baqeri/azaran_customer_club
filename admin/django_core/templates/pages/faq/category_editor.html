@@ -1,0 +1,10 @@
+{% extends "pages/faq/base.html" %}
+{% block qa %}
+<form class="editor box" data-editor-body action="{{ request.path }}" method="post">
+{% csrf_token %}<div class="head"><h2 id="editor-title">{% if item %}ویرایش{% else %}افزودن{% endif %} دسته‌بندی</h2><a class="close" data-back href="{{ categories_url }}">×</a></div>
+<div class="inside">{% for error in errors %}<p class="bad" role="alert">{{ error }}</p>{% endfor %}
+<label>عنوان دسته‌بندی<input name="title" maxlength="255" value="{{ values.title }}" required></label>
+<label class="check"><input type="checkbox" name="is_active" {% if values.is_active %}checked{% endif %}>فعال</label></div>
+<footer><button class="primary">ذخیره</button><a class="btn" data-back href="{{ categories_url }}">انصراف</a></footer>
+</form>
+{% endblock %}

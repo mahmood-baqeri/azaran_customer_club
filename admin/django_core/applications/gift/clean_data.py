@@ -13,6 +13,8 @@ def gift__clean__data(post):
     errors = []
 
     title = (post.get("title") or "").strip()
+    if len(title) > 200:
+        errors.append("عنوان حداکثر ۲۰۰ نویسه است")
     if not title:
         errors.append("عنوان الزامی است")
 
@@ -20,13 +22,13 @@ def gift__clean__data(post):
     if for_user not in dict(Gift.ForUser.choices):
         errors.append("نوع کاربر نامعتبر است")
 
-    azar_value = (post.get("azar_value") or "0").strip()
-    if not azar_value.isdigit():
+    azar_value = (post.get("azar_value") or "").strip()
+    if not azar_value.isdecimal() or len(azar_value)>10 or int(azar_value)>2147483647:
         errors.append("ارزش آذر نامعتبر است")
         azar_value = "0"
 
-    stock = (post.get("stock") or "0").strip()
-    if not stock.lstrip("-").isdigit():
+    stock = (post.get("stock") or "").strip()
+    if not stock.isdecimal() or len(stock)>10 or int(stock)>2147483647:
         errors.append("موجودی نامعتبر است")
         stock = "0"
 
@@ -56,6 +58,9 @@ def order__clean__status(post):
         return {}, errors or ["اطلاعات نامعتبر"]
 
     return {
+        "version": post.get("version"),
+        "sent_at": post.get("sent_at", ""),
+        "carrier": post.get("carrier"),
         "new_status": form.cleaned_data["new_status"],
         "tracking_code": (form.cleaned_data.get("tracking_code") or "").strip(),
         "note": (form.cleaned_data.get("note") or "").strip(),

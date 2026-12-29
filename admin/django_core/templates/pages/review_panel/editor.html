@@ -1,0 +1,55 @@
+{% extends "pages/review_panel/base.html" %}
+{% block review %}
+<form class="editor box" data-editor-body action="{{ request.path }}" method="post" enctype="multipart/form-data">
+{% csrf_token %}
+<div class="head"><h2 id="editor-title">{% if item %}ویرایش{% else %}ثبت{% endif %} {% if is_project %}پروژه{% else %}فاکتور{% endif %}</h2><a class="close" href="{{ index }}" data-back aria-label="بستن">×</a></div>
+<div class="inside">
+{% if error %}<div class="note error" role="alert">{{ error }} در صورت انتخاب فایل، آن را دوباره انتخاب کنید.</div>{% endif %}
+<div class="grid">
+{% if item %}<b class="full">{{ item.user.full_name }} · {{ item.user.mobile }}</b>
+{% else %}
+<div class="full">
+<label>جست‌وجوی {% if is_project %}مجری{% else %}فروشنده{% endif %}
+<input type="search" autocomplete="off" data-member placeholder="حداقل سه حرف از نام، شماره موبایل یا کد عضویت"></label>
+<label>انتخاب عضو<select name="user" required>
+{% if owner %}<option value="{{ owner.pk }}" selected>{{ owner.full_name }} · {{ owner.mobile }}</option>
+{% else %}<option value="">ابتدا عضو را جست‌وجو کنید</option>{% endif %}
+</select></label><small data-results aria-live="polite"></small>
+</div>{% endif %}
+{% if is_project %}
+<label>عنوان پروژه<input name="title" maxlength="255" value="{{ values.title|default:'' }}" required></label>
+<label>نوع پروژه<select name="type"><option value="water">آبی</option><option value="gas" {% if values.type == 'gas' %}selected{% endif %}>گازی</option></select></label>
+<label>تعداد واحد<input inputmode="numeric" name="unit_count" value="{{ values.unit_count|default:'' }}" required></label>
+<label>تاریخ اتمام<input name="completion_at" value="{{ date_value|default:'' }}" placeholder="۱۴۰۴/۰۱/۰۱" required></label>
+<label>نشانی محل اجرا<input name="address" value="{{ values.address|default:'' }}" required></label>
+<label>موبایل مالک<input name="owner_mobile" inputmode="tel" value="{{ values.owner_mobile|default:'' }}"></label>
+{% else %}
+<label>شماره فاکتور<input name="invoice_number" maxlength="64" value="{{ values.invoice_number|default:'' }}"></label>
+<label>مبلغ (ریال)<input name="amount" required inputmode="numeric" value="{{ values.amount|default:'' }}"></label>
+<label>تاریخ صدور<input name="invoice_issue_at" placeholder="۱۴۰۴/۰۱/۰۱" value="{{ date_value|default:'' }}"></label>
+<label>نام فروشگاه<input name="shop_name" maxlength="255" value="{{ values.shop_name|default:'' }}"></label>
+<label>تلفن فروشنده<input name="seller_phone" inputmode="tel" value="{{ values.seller_phone|default:'' }}"></label>
+<label>نشانی فروشنده<input name="seller_address" maxlength="255" value="{{ values.seller_address|default:'' }}"></label>
+{% endif %}
+<b class="full">محصولات آذر</b>
+<label>تعداد شیر آب<input name="number_water_taps" inputmode="numeric" placeholder="۰" value="{{ values.number_water_taps|default:'' }}"></label>
+<label>تعداد اتصالات<input name="number_connections" inputmode="numeric" placeholder="۰" value="{{ values.number_connections|default:'' }}"></label>
+<label>متراژ لوله<input name="pipe_length" inputmode="numeric" placeholder="۰" value="{{ values.pipe_length|default:'' }}"></label>
+{% if is_project %}<label>تعداد شیر گاز<input name="number_gas_taps" inputmode="numeric" placeholder="۰" value="{{ values.number_gas_taps|default:'' }}"></label>{% endif %}
+</div>
+{% if is_project %}
+<details {% if values.user_mobile or values.percent %}open{% endif %}><summary>افزودن همکار (اختیاری)</summary><div class="grid">
+<label>موبایل همکار<input name="user_mobile" inputmode="tel" value="{{ values.user_mobile|default:'' }}"></label>
+<label>درصد مشارکت<input name="percent" inputmode="numeric" value="{{ values.percent|default:'' }}"></label></div></details>
+<div class="note">حداقل سه تصویر از چهار جایگاه پروژه لازم است. فاکتور اختیاری است. حداکثر حجم هر فایل ۲۰ مگابایت است.</div>
+<div class="grid">{% for kind,label,existing in photos %}
+<div>{% include "pages/review_panel/media.html" with file=existing.file %}
+<label>{{ label }}<input type="file" name="{{ kind }}" accept=".jpeg,.jpg,.png,.webp{% if kind == 'Invoice' %},.pdf{% endif %}"></label></div>{% endfor %}</div>
+{% else %}
+<div class="section">{% include "pages/review_panel/media.html" with file=item.photo label="فایل فعلی" %}
+<label>تصویر یا PDF فاکتور · حداکثر ۱۰ مگابایت<input type="file" name="photo" accept=".jpg,.jpeg,.png,.webp,.pdf" {% if not item.photo %}required{% endif %}></label></div>
+{% endif %}
+</div>
+<footer><button class="primary">ذخیره</button><a data-back class="btn" href="{{ index }}">انصراف</a></footer>
+</form>
+{% endblock %}

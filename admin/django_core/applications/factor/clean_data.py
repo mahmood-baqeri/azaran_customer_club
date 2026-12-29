@@ -50,6 +50,8 @@ def factor__clean__data(post, files=None, current_factor=None):
     raw_issue = (post.get("invoice_issue_at") or "").strip()
     if raw_issue:
         invoice_issue_at = coerce_datetime(raw_issue)
+        if invoice_issue_at and timezone.is_naive(invoice_issue_at):
+            invoice_issue_at = timezone.make_aware(invoice_issue_at)
         if invoice_issue_at is None:
             errors.append("تاریخ صدور فاکتور نامعتبر است")
         elif invoice_issue_at > timezone.now():

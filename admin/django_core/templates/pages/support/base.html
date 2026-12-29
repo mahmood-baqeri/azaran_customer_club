@@ -1,0 +1,9 @@
+{% extends "pages/user/base.html" %}
+{% load static %}
+{% block title %}پشتیبانی{% endblock %}
+{% block css %}{{ block.super }}<link rel="stylesheet" href="{% static 'azar-admin/css/tickets.css' %}?v=18">{% endblock %}
+{% block js %}{{ block.super }}<script defer src="{% static 'azar-admin/js/tickets.js' %}?v=18"></script>{% endblock %}
+{% block panel %}
+{% url 'app_support:support_index' as tickets_url %}
+{% block tickets %}{% endblock %}
+{% endblock %}

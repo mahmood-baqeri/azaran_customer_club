@@ -5,6 +5,7 @@
 from django.urls import path
 
 from . import views
+from .views import faq
 
 app_name = "app_faq"
 
@@ -24,6 +25,9 @@ urlpatterns = [
     path("<int:id>/delete/", views.faq_delete, name="faq_delete"),
     path("<int:id>/toggle-active/", views.faq_toggle_active, name="faq_toggle_active"),
 
+    path("answers/", faq.answer_index, name="answer_index"),
+    path("answers/export/", faq.answer_export, name="answer_export"),
+    path("answer/<int:answer_id>/", faq.answer_detail, name="answer_detail"),
     # Answers
     path("<int:id>/answer/create/", views.answer_create, name="answer_create"),
     path("answer/<int:answer_id>/toggle-active/", views.answer_toggle_active, name="answer_toggle_active"),

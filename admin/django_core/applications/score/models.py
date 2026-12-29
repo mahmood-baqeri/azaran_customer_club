@@ -66,6 +66,7 @@ class UserScoreLog(BaseModel):
         FRIDAY_CHECKIN          = "FRIDAY_CHECKIN",          "حضور در قرار جمعه"
         QA_QUESTION             = "QA_QUESTION",             "پرسیدن سؤال"
         QA_ANSWER               = "QA_ANSWER",               "پاسخ دادن"
+        GALLERY_PUBLISH         = "GALLERY_PUBLISH",         "انتشار عکس گالری"
         GALLERY_TOP             = "GALLERY_TOP",             "عکس برتر هفته در گالری"
         ORDER_REFUND            = "ORDER_REFUND",            "برگشت امتیاز با لغو سفارش"
         WEEKLY_CHALLENGE        = "WEEKLY_CHALLENGE",       "چالش‌های هفته"

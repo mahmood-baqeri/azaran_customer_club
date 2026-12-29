@@ -1,0 +1,13 @@
+{% extends "pages/setting/base.html" %}
+{% block title %}تنظیمات عمومی{% endblock %}
+{% block settings %}
+<h1>تنظیمات عمومی</h1><p>مدیریت نشان باشگاه، اطلاعات تماس و شبکه‌های اجتماعی</p>
+<div class="bar"><input type="search" data-search value="{{ q }}" aria-label="جست‌وجوی تنظیمات" placeholder="جست‌وجوی عنوان یا مقدار…">
+{% if available and 'SettingCreate' in adminAccess %}<a class="btn primary" data-editor href="{% url 'setting:create' %}">＋ افزودن تنظیم</a>{% endif %}</div>
+<div class="box"><table><thead><tr><th>عنوان</th><th>مقدار</th><th></th></tr></thead>
+<tbody>{% for s in page %}<tr><td>{{ s.get_key_display }}</td>
+<td>{% if s.key in photos %}{% if s.value_file %}<img class="site-mark" src="{{ s.value_file.url }}" alt="{{ s.get_key_display }}">{% else %}—{% endif %}{% else %}<bdi class="site-value">{{ s.value_text|default:"—" }}</bdi>{% endif %}</td>
+<td>{% if 'SettingUpdate' in adminAccess %}<a class="link" data-editor href="{% url 'setting:update' s.pk %}">ویرایش</a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="3">تنظیمی پیدا نشد.</td></tr>{% endfor %}</tbody></table></div>
+{% include "pages/user/_pager.html" with unit="تنظیم" %}
+{% endblock %}

@@ -1,0 +1,3 @@
+{% with label=item.publication_status %}
+<span class="tag {% if label == 'منتشر شده' %}good{% elif label == 'ناقص' %}wait{% else %}bad{% endif %}">{{ label }}</span>
+{% endwith %}

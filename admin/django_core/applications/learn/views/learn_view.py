@@ -107,18 +107,13 @@ def learn_index(request):
 @is_admin_required
 def learn_export(request):
     RequiredAccess(request, "LearnRead")
-    qs = _filtered_learns_qs(request)
-
+    from .video_views import filtered_videos
+    qs = filtered_videos(request.GET)
     wb = Workbook()
     ws = wb.active
     ws.title = "آموزش‌ها"
     ws.sheet_view.rightToLeft = True
-
-    headers = [
-        "#", "عنوان", "زیرمتن", "کپشن", "عرض", "زمان (دقیقه)",
-        "وضعیت", "تاریخ ایجاد",
-    ]
-    ws.append(headers)
+    ws.append(["#", "عنوان", "مخاطب", "دسته", "وضعیت", "تاریخ ایجاد"])
 
     head_font = Font(bold=True, color="FFFFFF")
     head_fill = PatternFill("solid", fgColor="4472C4")
@@ -131,13 +126,15 @@ def learn_export(request):
         ws.append([
             item.id,
             item.title,
-            item.sub_text or "",
-            item.caption or "",
-            item.get_size_display(),
-            item.time if item.time is not None else "",
-            "فعال" if item.is_active else "غیرفعال",
+            item.get_audience_display(),
+            item.category.title if item.category else "",
+            item.publication_status,
             item.created_at.strftime("%Y-%m-%d %H:%M") if item.created_at else "",
         ])
+
+        for cell in ws[ws.max_row]:
+            if cell.data_type == "f":
+                cell.data_type = "s"
 
     for col_cells in ws.columns:
         length = max(len(str(c.value or "")) for c in col_cells)

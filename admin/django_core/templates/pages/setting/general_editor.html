@@ -1,0 +1,16 @@
+{% extends "pages/setting/base.html" %}
+{% block settings %}
+<form class="editor box site-editor" method="post" data-editor-body enctype="multipart/form-data" action="{{ request.path }}">
+{% csrf_token %}
+<div class="head"><h2 id="editor-title">{% if row %}ویرایش {{ row.get_key_display }}{% else %}افزودن تنظیم{% endif %}</h2><a class="close" href="{{ general }}" data-back aria-label="بستن">×</a></div>
+<div class="inside grid">
+{% if error %}<p class="full bad" role="alert">{{ error }}</p>{% endif %}
+{% if not row %}<label class="full">عنوان<select required name="key" data-setting-key>
+<option value="">انتخاب تنظیم</option>
+{% for k,name in choices %}<option value="{{ k }}" {% if k in photos %}data-photo{% endif %} {% if k == key %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>{% endif %}
+<label class="full" data-setting-text {% if photo or not key %}hidden{% endif %}>مقدار<textarea name="theValue" dir="auto" maxlength="500" required {% if photo or not key %}disabled{% endif %}>{{ value|default:"" }}</textarea></label>
+<label class="full" data-setting-photo {% if not photo %}hidden{% endif %}>تصویر<input type="file" name="theValue" accept="image/jpeg,image/png,image/webp" {% if not row.value_file %}required{% endif %} {% if not photo %}disabled{% endif %}><small>JPG، PNG یا WebP تا ۵ مگابایت</small></label>
+<img class="full site-preview" data-site-preview {% if row.value_file %}src="{{ row.value_file.url }}"{% else %}hidden{% endif %} alt="پیش‌نمایش تصویر">
+</div><footer><button class="primary">ذخیره</button><a class="btn" data-back href="{{ general }}">انصراف</a></footer>
+</form>
+{% endblock %}

@@ -38,68 +38,23 @@ def gallery__store(cleaned, item=None):
 
     new_photo = cleaned.get("photo")
     if new_photo:
-        # حذف فایل قبلی
         if item.pk and item.photo:
             old_name = item.photo.name
-            try:
-                deleteFile(old_name)
-            except Exception:
-                logger.warning(
-                    "Could not delete old photo %s for gallery %s", old_name, item.pk
-                )
+            transaction.on_commit(lambda: deleteFile(old_name), robust=True)
         item.photo = new_photo
-
     item.save()
     return item
 
 
-# ═══════════════════════════════════════════════════════════
-# GALLERY — Approve
-# ═══════════════════════════════════════════════════════════
-@transaction.atomic
-def gallery__approve(gallery_id):
-    item = Gallery.objects.select_for_update().filter(id=gallery_id).first()
-    if not item:
-        raise ValueError("پست گالری یافت نشد")
-    if item.status == Gallery.Status.APPROVED:
-        raise ValueError("این پست قبلاً تأیید شده است")
-
-    item.status = Gallery.Status.APPROVED
-    item.save(update_fields=["status", "updated_at"])
-    return item
-
-
-# ═══════════════════════════════════════════════════════════
-# GALLERY — Reject
-# ═══════════════════════════════════════════════════════════
-@transaction.atomic
-def gallery__reject(gallery_id):
-    item = Gallery.objects.select_for_update().filter(id=gallery_id).first()
-    if not item:
-        raise ValueError("پست گالری یافت نشد")
-    if item.status == Gallery.Status.REJECTED:
-        raise ValueError("این پست قبلاً رد شده است")
-
-    item.status = Gallery.Status.REJECTED
-    item.save(update_fields=["status", "updated_at"])
-    return item
-
-
-# ═══════════════════════════════════════════════════════════
-# GALLERY — Delete
-# ═══════════════════════════════════════════════════════════
 @transaction.atomic
 def gallery__delete(gallery_id):
     item = Gallery.objects.select_for_update().filter(id=gallery_id).first()
     if not item:
         raise ValueError("پست گالری یافت نشد")
 
+    if item.status == Gallery.Status.APPROVED:
+        raise ValueError("ابتدا عکس را از انتشار خارج کنید.")
     if item.photo:
-        try:
-            deleteFile(item.photo.name)
-        except Exception:
-            logger.warning(
-                "Could not delete photo %s for gallery %s", item.photo.name, item.pk
-            )
-
+        name = item.photo.name
+        transaction.on_commit(lambda: deleteFile(name), robust=True)
     item.delete()

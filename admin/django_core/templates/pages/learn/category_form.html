@@ -1,7 +1,14 @@
 {% extends "pages/learn/video_base.html" %}
-{% block learn_heading %}{% if item %}ویرایش دسته{% else %}افزودن دسته{% endif %}{% endblock %}
 {% block learn_content %}
-<div class="card custom-card"><div class="card-body">
-  <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary" type="submit">ذخیره</button></form>
-</div></div>
+<form class="editor box lesson" data-editor-body method="post" action="{{ request.path }}">
+  {% csrf_token %}
+  <div class="head"><h2 id="editor-title">{% if item %}ویرایش دسته{% else %}افزودن دسته{% endif %}</h2><a class="close" aria-label="بستن" data-back href="{{ categories_url }}">×</a></div>
+  <div class="inside grid">
+    {{ form.non_field_errors }}
+    <div class="full">{{ form.title.label_tag }}{{ form.title }}{{ form.title.errors }}</div>
+    <label class="check full">{{ form.is_active }} دسته فعال باشد</label>
+    <small class="full">با غیرفعال کردن دسته، همهٔ آموزش‌های آن از دید اعضا پنهان می‌شوند.</small>
+  </div>
+  <footer><button class="primary">ذخیره</button><a class="btn" data-back href="{{ categories_url }}">انصراف</a></footer>
+</form>
 {% endblock %}

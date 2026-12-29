@@ -11,6 +11,7 @@ from django.db import transaction, IntegrityError
 from django.db.models import F
 
 from applications.score.models import UserScore, UserScoreLog
+from applications.gift.repositories import order__change_status
 from applications.gift.models import Gift, GiftOrder, GiftOrderLog
 from applications.user.models import User
 from fastapi_core.views.user.helper import get_current_user
@@ -31,7 +32,11 @@ def order_serialize(o: GiftOrder, include_logs: bool = False) -> dict:
         "quantity": o.quantity,
         "total_azar_value": o.total_azar_value,
         "tracking_code": o.tracking_code,
-        "internal_note": o.internal_note,
+        "internal_note": None,
+        "carrier": o.carrier,
+        "carrier_display": o.get_carrier_display(),
+        "sent_at": o.sent_at.isoformat() if o.sent_at else None,
+        "rejection_reason": o.rejection_reason,
         "created_at": o.created_at.isoformat() if o.created_at else None,
         "updated_at": o.updated_at.isoformat() if o.updated_at else None,
         "receiver_name": o.receiver_name,
@@ -299,77 +304,24 @@ async def cancel_order(
 
 @sync_to_async
 def async_cancel_order(order_id: int, user_id: int, form: dict):
+    o = GiftOrder.objects.select_related("user").filter(pk=order_id, user_id=user_id).first()
+    if not o:
+        return {"error": "سفارش یافت نشد"}
+    if o.status not in (GiftOrder.Status.PENDING, GiftOrder.Status.APPROVED):
+        return {"error": "این سفارش در وضعیت فعلی قابل لغو نیست"}
     try:
-        with transaction.atomic():
-            # 🔒 قفل روی order
-            o = (
-                GiftOrder.objects
-                .select_for_update()
-                .select_related("gift", "user", "assigned_to")
-                .filter(id=order_id, user_id=user_id)
-                .first()
-            )
-            if not o:
-                return {"error": "سفارش یافت نشد"}
-
-            cancellable = (GiftOrder.Status.PENDING, GiftOrder.Status.APPROVED)
-            if o.status not in cancellable:
-                return {"error": "این سفارش در وضعیت فعلی قابل لغو نیست"}
-
-            old_status = o.status
-            o.status = GiftOrder.Status.CANCELLED
-            o.save(update_fields=["status"])
-
-            # 🔒 قفل روی Gift + برگشت stock
-            Gift.objects.select_for_update().filter(id=o.gift_id).exists()
-            Gift.objects.filter(id=o.gift_id).update(stock=F("stock") + o.quantity)
-
-            # 🔒 قفل روی UserScore + برگشت امتیاز
-            score = (
-                UserScore.objects
-                .select_for_update()
-                .filter(user_id=user_id)
-                .first()
-            )
-            if score:
-                refund = o.total_azar_value
-                UserScore.objects.filter(user_id=user_id).update(
-                    current_balance=F("current_balance") + refund,
-                    total_spent=F("total_spent") - refund,
-                )
-                score.refresh_from_db(fields=["current_balance", "total_spent"])
-
-                UserScoreLog.objects.create(
-                    user_id=user_id,
-                    transaction_code=UserScoreLog.TransactionCode.GIFT_REFUND,
-                    direction=UserScoreLog.Direction.EARNED,
-                    balance_before=score.current_balance - refund,
-                    reference_type="gift_order",
-                    amount=refund,
-                    reason=f"برگشت وجه سفارش #{o.id}",
-                    reference_id=str(o.id),
-                    balance_after=score.current_balance,
-                )
-
-            # لاگ
-            GiftOrderLog.objects.create(
-                order=o,
-                from_status=old_status,
-                to_status=GiftOrder.Status.CANCELLED,
-                action="status_change",
-                changed_by_id=user_id,
-                note=(form.get("note") or "").strip() or "سفارش توسط کاربر لغو شد",
-            )
-
-            return {"order": order_serialize(o, include_logs=True)}
-
+        cancelled = order__change_status(o, {
+            "new_status": GiftOrder.Status.CANCELLED,
+            "version": o.updated_at.isoformat(),
+            "note": (form.get("note") or "").strip() or "سفارش توسط کاربر لغو شد",
+        }, changed_by=o.user)
+    except ValueError as exc:
+        return {"error": str(exc)}
     except IntegrityError:
         return {"error": "درخواست هم‌زمان شناسایی شد، لطفاً دوباره تلاش کنید"}
+    return {"order": order_serialize(cancelled, include_logs=True)}
 
 
-# =========================================================
-# LIST ORDERS (own only)
-# =========================================================
 @router.get("/")
 async def list_orders(
     status: Optional[str] = None,

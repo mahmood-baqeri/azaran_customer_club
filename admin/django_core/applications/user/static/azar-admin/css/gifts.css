@@ -1,0 +1,17 @@
+.members .gift-photo{width:58px;height:58px;object-fit:cover;border:1px solid var(--l);border-radius:13px}
+.members .gift-value{margin-inline-start:auto}
+.members .gift-info{margin:16px 0;padding:16px 18px;border-radius:14px;background:var(--s);line-height:1.9;overflow-wrap:anywhere}
+.members .gift-detail .row,.members .gift-info .person{flex-wrap:wrap}
+.members .gift-detail .line{justify-content:space-between;overflow-wrap:anywhere}
+.members .gift-detail time{white-space:nowrap}
+.members .gift-detail .shipment{padding:0;margin:14px 0;border:none;min-width:0}
+.members .shipment[hidden]{display:none}
+.members .gift-extra{margin-top:20px;border-top:1px solid var(--l);padding-top:14px}
+.members .gift-extra summary{cursor:pointer;color:var(--a)}
+.members .gift-extra form{display:flex;align-items:end;gap:12px;margin-top:12px;flex-wrap:wrap}
+.members .gift-extra label{flex:1;min-width:180px}
+.members .gift-transit{color:var(--a)}
+.members button.gift-approve,.members button.gift-reject{background:#08775e;color:#fff;border-color:transparent}
+.members button.gift-reject{background:#b12d42}
+.members .gift-detail footer{flex-wrap:wrap}
+.members .gift-detail footer button:hover{color:white;filter:brightness(.92)}

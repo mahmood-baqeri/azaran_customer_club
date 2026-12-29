@@ -18,7 +18,27 @@ class Category(BaseModel):
         return self.title
 
 
-class FAQ(BaseModel):
+class ModeratedContent(BaseModel):
+    rejection_reason = models.TextField(blank=True, default="", verbose_name="دلیل رد")
+    reviewed_at = models.DateTimeField(null=True, blank=True, editable=False)
+    reviewed_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL,
+                                    related_name="+", editable=False)
+
+    class Meta:
+        abstract = True
+
+    @property
+    def state(self):
+        if self.is_active:
+            return "published"
+        return "rejected" if self.rejection_reason else "pending"
+
+    @property
+    def state_label(self):
+        return {"pending": "در انتظار تأیید", "published": "منتشرشده", "rejected": "ردشده"}[self.state]
+
+
+class FAQ(ModeratedContent):
     category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name="faqs", verbose_name="دسته‌بندی") 
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="user_faqs", verbose_name="کاربر پرسش‌کننده")
     question = models.TextField(verbose_name="سوال")
@@ -40,7 +60,7 @@ class FAQ(BaseModel):
         return self.answers.filter(is_active=True)
 
 
-class Answer(BaseModel): 
+class Answer(ModeratedContent): 
     faq = models.ForeignKey(FAQ, on_delete=models.CASCADE, related_name="answers", verbose_name="پرسش")
     user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="faq_answers", verbose_name="کاربر پاسخ‌دهنده")
     answer = models.TextField(verbose_name="پاسخ")

@@ -1,0 +1,1 @@
+{% if cert.is_verified %}<b class="tag good">تأیید شده</b>{% elif cert.rejection_reason %}<b class="tag bad">رد شده</b>{% else %}<b class="tag wait">در انتظار تأیید</b>{% endif %}

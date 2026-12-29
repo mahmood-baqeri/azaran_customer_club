@@ -82,3 +82,22 @@ class SurveyTests(TestCase):
         with self.assertRaises(ValueError):
             submit_survey(self.user.pk, self.topic.pk, answers + [answers[0]])
         self.assertEqual(submit_survey(self.user.pk, self.topic.pk, answers)["points"], 6)
+
+    @patch("applications.review.services.timezone.now")
+    def test_schedule_is_frozen_on_submission(self, now):
+        from datetime import timedelta
+        from .models import SurveySchedule
+        now.return_value = self.now + timedelta(days=1)
+        schedule = SurveySchedule.objects.create(pk=1, delay_days=1)
+        submit_survey(self.user.pk, self.topic.pk, [{"question_id": self.q.pk, "answer": "average"}])
+        schedule.delay_days = 7
+        schedule.save()
+        now.return_value += timedelta(hours=23)
+        self.assertFalse(survey_state(self.user.pk)["available"])
+        other = [{"question_id": self.q2.pk, "answer": "average"}]
+        with self.assertRaises(ValueError):
+            submit_survey(self.user.pk, self.second.pk, other)
+        now.return_value += timedelta(hours=1)
+        self.assertTrue(survey_state(self.user.pk)["available"])
+        submit_survey(self.user.pk, self.second.pk, other)
+        self.assertIsNone(survey_state(self.user.pk)["current"])

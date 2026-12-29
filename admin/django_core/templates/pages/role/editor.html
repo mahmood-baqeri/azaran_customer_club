@@ -1,0 +1,52 @@
+{% extends "pages/user/base.html" %}
+{% block title %}تنظیم دسترسی‌ها{% endblock %}
+{% block panel %}
+<form method="post" id="role-editor" class="editor box">
+{% csrf_token %}
+<div class="head"><h2>{% if role %}ویرایش نقش{% else %}افزودن نقش{% endif %}</h2><a href="{% url 'role:index' %}">بازگشت</a></div>
+<div class="inside">
+{% if error %}<p role="alert" style="color:var(--r)">{{ error }}</p>{% endif %}
+<div class="grid">
+<label>عنوان نقش<input name="title" required maxlength="255" value="{{ title }}" {% if role.title == 'مدیر عامل' %}readonly{% endif %}></label>
+<label>جستجوی دسترسی<input type="search" id="find-action" placeholder="نام بخش یا دسترسی"></label></div>
+<p class="tag" aria-live="polite" id="total-actions"></p>
+{% for group,actions in groups %}
+<section class="box" style="margin-bottom:14px" data-group="{{ group }}">
+<div class="head"><strong>{{ group }}</strong><button type="button" data-bulk>انتخاب همه</button></div>
+<div class="inside grid">
+{% for a in actions %}<div data-option><label style="display:flex;align-items:center;gap:10px;cursor:pointer">
+<input type="checkbox" name="actions" value="{{ a.pk }}" style="width:18px;height:18px;accent-color:var(--a)" {% if a.pk in selected %}checked{% endif %}>{{ a.title|default:a.action }}</label></div>{% endfor %}
+</div></section>
+{% endfor %}
+<p hidden id="empty-actions">دسترسی‌ای پیدا نشد.</p>
+</div>
+<input type="hidden" name="complete" value="1">
+<footer><button type="submit" class="primary">ذخیره نقش</button><a class="btn" href="{% url 'role:index' %}">انصراف</a></footer>
+</form>
+<script>
+(() => {
+ const form=document.getElementById('role-editor'), search=form.querySelector('#find-action');
+ const visible=group=>Array.from(group.querySelectorAll('[data-option]:not([hidden]) input'));
+ function refresh(){
+   const term=search.value.trim();
+   for(const group of form.querySelectorAll('[data-group]')){
+     for(const item of group.querySelectorAll('[data-option]'))
+       item.hidden=!group.dataset.group.includes(term) && !item.textContent.includes(term);
+     const boxes=visible(group);
+     group.hidden=!boxes.length;
+     group.querySelector('[data-bulk]').textContent=boxes.every(b=>b.checked)?'لغو انتخاب موارد نمایان':'انتخاب همه موارد نمایان';
+   }
+   form.querySelector('#empty-actions').hidden=!!form.querySelector('[data-group]:not([hidden])');
+   form.querySelector('#total-actions').textContent=form.querySelectorAll(':checked').length.toLocaleString('fa-IR')+' دسترسی انتخاب شده';
+ }
+ form.addEventListener('input',refresh);
+ search.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});
+ for(const button of form.querySelectorAll('[data-bulk]'))button.onclick=()=>{
+   const boxes=visible(button.closest('[data-group]')), check=!boxes.every(b=>b.checked);
+   boxes.forEach(b=>b.checked=check);
+   refresh();
+ };
+ refresh();
+})();
+</script>
+{% endblock %}

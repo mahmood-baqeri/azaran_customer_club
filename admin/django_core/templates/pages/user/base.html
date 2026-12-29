@@ -1,0 +1,19 @@
+{% extends "layout/dashboard.html" %}
+{% load static %}
+{% block panel_class %}member-panel{% endblock %}
+{% block title %}مدیریت کاربران{% endblock %}
+{% block css %}<link rel="stylesheet" href="{% static 'azar-admin/css/members.css' %}">{% endblock %}
+{% block excel %}{% endblock %}
+{% block content %}
+<div class="members" data-cities="{% url 'app_user:member_cities' %}">
+  {% block panel %}{% endblock %}
+  <dialog id="remote" aria-labelledby="editor-title"></dialog>
+  <dialog id="confirm-action">
+    <form method="dialog">
+      <div class="inside"><p></p></div>
+      <footer><button class="primary" value="yes">تأیید</button><button value="no" autofocus>انصراف</button></footer>
+    </form>
+  </dialog>
+</div>
+{% endblock %}
+{% block js %}<script defer src="{% static 'azar-admin/js/members.js' %}"></script>{% endblock %}

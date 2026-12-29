@@ -47,7 +47,12 @@ class ReviewQuestion(BaseModel):
         return self.question
 
 
+class SurveySchedule(models.Model):
+    delay_days = models.PositiveSmallIntegerField(null=True, blank=True)
+
+
 class ReviewSubmission(BaseModel):
+    delay_days = models.PositiveSmallIntegerField(null=True, blank=True)
     user = models.ForeignKey(User, on_delete=models.PROTECT, related_name="review_submissions")
     topic = models.ForeignKey(ReviewTopic, on_delete=models.PROTECT, related_name="submissions")
     week_start = models.DateField(verbose_name="شنبه هفته")
@@ -59,7 +64,7 @@ class ReviewSubmission(BaseModel):
         db_table = "review_submission"
         constraints = [
             models.UniqueConstraint(fields=["user", "topic"], name="review_user_topic_unique"),
-            models.UniqueConstraint(fields=["user", "week_start"], name="review_user_week_unique"),
+            models.UniqueConstraint(fields=["user", "week_start"], condition=models.Q(delay_days__isnull=True), name="review_user_week_unique"),
         ]
         ordering = ["-created_at"]
 

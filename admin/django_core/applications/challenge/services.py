@@ -25,12 +25,35 @@ def current_streak(progress, today):
     return 0
 
 
-def available_challenges(user):
+def week_start(day):
+    return day - timedelta(days=(day.weekday() + 2) % 7)
+
+
+def cycle_index(start, today, size):
+    return ((week_start(today) - week_start(start)).days // 7) % size
+
+
+def available_challenges(user, today=None):
+    today = today or day_for(timezone.now())
+    plans = Challenge.objects.filter(is_day_plan=True, game__in=Challenge.ORDERED_GAMES)
+    cyclic = {p.weekday: p for p in plans.only("weekday", "game", "cycle_start")
+              if p.cycle_start or p.game == Challenge.Game.TREASURE}
+    selected = []
+    if cyclic:
+        banks = {day: [] for day in cyclic}
+        for day, game, pk in Challenge.objects.filter(
+                weekday__in=cyclic, enabled=True).values_list("weekday", "game", "pk"):
+            if game == cyclic[day].game:
+                banks[day].append(pk)
+        for day, ids in banks.items():
+            if ids:
+                selected.append(ids[cycle_index(cyclic[day].cycle_start or today, today, len(ids))])
     completed = Attempt.objects.filter(user=user, challenge_id=OuterRef("pk"), result__isnull=False)
-    matching_plan = Challenge.objects.filter(is_day_plan=True, weekday=OuterRef("weekday"), game=OuterRef("game"))
+    matching_plan = plans.filter(weekday=OuterRef("weekday"), game=OuterRef("game"))
     return Challenge.objects.filter(enabled=True).filter(
-        (Q(is_day_plan=True) & ~Q(game__in=Challenge.ORDERED_GAMES))
-        | (Q(game__in=Challenge.ORDERED_GAMES) & Exists(matching_plan) & ~Exists(completed)),
+        Q(pk__in=selected)
+        | (Q(is_day_plan=True) & ~Q(game__in=Challenge.ORDERED_GAMES))
+        | (~Q(weekday__in=list(cyclic)) & Exists(matching_plan) & ~Exists(completed)),
     )
 
 
@@ -58,7 +81,7 @@ def status(user, *, preview_day: date | None = None):
     
     weekday = (today.weekday() + 2) % 7
     configured = {}
-    for item in available_challenges(user):
+    for item in available_challenges(user, today):
         configured.setdefault(item.weekday, item)
     calendar_start = today - timedelta(days=weekday)
     records = {a.day: a for a in Attempt.objects.filter(
@@ -129,7 +152,7 @@ def action(user, day, operation, value, *, challenge_id: int | None = None, prev
     if operation == "start":
         if attempt:
             return
-        challenge = available_challenges(user).filter(weekday=(today.weekday() + 2) % 7).first()
+        challenge = available_challenges(user, today).filter(weekday=(today.weekday() + 2) % 7).first()
         if not challenge:
             raise ValueError("چالش انجام‌نشده‌ای برای امروز در دسترس نیست")
         config = challenge.config
@@ -151,7 +174,7 @@ def action(user, day, operation, value, *, challenge_id: int | None = None, prev
     update_fields = ["state", "result"]
     if attempt.game == Challenge.Game.QUIZ:
         old_challenge_id = attempt.challenge_id
-        candidate = available_challenges(user).filter(weekday=(today.weekday() + 2) % 7).first()
+        candidate = available_challenges(user, today).filter(weekday=(today.weekday() + 2) % 7).first()
         attempt = _show_current_quiz(attempt, candidate)
         if not attempt or challenge_id is None or challenge_id != attempt.challenge_id:
             raise ValueError("سؤال تغییر کرده است. صفحه را تازه کنید و پاسخ همان سؤال را بفرستید.")
