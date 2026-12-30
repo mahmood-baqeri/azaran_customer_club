@@ -1,0 +1,106 @@
+/* Shared v18 details. Keep game, media and chart controls module-specific. */
+.az-admin {
+  --az-danger:#b43f40;
+  --az-positive:#087954;
+  --az-warning:#965b00;
+}
+.az-admin.dark-theme {
+  --az-danger:#ffa4a6;
+  --az-positive:#73ddb0;
+  --az-warning:#ffcd71;
+}
+.az-admin .az-content {min-width:0;box-sizing:border-box}
+.az-admin :where(button,select,a,summary) {touch-action:manipulation}
+.az-admin :focus-visible {outline:2px solid var(--az-accent);outline-offset:2px}
+.az-admin :is(button,input,select,textarea):disabled {cursor:default;opacity:.5}
+.az-admin .az-notices {
+  position:fixed;inset:auto auto max(22px,env(safe-area-inset-bottom)) 25px;z-index:1040;
+  display:grid;gap:8px;max-width:min(460px,calc(100vw - 50px));max-height:45dvh;overflow:auto;
+}
+.az-admin .az-notice {
+  display:flex;align-items:center;gap:16px;background:#124258;color:white;
+  padding:12px 24px;border-radius:12px;overflow-wrap:anywhere;line-height:1.8;
+}
+.az-admin .az-notice.error {background:#943135}
+.az-admin .az-notice.warning {background:#79500b}
+.az-admin .az-notice button {
+  background:none;color:inherit;font:inherit;font-size:21px;border:0;cursor:pointer;
+  margin-inline-start:auto;line-height:1;min-width:28px;min-height:28px;
+}
+.az-notice button:focus-visible {outline-color:white}
+.az-admin .az-menu {max-height:calc(100dvh - 95px);overflow:auto;overscroll-behavior:contain}
+.az-admin .az-header details[open] summary {color:var(--az-accent)}
+.members h2 {font-size:21px}
+.members .az-filters[hidden],.members .az-filters-toggle[hidden] {display:none}
+.members .az-filters-toggle {
+  width:100%;text-align:right;background:var(--p);color:var(--a);font-weight:700;margin-bottom:10px
+}
+.members .az-filters-toggle::after {content:"⌄";float:left}
+.members .az-filters-toggle[aria-expanded=true]::after {transform:rotate(180deg)}
+.members form.az-filters {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));align-items:end;gap:14px}
+.members form.az-filters .row {min-height:45px}
+.members form.az-filters [role=alert] {grid-column:1/-1}
+.members #catalog > .bar > select {flex:0 1 210px}
+.members .bar > h2:first-child:has(+.tag) {margin-inline-end:0}
+.members .bar > h2:first-child + .tag {margin-inline-end:auto}
+.members :where(.head,.bar,.grid,.row,.inside) > :where(div,label,form,h1,h2,h3) {min-width:0;overflow-wrap:anywhere}
+.members :where(.grid,.inside,.editor) :is(input,textarea,select):not([type=hidden]) {max-width:100%}
+.members :is(input[type=checkbox],input[type=radio]) {
+  display:inline-block;vertical-align:middle;accent-color:var(--a);width:18px;height:18px;
+  padding:0;margin:0;flex:none;cursor:pointer;
+}
+.members input[type=file]::file-selector-button {
+  background:var(--s);color:var(--a);border:0;border-radius:8px;padding:5px 12px;
+  font:inherit;cursor:pointer;margin-inline-end:10px;
+}
+.members :is(input,select,textarea)[aria-invalid=true] {
+  border-color:var(--r);outline-color:var(--r);box-shadow:0 0 0 2px color-mix(in srgb,var(--r) 12%,transparent)
+}
+.members .errorlist {list-style:none;padding:0;margin:5px 0;color:var(--r);font-size:13px}
+.members :is(p,div)[role=alert]:not(:empty) {
+  color:var(--r);background:color-mix(in srgb,var(--r) 8%,var(--p));
+  border-radius:12px;padding:10px 15px;margin-block:10px;overflow-wrap:anywhere;
+}
+.members .box:has(table) {overscroll-behavior-inline:contain;scrollbar-width:thin}
+.members .az-scroll-hint {margin:6px 0;font-size:12px;grid-column:1/-1}
+.members .box:has(table) table {font-variant-numeric:tabular-nums}
+.members table tbody tr:focus-within {background:var(--az-bg)}
+.members td[colspan]:only-child:not(:has(form,table,button,a,details)) {
+  white-space:normal;text-align:center;padding:30px 16px;color:var(--m);font-weight:400;
+}
+.members .badge {display:inline-block;padding:3px 11px;font-size:13px;border-radius:50px;background:color-mix(in srgb,currentColor 10%,var(--p))}
+.members :is(.badge-success,.text-success) {color:var(--g)}
+.members :is(.badge-danger,.text-danger) {color:var(--r)}
+.members .badge-warning {color:var(--w)}
+.members :is(.badge-secondary,.text-muted) {color:var(--m)}
+.members .page-end nav a {padding:5px 13px;border:1px solid var(--l);border-radius:11px;background:var(--p)}
+.members .page-end nav a:hover {background:var(--s);border-color:var(--a)}
+.members .page-end [aria-current] {white-space:nowrap;color:var(--t)}
+.members .page-end {gap:10px}
+.members dialog {box-sizing:border-box;overflow:auto;scroll-padding-block:78px}
+.members dialog .head {justify-content:space-between}
+.members dialog :is(.head,footer) {isolation:isolate}
+.members #confirm-action .inside p {color:var(--t)}
+.members #confirm-action .close {font-size:24px}
+.members .bar > :is(select,input:not([type=checkbox],[type=radio])) {flex:1 1 155px;min-width:0}
+.members .bar > h2:first-child {margin-inline-end:auto}
+.members .bar > .primary:not(.link) {text-align:center}
+@media (max-width:720px) {
+  .members .page-end {padding:12px 2px}
+  .members .page-end nav {gap:8px}
+  .members .page-end a {min-height:36px}
+  .members .bar > input:not([type=checkbox],[type=radio]) {flex-basis:100%}
+  .members .bar > select {flex-basis:135px}
+  .members :is(.bar,.tabs) :is(button,.btn,a:not(.link)) {min-height:38px;align-content:center}
+  .members dialog .head {gap:8px}
+  .members dialog .head h2 {font-size:18px}
+  .members dialog footer {padding-bottom:max(14px,env(safe-area-inset-bottom))}
+  .members dialog .close {min-width:34px;min-height:34px}
+  .members .head h2,.members .bar h2 {font-size:18px}
+  .members .editor :is(input,textarea,select):not([type=checkbox],[type=radio],[type=hidden]) {font-size:16px}
+  .az-admin .az-notices {inset-inline:12px;max-width:none}
+  .az-admin .az-notice {padding:10px 14px}
+}
+@media (prefers-reduced-motion:reduce) {
+  .az-admin :is(.az-header,#az-sidebar,.members) * {transition-duration:0s!important;scroll-behavior:auto!important}
+}

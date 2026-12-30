@@ -2,6 +2,22 @@
   const panel = document.querySelector(".members");
   let timer, controller;
 
+  panel.addEventListener("submit", async event => {
+    const form = event.target;
+    const button = event.submitter;
+    if (!form.matches("[data-announcement]")) return;
+    if (form.dataset.sending) { event.preventDefault(); return; }
+    if (!button?.matches("[data-publish-now]")) return;
+    if (form.dataset.confirmed) { form.dataset.sending = "1"; return; }
+    event.preventDefault();
+    const audience = form.elements.target_type.selectedOptions[0].textContent;
+    if (!await window.azConfirm("اعلان «" + form.elements.namedItem("title").value + "» اکنون برای " + audience + " منتشر شود؟")) return;
+    if (!form.isConnected) return;
+    form.dataset.confirmed = "1";
+    try { form.requestSubmit(button); }
+    finally { delete form.dataset.confirmed; }
+  });
+
   function changed(form) {
     const section = form.closest(".announce");
     const publish = section.querySelector("[data-publish] button");

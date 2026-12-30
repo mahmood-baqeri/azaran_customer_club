@@ -3,17 +3,17 @@
 {% block panel_class %}member-panel{% endblock %}
 {% block title %}مدیریت کاربران{% endblock %}
 {% block css %}<link rel="stylesheet" href="{% static 'azar-admin/css/members.css' %}">{% endblock %}
-{% block excel %}{% endblock %}
 {% block content %}
 <div class="members" data-cities="{% url 'app_user:member_cities' %}">
   {% block panel %}{% endblock %}
   <dialog id="remote" aria-labelledby="editor-title"></dialog>
-  <dialog id="confirm-action">
+  <dialog id="confirm-action" aria-labelledby="az-confirm-title" aria-describedby="az-confirm-text">
     <form method="dialog">
-      <div class="inside"><p></p></div>
+      <div class="head"><h2 id="az-confirm-title">تأیید عملیات</h2><button class="close" value="no" aria-label="بستن">×</button></div>
+      <div class="inside"><p id="az-confirm-text"></p></div>
       <footer><button class="primary" value="yes">تأیید</button><button value="no" autofocus>انصراف</button></footer>
     </form>
   </dialog>
 </div>
 {% endblock %}
-{% block js %}<script defer src="{% static 'azar-admin/js/members.js' %}"></script>{% endblock %}
+{% block js %}<script defer src="{% static 'azar-admin/js/members.js' %}?v=24"></script>{% endblock %}

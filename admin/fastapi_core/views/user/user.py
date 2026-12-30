@@ -6,7 +6,8 @@ import re
 import jwt
 import logging
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
+from django.utils import timezone
 
 from asgiref.sync import sync_to_async
 from channels.db import database_sync_to_async
@@ -653,6 +654,8 @@ def async_changePassword(user_id, current_password, new_password):
     if not user.check_password(current_password):
         return False
 
+    from session_guard.accounts import invalidate
+    invalidate(user)
     user.set_password(new_password)
     user.password_changed_at = timezone.now()
     user.save(update_fields=["password", "password_changed_at"])
@@ -671,15 +674,21 @@ async def setInitialPassword(
     if not password or len(password) < 6:
         return error_response("رمز عبور باید حداقل 6 کاراکتر باشد", status_code=400)
 
-    await async_setPassword(user, password)
+    if not await async_setPassword(user,password):
+        return error_response("برای تغییر رمز، رمز فعلی را وارد کنید.",status_code=403)
     return success_response("رمز عبور تنظیم شد")
 
 
 @sync_to_async
+@transaction.atomic
 def async_setPassword(user, password):
-    user.password = make_password(str(password))
+    user = User.objects.select_for_update().get(pk=user.pk)
+    if user.has_usable_password():
+        return False
+    user.set_password(str(password))
     user.password_changed_at = timezone.now()
     user.save(update_fields=["password", "password_changed_at"])
+    return True
 
 
 #############################################################################################
@@ -957,3 +966,4 @@ async def get_users(
         return error_response(
             "خطا در دریافت لیست کاربران"
         )
+

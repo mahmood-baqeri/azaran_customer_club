@@ -6,6 +6,7 @@ import datetime
 import logging
 
 from django.core.cache import cache
+from applications.core.panel_queries import panel_counts
 from django.urls import NoReverseMatch, reverse
 
 from applications.role.models import Actions, Role
@@ -26,6 +27,10 @@ def adminAccess(request):
     if not user or not user.is_authenticated:
         return {"adminAccess": []}
 
+    key = (user.pk, user.nature, tuple(user.role_ids or ()))
+    cached = getattr(request, "_panel_access", None)
+    if cached and cached[0] == key:
+        return {"adminAccess": list(cached[1])}
     data = set()
     if user.nature == "manager":
         role_ids = user.role_ids or []
@@ -44,6 +49,7 @@ def adminAccess(request):
         actions = Actions.objects.filter(pk__in=all_action_ids).values_list("action", flat=True)
         data.update(actions)
 
+    request._panel_access = (key, tuple(data))
     return {"adminAccess": list(data)}
 
 
@@ -51,24 +57,23 @@ def checkActiveModule(request):
     return {"checkActiveModule": []}
 
 
+def _settings_values(request):
+    if not hasattr(request, "_panel_settings"):
+        photos = set(settingPhoto())
+        request._panel_settings = {
+            key: str(file or "") if key in photos else str(text)
+            for key, file, text in Setting.objects.values_list("key", "value_file", "value_text")
+        }
+        request._panel_settings["date"] = datetime.datetime.now().year
+    return request._panel_settings.copy()
+
+
 def initAppSetting(request):
-    data = {}
-    for item in Setting.objects.all():
-        data[item.key] = (
-            str(item.value_file) if item.key in settingPhoto() else str(item.value_text)
-        )
-    data["date"] = datetime.datetime.now().year
-    return {"initAppSetting": data}
+    return {"initAppSetting": _settings_values(request)}
 
 
 def sitSettings(request):
-    data = {}
-    for item in Setting.objects.all():
-        data[item.key] = (
-            str(item.value_file) if item.key in settingPhoto() else str(item.value_text)
-        )
-    data["date"] = datetime.datetime.now().year
-    return {"sitSettings": data}
+    return {"sitSettings": _settings_values(request)}
 
 
 # ═══════════════════════════════════════════════════════════
@@ -86,12 +91,30 @@ def _safe_reverse(*names, query=""):
 
 def _compute_notifications():
     """محاسبه‌ی نوتیفیکیشن‌های pending. یک بار در ۶۰ ثانیه."""
+    from applications.gift.models import GiftOrder
+    from applications.promotion.models import PromotionOrder
+    from applications.project.models import Project
+    from applications.factor.models import Factor
+    from applications.visit.models import RequestVisit
+    from applications.support.models import Support
+    from applications.gallery.models import Gallery
+    from applications.faq.models import FAQ
+
+    counts = panel_counts(
+        GiftOrder=GiftOrder.objects.filter(status="pending"),
+        PromotionOrder=PromotionOrder.objects.filter(status="pending"),
+        Project=Project.objects.filter(status="pending"),
+        Factor=Factor.objects.filter(status="pending"),
+        RequestVisit=RequestVisit.objects.filter(status="pending"),
+        Support=Support.objects.filter(status__in=["open", "in_progress"]),
+        Gallery=Gallery.objects.filter(status="pending"),
+        FAQ=FAQ.objects.filter(is_active=False),
+    )
     items = []
 
     # ۱) سفارشات هدیه
     try:
-        from applications.gift.models import GiftOrder
-        n = GiftOrder.objects.filter(status="pending").count()
+        n = counts["GiftOrder"]
         url = _safe_reverse("app_gift:order_index", query="?filter=pending")
         if n and url:
             items.append({
@@ -103,8 +126,7 @@ def _compute_notifications():
 
     # ۲) سفارشات اقلام تبلیغاتی
     try:
-        from applications.promotion.models import PromotionOrder
-        n = PromotionOrder.objects.filter(status="pending").count()
+        n = counts["PromotionOrder"]
         url = _safe_reverse("app_promotion:order_index", query="?filter=pending")
         if n and url:
             items.append({
@@ -116,8 +138,7 @@ def _compute_notifications():
 
     # ۳) پروژه‌ها
     try:
-        from applications.project.models import Project
-        n = Project.objects.filter(status="pending").count()
+        n = counts["Project"]
         url = _safe_reverse(
             "app_project:project_index", "project:project_index",
             query="?status=pending",
@@ -132,8 +153,7 @@ def _compute_notifications():
 
     # ۴) فاکتورها
     try:
-        from applications.factor.models import Factor
-        n = Factor.objects.filter(status="pending").count()
+        n = counts["Factor"]
         url = _safe_reverse(
             "app_factor:factor_index", "factor:factor_index",
             query="?status=pending",
@@ -148,8 +168,7 @@ def _compute_notifications():
 
     # ۵) درخواست‌های بازدید
     try:
-        from applications.visit.models import RequestVisit
-        n = RequestVisit.objects.filter(status="pending").count()
+        n = counts["RequestVisit"]
         url = _safe_reverse(
             "app_visit:request_index", "visit:request_index",
             query="?status=pending",
@@ -164,8 +183,7 @@ def _compute_notifications():
 
     # ۶) پشتیبانی — open + in_progress
     try:
-        from applications.support.models import Support
-        n = Support.objects.filter(status__in=["open", "in_progress"]).count()
+        n = counts["Support"]
         url = _safe_reverse(
             "app_support:support_index", "support:support_index",
             query="?status=open",
@@ -180,8 +198,7 @@ def _compute_notifications():
 
     # ۷) گالری
     try:
-        from applications.gallery.models import Gallery
-        n = Gallery.objects.filter(status="pending").count()
+        n = counts["Gallery"]
         url = _safe_reverse(
             "app_gallery:gallery_index", "gallery:gallery_index",
             query="?status=pending",
@@ -196,8 +213,7 @@ def _compute_notifications():
 
     # ۸) FAQ غیرفعال
     try:
-        from applications.faq.models import FAQ
-        n = FAQ.objects.filter(is_active=False).count()
+        n = counts["FAQ"]
         url = _safe_reverse(
             "app_faq:faq_index", "faq:faq_index",
             query="?is_active=0",

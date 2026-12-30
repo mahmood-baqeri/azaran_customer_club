@@ -21,6 +21,17 @@ logger = logging.getLogger(__name__)
 # ═══════════════════════════════════════════════════════════
 # PROMOTION
 # ═══════════════════════════════════════════════════════════
+def _save_versioned(item, **kwargs):
+    """Advance the optimistic lock even on a low-resolution clock."""
+    from datetime import timedelta
+    previous = item.updated_at
+    item.save(**kwargs)
+    if previous is not None and item.updated_at <= previous:
+        new_version = previous + timedelta(microseconds=1)
+        type(item).objects.filter(pk=item.pk, updated_at=item.updated_at).update(updated_at=new_version)
+        item.updated_at = new_version
+
+
 def promotion__store(cleaned, item=None):
     """ذخیره/به‌روزرسانی پک تبلیغاتی"""
     if not cleaned:
@@ -31,7 +42,7 @@ def promotion__store(cleaned, item=None):
     else:
         for k, v in cleaned.items():
             setattr(item, k, v)
-        item.save()
+        _save_versioned(item)
     return item
 
 
@@ -56,7 +67,7 @@ def promotion_item__store(request, promotion, cleaned, item=None):
             setattr(item, k, v)
         if new_photo:
             item.photo = new_photo
-        item.save()
+        _save_versioned(item)
 
     return item
 
@@ -124,7 +135,7 @@ def order__change_status(order, cleaned, changed_by):
         order.tracking_code = tracking_code
         update_fields.append("tracking_code")
 
-    order.save(update_fields=update_fields)
+    _save_versioned(order, update_fields=update_fields)
     PromotionalOrderLog.objects.create(
         order=order,
         from_status=old_status,
@@ -140,7 +151,7 @@ def order__change_status(order, cleaned, changed_by):
 def order__assign(order, assigned_to, changed_by):
     order = PromotionOrder.objects.select_for_update().get(pk=order.pk)
     order.assigned_to = assigned_to
-    order.save(update_fields=["assigned_to", "updated_at"])
+    _save_versioned(order, update_fields=["assigned_to", "updated_at"])
     PromotionalOrderLog.objects.create(
         order=order,
         from_status=order.status,

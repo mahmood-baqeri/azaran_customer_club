@@ -13,8 +13,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 
-from openpyxl import Workbook
-from openpyxl.styles import Alignment, Font, PatternFill
+from applications.core.panel_excel import write_sheet
 
 from applications.core.decorators import is_admin_required
 from applications.core.requiredAccess import RequiredAccess
@@ -51,19 +50,10 @@ logger = logging.getLogger(__name__)
 # ═══════════════════════════════════════════════════════════
 # Helper — resolve roles
 # ═══════════════════════════════════════════════════════════
-def _resolve_roles_for_page(page):
-    """Map role_ids → role objects برای کل صفحه در یک query."""
-    all_ids = set()
-    for m in page:
-        for rid in (m.role_ids or []):
-            all_ids.add(rid)
-    if not all_ids:
-        return
-    roles_map = {r.id: r for r in Role.objects.filter(id__in=all_ids).only("id", "title")}
-    for m in page:
-        m.roles_list = [
-            roles_map.get(rid) for rid in (m.role_ids or []) if roles_map.get(rid)
-        ]
+def _resolve_roles_for_page(page, roles):
+    by_id = {role.pk: role for role in roles}
+    for manager in page:
+        manager.roles_list = [by_id[i] for i in manager.role_ids or [] if i in by_id]
 
 
 def _resolve_roles_single(manager):
@@ -88,7 +78,7 @@ def _filtered_managers_qs(request):
         .filter(
             Q(is_superuser=True) | Q(nature="manager")
         )
-        .select_related("relation_profile")
+
     )
 
     q = (request.GET.get("q") or "").strip()
@@ -162,14 +152,15 @@ def manager_index(request):
     page = paginator.get_page(request.GET.get("page"))
 
     # resolve roles in bulk
-    _resolve_roles_for_page(page)
+    roles = list(Role.objects.only("id", "title"))
+    _resolve_roles_for_page(page, roles)
 
     data = {
         "pageTitle": "مدیران",
         "newUrl": reverse("app_user:manager_create"),
         "searchUrl": reverse("app_user:manager_index"),
         "exportUrl": reverse("app_user:manager_export"),
-        "filters": Role.objects.all(),
+        "filters": roles,
         "searchCount": count,
         "all": page,
         "total": paginator.count,
@@ -186,61 +177,37 @@ def manager_export(request):
     qs = _filtered_managers_qs(request)
 
     # For export, resolve roles per row (ok — export is not high-traffic)
-    wb = Workbook()
-    ws = wb.active
-    ws.title = "مدیران"
-    ws.sheet_view.rightToLeft = True
-
     headers = [
         "#", "نام", "موبایل", "ایمیل", "نقش‌ها",
         "دسترسی کامل", "وضعیت", "موبایل تایید", "تاریخ عضویت", "آخرین فعالیت",
     ]
-    ws.append(headers)
 
-    head_font = Font(bold=True, color="FFFFFF")
-    head_fill = PatternFill("solid", fgColor="4472C4")
-    for c in ws[1]:
-        c.font = head_font
-        c.fill = head_fill
-        c.alignment = Alignment(horizontal="center", vertical="center")
+    def rows():
+        roles_map = dict(Role.objects.values_list("pk", "title"))
+        for m in qs.iterator(chunk_size=500):
+            role_titles = [
+                roles_map.get(rid, "") for rid in (m.role_ids or []) if roles_map.get(rid)
+            ]
 
-    # Map all roles once
-    all_role_ids = set()
-    for m in qs.iterator():
-        for rid in (m.role_ids or []):
-            all_role_ids.add(rid)
-    roles_map = {r.id: r.title for r in Role.objects.filter(id__in=all_role_ids)}
-
-    # Re-query to iterate fresh (since iterator was consumed above — do it again)
-    for m in qs.iterator():
-        role_titles = [
-            roles_map.get(rid, "") for rid in (m.role_ids or []) if roles_map.get(rid)
-        ]
-
-        ws.append([
-            m.id,
-            m.full_name or "",
-            m.mobile or "",
-            m.email or "",
-            "، ".join(role_titles),
-            "سوپریوزر" if m.is_superuser else "معمولی",
-            "فعال" if m.is_active else "غیرفعال",
-            "تایید شده" if m.is_mobile_verified else "تایید نشده",
-            m.date_joined.strftime("%Y-%m-%d") if m.date_joined else "",
-            m.last_active_at.strftime("%Y-%m-%d %H:%M") if m.last_active_at else "",
-        ])
-
-    for col_cells in ws.columns:
-        length = max(len(str(c.value or "")) for c in col_cells)
-        ws.column_dimensions[col_cells[0].column_letter].width = min(max(length + 2, 10), 60)
+            yield [
+                m.id,
+                m.full_name or "",
+                m.mobile or "",
+                m.email or "",
+                "، ".join(role_titles),
+                "سوپریوزر" if m.is_superuser else "معمولی",
+                "فعال" if m.is_active else "غیرفعال",
+                "تایید شده" if m.is_mobile_verified else "تایید نشده",
+                m.date_joined.strftime("%Y-%m-%d") if m.date_joined else "",
+                m.last_active_at.strftime("%Y-%m-%d %H:%M") if m.last_active_at else "",
+            ]
 
     filename = f"managers_{timezone.now().strftime('%Y%m%d_%H%M%S')}.xlsx"
     resp = HttpResponse(
         content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     )
     resp["Content-Disposition"] = f'attachment; filename="{filename}"'
-    wb.save(resp)
-    return resp
+    return write_sheet(resp, "مدیران", headers, rows())
 
 
 # ═══════════════════════════════════════════════════════════

@@ -108,6 +108,7 @@ def order_index(request):
         count = 20
 
     paginator = Paginator(qs, max(1, min(100, count)))
+    paginator.count = counts.get(filter_val, 0) if filter_val else sum(counts.values())
     page = paginator.get_page(request.GET.get("page"))
 
     data = {

@@ -1,60 +1,64 @@
-<!-- Path: templates/pages/form.html -->
-
-{% extends 'layout/app.html' %}
-{% load static %}
-
+{% extends 'pages/user/base.html' %}
 {% block title %}
   {{ data.pageTitle }}
 {% endblock %}
-
-{% block content %}
-  <div class="main-content side-content pt-0">
-    <div class="container-fluid">
-      <div class="inner-body">
-        {% include 'layout/pageHeader.html' %}
-
-        <div class="card custom-card">
-          <div class="card-body">
-            <form action="{{ data.storeUrl }}" enctype="multipart/form-data" method="post">
-              {% csrf_token %}
-              <div class="row row-sm">
-                {% for item in data.items %}
-                  {% include 'components/'|add:item.b %}
-                {% endfor %}
-
-                <div class="col-md-12" style="display: flex;justify-content: flex-end;">
-                  {% if data.forgetPass %}
-                    <a class="btn ripple btn-info pd-x-30 mg-l-5" href="{% url 'app_user:forgetPass' %}">فراموشی رمزعبور</a>
-                  {% endif %}
-
-                  {% if data.storeUrl %}
-                    <button class="btn ripple btn-primary pd-x-30 mg-l-5" type="submit">
-                      {% if data.submitBtnText %}
-                        {{ data.submitBtnText }}
-                      {% else %}
-                        ذخیره
-                      {% endif %}
-                    </button>
-                  {% endif %}
-                  {# <button class="btn ripple btn-secondary pd-x-30" onclick="history.back()">بازگشت</button> #}
-                </div>
-              </div>
-            </form>
-          </div>
-        </div>
-      </div>
+{% block panel %}
+  <form class="editor box" action="{{ data.storeUrl }}" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="head">
+      <h2>{{ data.pageTitle }}</h2><a class="link" href="{{ data.backUrl }}">بازگشت</a>
     </div>
-  </div>
-{% endblock %}
-
-{% block js %}
-  {% if data.extraJs %}
-    <script>
-      {
-        {
-          data.extraJs | safe
-        }
-      }
-    </script>
-  {% endif %}
+    <div class="inside grid">
+      {% if request.resolver_match.url_name == 'manager_profile' %}
+        <div class="full row">
+          {% if request.user.avatar %}
+            <img class="avatar" alt="" src="{{ request.user.avatar.url }}" />
+          {% endif %}<label>تصویر مدیر<input type="file" name="photo" accept="image/*" /></label>
+        </div>
+        <label>
+          نام<input required
+            name="first_name"
+            value="{% if request.POST %}
+              {{ request.POST.first_name }}
+            {% else %}
+              {{ request.user.first_name }}
+            {% endif %}" />
+        </label>
+        <label>
+          نام خانوادگی<input required
+            name="last_name"
+            value="{% if request.POST %}
+              {{ request.POST.last_name }}
+            {% else %}
+              {{ request.user.last_name }}
+            {% endif %}" />
+        </label>
+        <label>
+          موبایل<input required
+            name="mobile"
+            type="tel"
+            dir="ltr"
+            value="{% if request.POST %}
+              {{ request.POST.mobile }}
+            {% else %}
+              {{ request.user.mobile }}
+            {% endif %}" />
+        </label>
+        <a class="link" href="{% url 'app_user:manager_change_password' %}">تغییر رمز عبور</a>
+      {% elif request.resolver_match.url_name == 'manager_change_password' %}
+        <label class="full">رمز فعلی<input type="password" dir="ltr" autocomplete="current-password" name="oldPassword" required /></label>
+        <label>رمز جدید<input type="password" dir="ltr" autocomplete="new-password" name="newPassword" minlength="6" required /><small>حداقل ۶ نویسه</small></label>
+        <label>تکرار رمز جدید<input type="password" dir="ltr" autocomplete="new-password" name="rePassword" minlength="6" required /></label>
+      {% else %}
+        {% for item in data.items %}
+          <div>
+            {% include 'components/'|add:item.b %}
+          </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+    <footer>
+      <button class="primary">{{ data.submitBtnText|default:'ذخیره تغییرات' }}</button><a class="btn" href="{{ data.backUrl }}">انصراف</a>
+    </footer>
+  </form>
 {% endblock %}

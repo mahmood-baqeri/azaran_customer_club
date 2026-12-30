@@ -37,7 +37,7 @@ def env_list(key, default=None, sep=','):
 BASE_DIR = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = BASE_DIR / 'frontend_files'
 
-SECRET_KEY = env_str('DJANGO_SECRET_KEY')
+SECRET_KEY = os.environ['DJANGO_SECRET_KEY']
 DEBUG = env_bool('DJANGO_DEBUG', False)
 
 ALLOWED_HOSTS = env_list(
@@ -85,6 +85,7 @@ INSTALLED_APPS = [
     'django_filters',
 
     'applications.log.apps.config',
+    'session_guard',
     'applications.category.apps.config',
     'applications.page.apps.config',
     'applications.role.apps.config',
@@ -108,11 +109,18 @@ INSTALLED_APPS = [
 ####################################
 ##            MIDDLEWARE         ##
 ####################################
+GUARD_ACCESS = 'applications.core.processors.adminAccess'
+GUARD_REVOKE = 'applications.user.guard_revoke.revoke'
+GUARD_BASE = 'layout/dashboard.html'
+GUARD_LOGIN_PATHS = ('/manager/users/admin/login/pass','/manager/users/admin/verify')
+GUARD_PROXIES = tuple(x.strip() for x in env_str('GUARD_PROXIES','').split(',') if x.strip())
 MIDDLEWARE = [
+    'session_guard.middleware.SessionGate',
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'session_guard.middleware.AccountGate',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -129,6 +137,8 @@ DEVELOPMENT = env_str('DEVELOPMENT', 'local')
 
 if DEVELOPMENT == 'server':
     SECURE_SSL_REDIRECT = True
+    DEBUG = False
+    CSRF_COOKIE_SECURE = True
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     USE_X_FORWARDED_HOST = True
     DATABASES = {
@@ -138,7 +148,7 @@ if DEVELOPMENT == 'server':
             'PORT': env_str('DB_PORT', '5432'),
             'NAME': env_str('DB_NAME', 'club_customer'),
             'USER': env_str('DB_USER', 'postgres'),
-            'PASSWORD': env_str('DB_PASSWORD', 'Mb@1401'),
+            'PASSWORD': os.environ['DB_PASSWORD'],
         }
     }
 
@@ -150,7 +160,7 @@ if DEVELOPMENT == 'local':
             'PORT': '5432',
             'NAME': 'club_customer',
             'USER': 'postgres',
-            'PASSWORD': 'Mb@1401',
+            'PASSWORD': os.environ.get('LOCAL_DB_PASSWORD') or os.environ['DB_PASSWORD'],
         }
     }
 
@@ -231,6 +241,7 @@ TEMPLATES = [
                 "applications.core.processors.sitSettings",
                 "applications.core.processors.adminAccess",
                 "applications.core.processors.adminNotifications",
+                "session_guard.views.alerts",
                 "applications.core.processors.checkActiveModule",
             ],
             'libraries': {

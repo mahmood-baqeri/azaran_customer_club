@@ -4,13 +4,13 @@
 
 import logging
 
-from django.http import HttpResponse
+from django.http import HttpResponse, HttpResponseBadRequest
+from applications.user.member_panel import parse_date
 from django.shortcuts import render
 from django.urls import reverse
 from django.utils import timezone
 
-from openpyxl import Workbook
-from openpyxl.styles import Alignment, Font, PatternFill
+from applications.core.panel_excel import write_sheet
 
 from applications.core.decorators import is_admin_required
 from applications.core.requiredAccess import RequiredAccess
@@ -253,6 +253,19 @@ REPORTS = {
 # ═══════════════════════════════════════════════════════════
 # REPORT VIEW
 # ═══════════════════════════════════════════════════════════
+def _filtered_report(request, meta):
+    try:
+        start, end = [
+            parse_date(request.GET[k]) if request.GET.get(k) else None
+            for k in ("date_from", "date_to")
+        ]
+        if start and end and start > end:
+            raise ValueError
+    except (ValueError, TypeError, OverflowError):
+        return None
+    return meta["repo"](request)
+
+
 @is_admin_required
 def report_view(request, report_type):
     # RequiredAccess(request, "ReportRead")
@@ -262,7 +275,10 @@ def report_view(request, report_type):
         from django.http import Http404
         raise Http404("گزارش یافت نشد")
 
-    qs = meta["repo"](request)
+    qs = _filtered_report(request, meta)
+    if qs is None:
+        request.date_error = "بازه تاریخ معتبر وارد کنید."
+        qs = []
 
     # Pagination
     from django.core.paginator import Paginator
@@ -270,7 +286,7 @@ def report_view(request, report_type):
         count = int(request.GET.get("count", "50"))
     except ValueError:
         count = 50
-    paginator = Paginator(qs, count)
+    paginator = Paginator(qs, max(1, min(100, count)))
     page = paginator.get_page(request.GET.get("page"))
 
     data = {
@@ -307,37 +323,19 @@ def report_export(request, report_type):
         from django.http import Http404
         raise Http404("گزارش یافت نشد")
 
-    qs = meta["repo"](request)
+    qs = _filtered_report(request, meta)
+    if qs is None:
+        return HttpResponseBadRequest("بازه تاریخ نامعتبر است.")
 
-    wb = Workbook()
-    ws = wb.active
-    ws.title = meta["title"][:30]
-    ws.sheet_view.rightToLeft = True
-
-    # Headers
     headers = [label for _key, label in meta["columns"]]
-    ws.append(headers)
 
-    head_font = Font(bold=True, color="FFFFFF")
-    head_fill = PatternFill("solid", fgColor="4472C4")
-    for c in ws[1]:
-        c.font = head_font
-        c.fill = head_fill
-        c.alignment = Alignment(horizontal="center", vertical="center")
-
-    # Rows
-    for obj in qs.iterator():
-        ws.append(meta["row_builder"](obj))
-
-    # Column widths
-    for col_cells in ws.columns:
-        length = max(len(str(c.value or "")) for c in col_cells)
-        ws.column_dimensions[col_cells[0].column_letter].width = min(max(length + 2, 10), 60)
+    def rows():
+        for obj in qs.iterator(chunk_size=500):
+            yield meta["row_builder"](obj)
 
     filename = f"{report_type}_{timezone.now().strftime('%Y%m%d_%H%M%S')}.xlsx"
     resp = HttpResponse(
         content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     )
     resp["Content-Disposition"] = f'attachment; filename="{filename}"'
-    wb.save(resp)
-    return resp
+    return write_sheet(resp, meta["title"][:30], headers, rows())

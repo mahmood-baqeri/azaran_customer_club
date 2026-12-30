@@ -245,6 +245,11 @@ app.add_middleware(
 # ============================================================
 # Routers
 # ============================================================
+from session_guard.asgi import ApiGate
+from fastapi_core.guard_adapter import verified_claims
+
+app.add_middleware(ApiGate, decode=verified_claims,
+    login_paths=("/auth/verify/", "/auth/login-password/"),logout_path="/auth/logout/")
 app.include_router(auth_router, prefix="/v1/auth")
 app.include_router(user_router, prefix="/v1/user")
 app.include_router(user_favorite_router, prefix="/v1/user")
@@ -427,17 +432,14 @@ async def global_exception_handler(
     گرفتن خطاهای پیش‌بینی نشده
     """
 
-    import traceback
-
-    print(f"Unhandled exception: {exc}")
-
-    traceback.print_exc()
+    import logging
+    logging.getLogger(__name__).error("API error %s (%s)", request.url.path, type(exc).__name__)
 
     return JSONResponse(
         status_code=500,
         content={
             "status": "Error",
             "message": "Internal server error",
-            "detail": (str(exc) if settings.DEBUG else None),
+
         },
     )

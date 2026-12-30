@@ -10,3 +10,5 @@ class config(AppConfig):
 
     def ready(self):
         import applications.user.signals
+        from applications.core.private_media import configure
+        configure()

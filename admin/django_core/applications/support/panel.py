@@ -11,6 +11,9 @@ from django.db.models.functions import Concat
 from django.shortcuts import get_object_or_404
 
 from applications.user.member_panel import digits, parse_date
+from applications.core.panel_queries import day_bound
+from django.db.models.functions import Coalesce
+from django.db.models import Subquery
 from applications.user.models import User
 from .models import Support, SupportMessage
 from .repositories import VALID_TRANSITIONS, support__close, support__send_admin_message
@@ -79,7 +82,7 @@ def listing(params):
         if not value or key == "count" or (key == "sort" and value == "last_desc"):
             continue
         if key in ("start","end"):
-            rows = rows.filter(**{"last_message_at__date__"+("gte" if key=="start" else "lte"):value})
+            rows = day_bound(rows, "last_message_at", value, end=key == "end")
             chips.append(filters.fields[key].label+" "+raw[key])
         else:
             chips.append(dict(filters.fields[key].choices)[value])
@@ -97,8 +100,10 @@ def listing(params):
     order = {"last_asc":("last_message_at","pk"),"created_desc":("-created_at","-pk"),
              "created_asc":("created_at","pk"),
              "urgent":(Case(When(priority="urgent",then=0),default=1),"-last_message_at","-pk")}
-    rows = rows.annotate(msg_count=Count("messages")).order_by(*order.get(data.get("sort"),("-last_message_at","-pk")))
+    message_counts = messages.order_by().values("ticket_id").annotate(n=Count("pk"))
+    rows = rows.annotate(msg_count=Coalesce(Subquery(message_counts.values("n")), 0)).order_by(*order.get(data.get("sort"),("-last_message_at","-pk")))
     return rows, dict(filters=filters, chips=chips, tabs=tabs, state=status,
+                      matched=counts.get(status, 0) if status else sum(counts.values()),
                       size=int(data.get("count") or 20), query=query)
 
 

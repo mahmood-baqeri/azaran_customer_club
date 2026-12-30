@@ -1,0 +1,9 @@
+<form class="editor box item-form" method="post" action="{% if item %}{% url 'pagemanagement:content_item_edit' item.pk %}{% else %}{% url 'pagemanagement:content_item_create' page.pk %}{% endif %}">
+{% csrf_token %}<div class="inside grid">
+<label>نوع محتوا<select name="kind"><option value="step">مرحله</option><option value="faq" {% if item.kind == 'faq' %}selected{% endif %}>پرسش متداول</option></select></label>
+<label>ترتیب<input type="number" min="0" max="2147483647" required name="order" value="{{ item.order|default:0 }}"></label>
+<label class="full">عنوان<input name="title" value="{{ item.title }}" required maxlength="255"></label>
+<label class="full">توضیحات<textarea name="body" rows="4">{{ item.body|default:"" }}</textarea></label>
+<div class="full" role="alert" style="color:var(--r)"></div></div>
+<footer><button class="primary">{% if item %}ذخیره تغییرات{% else %}افزودن محتوا{% endif %}</button>
+{% if item %}<button formnovalidate formaction="{% url 'pagemanagement:content_item_delete' item.pk %}" style="color:var(--r)">حذف</button>{% endif %}</footer></form>

@@ -8,7 +8,9 @@
   {% if sitSettings.FavIcon %}<link rel="icon" href="/media/{{ sitSettings.FavIcon }}">{% endif %}
   <link rel="stylesheet" href="{% static 'azar-admin/css/shell.css' %}">
   {% block css %}{% endblock %}
-  <script defer src="{% static 'azar-admin/js/shell.js' %}"></script>
+  <link rel="stylesheet" href="{% static 'azar-admin/css/unity.css' %}?v=24">
+  <script defer src="{% static 'azar-admin/js/unity.js' %}?v=24"></script>
+  <script defer src="{% static 'azar-admin/js/shell.js' %}?v=24"></script>
 </head>
 <body class="az-admin {% block panel_class %}az-dashboard{% endblock %}">
   <div class="az-page">
@@ -16,16 +18,21 @@
     <div class="az-workspace">
       {% include "layout/header.html" %}
       <main class="az-content" id="az-content">
+        {% if messages %}<div class="az-notices">
         {% for message in messages %}
           {% with msg=message.message|parseJson %}
-            <p role="status">{{ msg.text|default:message }}</p>
+            <div class="az-notice {{ message.tags }}" role="{% if message.level >= 40 %}alert{% else %}status{% endif %}">
+              <span>{{ msg.text|default:message }}</span>
+              <button type="button" aria-label="بستن پیام">×</button>
+            </div>
           {% endwith %}
         {% endfor %}
+        </div>{% endif %}
         {% block content %}{% endblock %}
       </main>
     </div>
   </div>
-  {% block excel %}<script defer src="{% static 'myPlugins/xlsx.full.min.js' %}"></script>{% endblock %}
   {% block js %}{% endblock %}
+  {% if 'SessionRead' in adminAccess %}{% load static %}<script defer src="{% static 'session_guard/alerts.js' %}"></script>{% endif %}
 </body>
 </html>

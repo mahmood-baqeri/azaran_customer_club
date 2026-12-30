@@ -1,0 +1,44 @@
+<script>
+(()=>{
+ const form=document.querySelector('#content-editor'), field=form.elements.gallery, input=form.elements.gallery_images;
+ const preview=document.querySelector('#gallery-preview'), status=document.querySelector('#upload-result');
+ let images=JSON.parse(field.value||'[]');
+ if(typeof images==='string')images=JSON.parse(images);
+ function draw(){
+   preview.replaceChildren();
+   field.value=JSON.stringify(images);
+   images.forEach((url,i)=>{
+     const card=document.createElement('div'), pic=new Image(96,80);
+     pic.style.objectFit='cover';pic.style.borderRadius='12px';pic.src=url;card.append(pic);
+     const controls=document.createElement('div');
+     for(const [text,offset] of [['→',-1],['←',1],['حذف',0]]){
+       const btn=document.createElement('button');btn.type='button';btn.textContent=text;
+       btn.disabled=i+offset<0||i+offset>=images.length;
+       btn.onclick=()=>{
+         if(offset)images.splice(i+offset,0,images.splice(i,1)[0]);
+         else images.splice(i,1);
+         draw();
+       };
+       controls.append(btn);
+     }
+     card.append(controls);preview.append(card);
+   });
+ }
+ draw();
+ form.addEventListener('submit',event=>{if(input.disabled)event.preventDefault()});
+ input.onchange=async()=>{
+   if(!input.files.length)return;
+   const payload=new FormData();
+   payload.set('csrfmiddlewaretoken',form.elements.csrfmiddlewaretoken.value);
+   for(const file of input.files)payload.append('gallery_images',file);
+   input.disabled=true;status.textContent='در حال بارگذاری…';
+   try{
+     const res=await fetch("{% url 'pagemanagement:upload_gallery' %}",{method:'POST',body:payload});
+     const result=await res.json();
+     images.push(...(result.images||[]));draw();
+     status.textContent=result.failed?.length?'برخی تصاویر بارگذاری نشدند. تصویر معتبر تا ۵ مگابایت انتخاب کنید.':result.message;
+   }catch{status.textContent='بارگذاری انجام نشد. دوباره تلاش کنید.'}
+   finally{input.value='';input.disabled=false}
+ };
+})();
+</script>

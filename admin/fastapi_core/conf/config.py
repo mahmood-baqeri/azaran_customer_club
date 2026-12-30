@@ -8,10 +8,11 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # JWT Settings
-SECRET_KEY = os.getenv("SECRET_KEY", "6R6wjk8o2RYKh_-eBvZ2mdsasFGADSOPI_sdCASD4bbFSDFbs8t3az6uWAv_kP_XkXYuZzGq0TRHEaslkrnQNEWNknqNL0RJpBQxAi9j6bM-ZgpIg")
+from django.utils.crypto import salted_hmac
+SECRET_KEY = salted_hmac("club.api.jwt.v2","signing",algorithm="sha256").hexdigest()
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "14400"))
-REFRESH_TOKEN_EXPIRE_MINUTES = int(os.getenv("REFRESH_TOKEN_EXPIRE_MINUTES", "10080"))  # 7 days
+ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "15"))
+REFRESH_TOKEN_EXPIRE_MINUTES = int(os.getenv("REFRESH_TOKEN_EXPIRE_MINUTES", "2880"))  # 2 days
 
 # تنظیمات rate-limit
 FORGET_RATE_LIMIT_KEY = "forget_rate_{email}"

@@ -9,7 +9,7 @@
   const mode = document.getElementById("az-mode");
   const fullscreen = document.getElementById("az-fullscreen");
   document.getElementById("az-date").textContent = new Date().toLocaleDateString("fa-IR", {
-    weekday:"long", year:"numeric", month:"long", day:"numeric"
+    timeZone:"Asia/Tehran", weekday:"long", year:"numeric", month:"long", day:"numeric"
   });
 
   function theme(dark) {
@@ -25,16 +25,20 @@
 
   const links = Array.from(nav.querySelectorAll("a[data-view]"));
   const view = nav.dataset.view;
-  const active = links.find(a => a.dataset.view === view || a.pathname === location.pathname)
-    || links.find(a => a.dataset.view.endsWith("_index") && view.startsWith(a.dataset.view.slice(0,-5)));
+  const exact = links.find(a => a.dataset.view === view || a.pathname === location.pathname);
+  const related = links.filter(a => a.dataset.view !== "app_dashboard:dashboard" &&
+    a.dataset.view.split(":")[0] === view.split(":")[0]);
+  const active = exact || related.find(a => a.dataset.view.endsWith("_index") &&
+      view.startsWith(a.dataset.view.slice(0,-5))) ||
+    related.filter(a => location.pathname.startsWith(a.pathname.replace(/\/?$/, "/")))
+      .sort((a,b) => b.pathname.length - a.pathname.length)[0] ||
+    (related.length === 1 && !view.startsWith("app_dashboard:") ? related[0] : null);
   if (active) {
     active.setAttribute("aria-current", "page");
     const parent = active.closest("details");
     if (parent) {
       parent.open = true;
       parent.classList.add("az-current");
-    } else {
-      body.classList.add("az-dashboard");
     }
   }
 
@@ -76,6 +80,7 @@
   document.addEventListener("keydown", event => {
     if (event.key !== "Escape") return;
     if (!shade.hidden) drawer(false);
+    if (document.querySelector("dialog[open]")) return;
     menus.forEach(menu => {
       if (!menu.open) return;
       menu.open = false;

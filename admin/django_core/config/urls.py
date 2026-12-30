@@ -7,6 +7,7 @@ from django.conf.urls.static import static
 from django.views.generic import TemplateView
 from rest_framework import routers
 
+from applications.core.private_media import media
 router = routers.DefaultRouter()
 
 urlpatterns = [
@@ -26,7 +27,7 @@ urlpatterns = [
 urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
 
 # فایل‌های مدیا
-urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+urlpatterns += [path("media/<path:path>", media, name="club_media")]
 
 # فایل‌های React
 urlpatterns += static(settings.REACT_ASSETS_URL, document_root=settings.REACT_ASSETS_DIR)

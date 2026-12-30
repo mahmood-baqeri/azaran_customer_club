@@ -1,6 +1,9 @@
 # Path: applications/user/view/admin_login.py
 
 import json
+from session_guard.accounts import banned
+from session_guard.middleware import DENIED
+from django.http import JsonResponse
 
 from django.db.models import Q
 from django.shortcuts import render, redirect
@@ -16,7 +19,7 @@ import random
 from applications.core.validators import validate_mobile
 from applications.core.decorators import is_admin_required
 from applications.user.validation import loginWithMobileValidation, loginWithPassValidation
-from django.contrib.auth.hashers import make_password
+from applications.core.auth_limit import limit
 from applications.user.services import reward_referral_after_verification
 
 
@@ -28,6 +31,9 @@ def loginPass(request):
 
     if request.method == "POST":
         if loginWithPassValidation(request):
+            uid = User.objects.filter(mobile=request.POST.get("mobile")).values_list("pk",flat=True).first()
+            if uid and banned(uid):
+                return JsonResponse(DENIED,status=403)
             password = request.POST.get('password')
             mobile = request.POST.get('mobile')
             
@@ -63,22 +69,30 @@ def loginMobile(request):
 
         if loginWithMobileValidation(request):
             user = User.objects.filter(mobile=mobile, nature="manager", is_active=1).first()
+            if user and banned(user.pk):
+                return JsonResponse(DENIED,status=403)
             if user:
                 # ✅ استفاده از متد create_code مدل (کد قبلی رو پاک میکنه، کد جدید میسازه و هش میکنه)
+                if limit("admin_sms",user.pk,90,1) or limit("admin_hour",user.pk,3600,5):
+                    messages.error(request,json.dumps({"text":"لطفاً برای درخواست مجدد کمی صبر کنید."}))
+                    return redirect("app_user:admin_login_with_mobile")
                 verification, code = VerificationCode.create_code(
                     identifier=mobile,
-                    purpose=VerificationCode.Purpose.LOGIN,
+                    purpose="admin_login",
                     ttl_seconds=300,  # 5 دقیقه
                     code_length=10
                 )
 
-                # ⚠️ تغییر رمز در اینجا کار خطرناکی است. اما برای حفظ رفتار فعلی، فقط password_changed_at را ریست می‌کنیم.
-                user.password = make_password(str(code))
-                user.password_changed_at = timezone.now()
-                user.save()
-
-                sms_verification_code(mobile, code)
-                messages.add_message(request, messages.SUCCESS, json.dumps({'text': 'رمز جدید برای شما ارسال شد'}))
+                request.session.cycle_key()
+                request.session["admin_otp"] = [verification.pk,user.pk]
+                try:
+                    sms_verification_code(mobile,code)
+                except Exception:
+                    request.session.pop("admin_otp",None)
+                    verification.delete()
+                    messages.error(request,json.dumps({"text":"ارسال کد انجام نشد."}))
+                    return redirect("app_user:admin_login_with_mobile")
+                messages.add_message(request, messages.SUCCESS, json.dumps({'text': 'کد یک‌بارمصرف برای شما ارسال شد'}))
                 return redirect('app_user:admin_verify')
             else:
                 messages.add_message(request, messages.ERROR, json.dumps({'text': 'شما دسترسی لازم را ندارید'}))
@@ -98,20 +112,19 @@ def verifyAdmin(request):
         elif len(code) != 10:
             messages.add_message(request, messages.ERROR, json.dumps({'text': 'کد معتبر نیست'}))
         else:
-            verify = VerificationCode.objects.filter(
-                purpose=VerificationCode.Purpose.LOGIN,
+            challenge,account = request.session.get("admin_otp",(None,None))
+            verify = VerificationCode.objects.filter(pk=challenge,
+                purpose="admin_login",
                 is_used=False
             ).order_by('-created_at').first()
             
             if verify and verify.is_valid and verify.verify(code):
-                user = User.objects.filter(mobile=verify.identifier, nature = "manager", is_active=1).first()
+                user = User.objects.filter(pk=account,mobile=verify.identifier, nature = "manager", is_active=1).first()
                 if user is not None:
                     # ✅ مشخص کردن بک‌اند به صورت دستی هنگام لاگین با OTP
+                    request.session.pop("admin_otp",None)
                     login(request, user, backend='django.contrib.auth.backends.ModelBackend')
                     
-                    user.password_changed_at = timezone.now()
-                    user.save(update_fields=['password_changed_at'])
-
                     return redirect('app_dashboard:dashboard')
                 else:
                     messages.add_message(request, messages.ERROR, json.dumps({'text': 'شما دسترسی لازم را ندارید'}))

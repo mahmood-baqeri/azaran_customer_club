@@ -1,10 +1,10 @@
 {% extends 'layout/auth.html' %}
-{% block title %}تأیید رمز جدید{% endblock %}
+{% block title %}تأیید کد یک‌بارمصرف{% endblock %}
 {% block action %}{% url 'app_user:admin_verify' %}{% endblock %}
-{% block heading %}تأیید رمز جدید{% endblock %}
+{% block heading %}تأیید کد یک‌بارمصرف{% endblock %}
 {% block subtitle %}رمز ۱۰ رقمی پیامک‌شده را وارد کنید.{% endblock %}
 {% block fields %}
-  <label for="code">رمز جدید</label>
+  <label for="code">کد یک‌بارمصرف</label>
   <input id="code" name="code" type="text" inputmode="numeric" dir="ltr" autocomplete="one-time-code" placeholder="••••••••••" required>
 {% endblock %}
 {% block submit %}تأیید و ورود{% endblock %}

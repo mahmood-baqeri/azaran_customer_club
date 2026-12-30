@@ -1,4 +1,4 @@
-from django.core.paginator import Paginator
+from applications.core.panel_queries import counted_page, day_bound
 from django.db.models import Count, Exists, OuterRef, Q, Subquery, Value
 from django.db.models.functions import Concat
 
@@ -49,14 +49,19 @@ def filtered(params, *, export=False):
             raise ValueError("پایان بازه نمی‌تواند قبل از شروع باشد.")
         start = day
         chips.append(title + params[name])
-        qs = qs.filter(**{"created_at__date__" + lookup: day})
+        qs = day_bound(qs, "created_at", day, end=lookup == "lte")
     counts = {} if export else qs.aggregate(total=Count("pk"), **{
         status: Count("pk", filter=Q(status=status)) for status in Gallery.Status.values
     })
     status = params.get("status")
     if status in Gallery.Status.values:
         qs = qs.filter(status=status)
-    qs = qs.annotate(like_count=Count("likes"))
+    if export or params.get("sort") in ("likes_desc", "likes_asc"):
+        qs = qs.annotate(like_count=Count("likes"))
+    else:
+        from django.db.models.functions import Coalesce
+        likes = GalleryLike.objects.filter(gallery_id=OuterRef("pk")).order_by().values("gallery_id").annotate(n=Count("pk"))
+        qs = qs.annotate(like_count=Coalesce(Subquery(likes.values("n")), 0))
     ordering = {"asc": ("created_at", "pk"), "likes_desc": ("-like_count", "-created_at", "-pk"),
                 "likes_asc": ("like_count", "-created_at", "-pk")}
     sort = params.get("sort")
@@ -78,6 +83,7 @@ def listing(params):
     sizes = (5, 10, 20, 50)
     size = next((n for n in sizes if str(n) == params.get("count")), 20)
     cities = City.objects.filter(gallery_posts__isnull=False).select_related("province").distinct().order_by("name", "pk")
-    return dict(page=Paginator(qs, size).get_page(params.get("page")), sizes=sizes, params=params,
-                state=params.get("status") if params.get("status") in Gallery.Status.values else "",
+    state = params.get("status") if params.get("status") in Gallery.Status.values else ""
+    return dict(page=counted_page(qs, size, params.get("page"), counts[state or "total"]), sizes=sizes, params=params,
+                state=state,
                 cities=cities, chips=chips, counts=counts, error=error)

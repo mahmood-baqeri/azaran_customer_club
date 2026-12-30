@@ -14,8 +14,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 
-from openpyxl import Workbook
-from openpyxl.styles import Alignment, Font, PatternFill
+from applications.core.panel_excel import write_sheet
 
 from django.db.models.functions import Concat
 from django.db.models import Value
@@ -220,7 +219,10 @@ def _advanced_filter_keys():
 def user_index(request):
     RequiredAccess(request, "UserRead")
 
-    qs = _filtered_users_qs(request)
+    qs = _filtered_users_qs(request).select_related(None).select_related("relation_score").only(
+        "id", "first_name", "last_name", "mobile", "nature", "is_active", "date_joined",
+        "relation_score__current_balance",
+    )
 
     try:
         count = int(request.GET.get("count", "20"))
@@ -258,11 +260,6 @@ def user_export(request):
 
     qs = member_panel.with_export_counts(_filtered_users_qs(request))
 
-    wb = Workbook()
-    ws = wb.active
-    ws.title = "کاربران"
-    ws.sheet_view.rightToLeft = True
-
     headers = [
         "#", "نام", "موبایل", "ایمیل", "نوع کاربری", "سطح",
         "کد معرف", "وضعیت", "موبایل تایید", "کد ملی", "جنسیت",
@@ -270,57 +267,41 @@ def user_export(request):
         "تاریخ عضویت", "آخرین فعالیت", "فاکتورهای تأیید شده", "فاکتورهای تأیید نشده",
         "پروژه‌های تأیید شده", "پروژه‌های تأیید نشده",
     ]
-    ws.append(headers)
 
-    head_font = Font(bold=True, color="FFFFFF")
-    head_fill = PatternFill("solid", fgColor="4472C4")
-    for cell in ws[1]:
-        cell.font = head_font
-        cell.fill = head_fill
-        cell.alignment = Alignment(horizontal="center", vertical="center")
+    def rows():
+        for u in qs.iterator(chunk_size=500):
+            profile = getattr(u, "relation_profile", None)
+            score = getattr(u, "relation_score", None)
+            level_label = "استادکار" if getattr(u, "is_ostadkar", False) else "کاردان"
 
-    for row_index, u in enumerate(qs.iterator(), start=2):
-        profile = getattr(u, "relation_profile", None)
-        score = getattr(u, "relation_score", None)
-        level_label = "استادکار" if getattr(u, "is_ostadkar", False) else "کاردان"
-
-        ws.append([
-            u.id,
-            u.full_name,
-            u.mobile or "",
-            u.email or "",
-            u.get_nature_display(),
-            level_label,
-            u.referral_code or "",
-            "فعال" if u.is_active else "غیرفعال",
-            "تایید شده" if u.is_mobile_verified else "تایید نشده",
-            (profile.national_code if profile else "") or "",
-            (profile.get_gender_display() if profile and profile.gender else "") or "",
-            (profile.province.name if profile and profile.province else "") or "",
-            (profile.city.name if profile and profile.city else "") or "",
-            score.current_balance if score else 0,
-            score.total_earned if score else 0,
-            score.total_spent if score else 0,
-            u.date_joined.strftime("%Y-%m-%d %H:%M") if u.date_joined else "",
-            u.last_active_at.strftime("%Y-%m-%d %H:%M") if u.last_active_at else "",
-            u.invoices_ok, u.invoices_other, u.projects_ok, u.projects_other,
-        ])
-        for col in range(1, len(headers) + 1):
-            cell = ws.cell(row_index, col)
-            if cell.data_type == "f":
-                cell.data_type = "s"
-
-    for col_cells in ws.columns:
-        length = max(len(str(c.value or "")) for c in col_cells)
-        ws.column_dimensions[col_cells[0].column_letter].width = min(max(length + 2, 10), 60)
+            yield [
+                u.id,
+                u.full_name,
+                u.mobile or "",
+                u.email or "",
+                u.get_nature_display(),
+                level_label,
+                u.referral_code or "",
+                "فعال" if u.is_active else "غیرفعال",
+                "تایید شده" if u.is_mobile_verified else "تایید نشده",
+                (profile.national_code if profile else "") or "",
+                (profile.get_gender_display() if profile and profile.gender else "") or "",
+                (profile.province.name if profile and profile.province else "") or "",
+                (profile.city.name if profile and profile.city else "") or "",
+                score.current_balance if score else 0,
+                score.total_earned if score else 0,
+                score.total_spent if score else 0,
+                u.date_joined.strftime("%Y-%m-%d %H:%M") if u.date_joined else "",
+                u.last_active_at.strftime("%Y-%m-%d %H:%M") if u.last_active_at else "",
+                u.invoices_ok, u.invoices_other, u.projects_ok, u.projects_other,
+            ]
 
     filename = f"users_{timezone.now().strftime('%Y%m%d_%H%M%S')}.xlsx"
     resp = HttpResponse(
         content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     )
     resp["Content-Disposition"] = f'attachment; filename="{filename}"'
-    wb.save(resp)
-    return resp
+    return write_sheet(resp, "کاربران", headers, rows())
 
 
 # ═══════════════════════════════════════════════════════════

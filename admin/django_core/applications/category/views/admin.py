@@ -62,13 +62,7 @@ def category_list(request):
         pages = paginator.page(paginator.num_pages)
 
     # تعداد صفحات هر دسته (برای ستون «تعداد»)
-    page_counts = dict(
-        Category.objects.values_list("id").annotate(c=Count("pages"))
-    )
-
-    # افزودن شمارش به هر آبجکت
-    for cat in pages:
-        cat.pages_count = page_counts.get(cat.id, 0)
+    pages.object_list = pages.object_list.annotate(pages_count=Count("pages"))
 
     context = {
         "data": {

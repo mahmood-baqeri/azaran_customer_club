@@ -10,6 +10,7 @@ urlpatterns = [
 
     # Apps
     path("", include('applications.dashboard.url')),
+    path("sessions/", include("session_guard.urls")),
     path("log/", include('applications.log.url')),
     path("role/", include('applications.role.url')),
     path("setting/", include('applications.setting.url')),

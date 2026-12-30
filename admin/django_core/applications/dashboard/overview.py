@@ -12,6 +12,7 @@ from applications.faq.models import FAQ, Answer
 from applications.gallery.models import Gallery
 from applications.gift.models import GiftOrder
 from .traffic import traffic
+from applications.core.panel_queries import panel_counts
 from applications.project.models import Project
 from applications.review.models import ReviewAnswer, ReviewTopic
 from applications.score.models import UserScoreLog
@@ -151,7 +152,14 @@ def overview(params, access):
         total=Count("pk"), verified=Count("pk", filter=Q(invited_user__in=JobCertificate.objects.filter(
             is_verified=True).values("user_id"))))
     questions = FAQ.objects.aggregate(total=Count("pk"), pending=Count("pk", filter=Q(is_active=False, rejection_reason="")))
-    questions["pending"] += Answer.objects.filter(is_active=False, rejection_reason="").count()
+    totals = panel_counts(
+        answers=Answer.objects.filter(is_active=False, rejection_reason=""),
+        reviews=ReviewAnswer.objects.all(),
+        topics=ReviewTopic.objects.all(),
+        pending_gifts=GiftOrder.objects.filter(status="pending"),
+        tickets=Support.objects.filter(status="open"),
+    )
+    questions["pending"] += totals.pop("answers")
     documents = JobCertificate.objects.aggregate(
         pending=Count("pk", filter=Q(is_verified=False, rejection_reason="")),
         duration=Avg(F("verified_at") - F("created_at"), filter=Q(
@@ -165,8 +173,7 @@ def overview(params, access):
         "factors": factors, "score": score_panel(members, access, params, now),
         "gifts": gift_panel(now, windows["gifts"]), "gallery": gallery,
         "challenges": challenges, "invites": invites, "questions": questions,
-        "reviews": ReviewAnswer.objects.count(), "topics": ReviewTopic.objects.count(),
-        "pending_gifts": GiftOrder.objects.filter(status="pending").count(),
+        **totals,
         "documents": documents["pending"],
-        "tickets": Support.objects.filter(status="open").count(),
+
     }

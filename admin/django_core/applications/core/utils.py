@@ -52,16 +52,14 @@ def generate_api_key():
 ####
 def generate_verification_code(length=6):
     """تولید کد تایید عددی"""
-    import random
-    import string
-    return ''.join(random.choices(string.digits, k=length))
+    import secrets
+    return "".join(secrets.choice("0123456789") for _ in range(length))
 
-#
-#
-####
+
 def hash_code(code: str) -> str:
     """هش کردن کد با SHA256"""
-    return hashlib.sha256(code.encode()).hexdigest()
+    from django.utils.crypto import salted_hmac
+    return salted_hmac("club.otp",str(code),algorithm="sha256").hexdigest()
 
 #
 #
@@ -183,14 +181,6 @@ async def send_otp_code_async(mobile: str, code: str, test_mode: bool = True):
     txt = f"{_('Your verification code')}: {code}\n{_('This code is valid for 10 minutes')}."
 
     if test_mode:
-        print(f"""
-        ------------------------------
-        Test Mobile Mode
-        To: {mobile}
-        Body:
-        {txt}
-        ------------------------------
-        """)
         return
 
     # sms = GlobalSMS()
@@ -211,21 +201,12 @@ def send_verification_email(email: str, code: str):
 async def send_verification_email_async(email: str, code: str, test_mode: bool = True):
     """
     ارسال ایمیل async با aiosmtplib.
-    اگر test_mode=True باشد، ایمیل در کنسول چاپ می‌شود.
+    اگر test_mode=True باشد، ایمیل ارسال یا ثبت نمی‌شود.
     """
     subject = _("Your verification code")
     body = f"{_('Your verification code')}: {code}\n{_('This code is valid for 10 minutes')}."
 
     if test_mode:
-        print(f"""
-        ------------------------------
-        Test Email Mode
-        To: {email}
-        Subject: {subject}
-        Body:
-        {body}
-        ------------------------------
-        """)
         return
 
     # ساخت پیام ایمیل
@@ -245,10 +226,9 @@ async def send_mail_async(subject: str, message: str, recipients: list[str], tes
     :param subject: عنوان ایمیل
     :param message: متن ایمیل
     :param recipients: لیست گیرنده‌ها
-    :param test_mode: اگر True باشد، ایمیل چاپ می‌شود و ارسال واقعی انجام نمی‌شود
+    :param test_mode: اگر True باشد، ایمیل ارسال یا ثبت نمی‌شود
     """
     if test_mode:
-        print(f"--- Email Test Mode ---\nTo: {', '.join(recipients)}\nSubject: {subject}\nBody:\n{message}\n----------------------")
         return
 
     email_msg = EmailMessage()

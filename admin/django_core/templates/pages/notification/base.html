@@ -1,8 +1,8 @@
 {% extends "pages/user/base.html" %}
 {% load static %}
 {% block title %}اعلانات{% endblock %}
-{% block css %}{{ block.super }}<link rel="stylesheet" href="{% static 'azar-admin/css/announcements.css' %}?v=18">{% endblock %}
-{% block js %}{{ block.super }}<script defer src="{% static 'azar-admin/js/announcements.js' %}?v=18"></script>{% endblock %}
+{% block css %}{{ block.super }}<link rel="stylesheet" href="{% static 'azar-admin/css/announcements.css' %}?v=27">{% endblock %}
+{% block js %}{{ block.super }}<script defer src="{% static 'azar-admin/js/announcements.js' %}?v=27"></script>{% endblock %}
 {% block panel %}
 {% url 'notification:notification_index' as news_url %}
 {% block news %}{% endblock %}

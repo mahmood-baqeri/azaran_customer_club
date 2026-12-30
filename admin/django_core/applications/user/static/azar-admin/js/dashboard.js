@@ -51,7 +51,34 @@
     });
   });
   const button = document.getElementById("db-export");
-  button.addEventListener("click", () => {
+  const exportLabel = button.textContent;
+  function loadExcel() {
+    if (window.XLSX) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const library = document.createElement("script");
+      library.src = button.dataset.excelSrc;
+      library.onload = () => window.XLSX ? resolve() : reject();
+      library.onerror = () => { library.remove(); reject(); };
+      document.head.append(library);
+    });
+  }
+  button.addEventListener("click", async () => {
+    if (button.disabled) return;
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+    button.textContent = "آماده‌سازی اکسل…";
+    try {
+      await loadExcel();
+      button.textContent = exportLabel;
+      exportRows();
+    } catch {
+      button.textContent = "دریافت ناموفق، تلاش مجدد";
+    } finally {
+      button.disabled = false;
+      button.removeAttribute("aria-busy");
+    }
+  });
+  function exportRows() {
     const rows = [["بخش", "شاخص", "مقدار", "جزئیات", "گروه", "امتیاز"]];
     const number = el => Number(el.innerText.replace(/٬/g, "").replace("٫", ".")
       .replace(/[۰-۹]/g, digit => "۰۱۲۳۴۵۶۷۸۹".indexOf(digit)));
@@ -91,14 +118,10 @@
         if (total) add(total.firstElementChild.innerText, number(total.lastElementChild));
       });
     });
-    try {
-      const book = XLSX.utils.book_new();
-      const sheet = XLSX.utils.aoa_to_sheet(rows);
-      sheet["!cols"] = [23,32,55,26,20,20].map(wch => ({wch}));
-      XLSX.utils.book_append_sheet(book, sheet, "داشبورد");
-      XLSX.writeFile(book, "Azar-dashboard.xlsx");
-    } catch {
-      button.textContent = "دریافت ناموفق، تلاش مجدد";
-    }
-  });
+    const book = XLSX.utils.book_new();
+    const sheet = XLSX.utils.aoa_to_sheet(rows);
+    sheet["!cols"] = [23,32,55,26,20,20].map(wch => ({wch}));
+    XLSX.utils.book_append_sheet(book, sheet, "داشبورد");
+    XLSX.writeFile(book, "Azar-dashboard.xlsx");
+  }
 })();

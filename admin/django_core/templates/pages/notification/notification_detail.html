@@ -50,8 +50,11 @@
       <div class="note">ارسال آزمایشی فقط در پنل ثبت می‌شود و برای اعضا اعلان نمی‌فرستد.</div>
     </div>
     <footer>
-      <button class="primary" name="action" value="test">ارسال آزمایشی</button>
+      <button name="action" value="test">ارسال آزمایشی</button>
       <button name="action" value="draft" data-draft>{% if form.scheduled_at.value %}ذخیره زمان‌بندی{% else %}ذخیره پیش‌نویس{% endif %}</button>
+      {% if 'NotificationUpdate' in adminAccess and item.status != 'scheduled' %}
+      <button class="primary" type="submit" name="action" value="publish" data-publish-now>انتشار واقعی</button>
+      {% endif %}
     </footer>
   </form>
   {% endif %}
@@ -60,7 +63,9 @@
     <small>وضعیت ثبت‌شده · {{ item.get_status_display }}{% if item.created_by %} · {{ item.created_by.full_name }}{% endif %}</small>
     <div class="row">
       {% if can_send and 'NotificationUpdate' in adminAccess %}
-      <form method="post" action="{% url 'notification:notification_send' item.pk %}" data-confirm="اعلان «{{ item.title }}» اکنون برای {{ item.get_target_type_display }} در برنامه منتشر شود؟" data-publish>{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}"><button>ارسال واقعی</button></form>
+      {% if item.status == "scheduled" %}
+      <form method="post" action="{% url 'notification:notification_send' item.pk %}" data-confirm="اعلان «{{ item.title }}» اکنون برای {{ item.get_target_type_display }} در برنامه منتشر شود؟" data-publish>{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}"><button>انتشار فوری</button></form>
+      {% endif %}
       <form method="post" action="{% url 'notification:notification_cancel' item.pk %}" data-confirm="اعلان لغو شود؟">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}"><button>لغو اعلان</button></form>
       {% endif %}
       {% if can_delete and 'NotificationDelete' in adminAccess %}

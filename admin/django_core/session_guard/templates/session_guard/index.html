@@ -1,0 +1,65 @@
+{% extends base %}
+{% load static %}
+{% block title %}امنیت نشست‌ها{% endblock %}
+{% block css %}{{ block.super }}<link rel="stylesheet" href="{% static 'session_guard/panel.css' %}?v=31">{% endblock %}
+{% block content %}
+<section class="sg" dir="rtl">
+<header><div><h2>امنیت نشست‌ها</h2><small>آدرس فعلی شما <bdi>{{ current_ip }}</bdi></small></div><a href="?tab=alerts" class="notice" data-security-counter>{{ guard_alerts }} هشدار بررسی‌نشده</a></header>
+{% if current_ip == "127.0.0.1" or current_ip == "::1" %}<p class="guide">پنل از مسیر محلی باز شده است. اگر IP نشست هم محلی باشد، تغییر VPN روی همان دستگاه به سرور نمی‌رسد و هشدار تغییر IP ثبت نمی‌شود.</p>{% endif %}
+<nav><a href="?" {% if tab == 'sessions' %}class="on"{% endif %}>نشست‌ها</a>
+<a href="?tab=alerts" {% if tab == 'alerts' %}class="on"{% endif %}>هشدارها</a>
+<a href="?tab=blocks" {% if tab == 'blocks' %}class="on"{% endif %}>مسدودها</a>
+<a href="?tab=history" {% if tab == 'history' %}class="on"{% endif %}>رویدادهای امنیتی</a>
+{% if can_config %}<a href="?tab=rules" {% if tab == 'rules' %}class="on"{% endif %}>تنظیمات تشخیص</a>{% endif %}</nav>
+{% if error %}<aside role="alert">{{ error }} {{ decision.errors }}</aside>{% endif %}
+{% if tab == 'rules' %}
+<form class="rules" method="post">{% csrf_token %}<p>با رسیدن به حد تعیین‌شده هشدار ثبت می‌شود. عدد صفر آن معیار را خاموش می‌کند. هشدار باعث مسدودسازی خودکار نمی‌شود.</p>
+{{ rules.as_p }}<button name="action" value="rules">ذخیره تنظیمات</button></form>
+{% else %}
+{% if tab == 'sessions' %}<form class="tools"><input name="q" value="{{ q }}" placeholder="شناسه حساب، IP یا مرورگر"><button>جستجو</button>{% if can_block %}<a href="?tab=blocks" class="ban-link">مسدودسازی IP</a>{% endif %}</form>
+<p class="guide">برای جلوگیری از ورود مجدد از هر دستگاه، «بن کاربر» را انتخاب کنید. بن نشست فقط همان ورود را می‌بندد.
+{% if not can_account %}<br>برای بن کاربر، مجوز «مسدودسازی حساب و قطع همه نشست‌ها و رفع بن حساب» را در نقش مدیر فعال کنید.{% endif %}</p>{% endif %}
+{% if tab == 'blocks' and can_account %}
+<form class="tools" method="post">{% csrf_token %}<input required name="account" placeholder="شناسه عددی حساب" inputmode="numeric"><input required name="reason" placeholder="دلیل بن حساب" maxlength="250"><label><input type="checkbox" name="confirm" value="yes" required> قطع تمام نشست‌ها تا رفع بن دستی</label><button name="action" value="account" class="danger">بن حساب</button></form>{% endif %}
+{% if tab == 'blocks' and can_block %}<form class="tools" method="post">{% csrf_token %}<input name="ip" dir="ltr" placeholder="IPv4 / IPv6" required aria-label="آدرس IP">{{ decision.hours }}<input name="reason" placeholder="دلیل مسدودسازی" required maxlength="250"><button class="danger" name="action" value="ip">مسدودسازی IP</button></form><p class="guide">این محدودیت برای همهٔ کاربران این آدرس اعمال می‌شود. برای بن دائمی، مدت را روی «تا رفع دستی» بگذارید.</p>{% endif %}
+<div class="sheet"><table>
+{% if tab == "alerts" or tab == "history" %}
+<thead><tr><th>زمان</th><th>رویداد</th><th>IP</th><th>نشست</th><th>بررسی</th></tr></thead>
+<tbody>{% for e in page %}<tr><td>{{ e.created|date:"Y/m/d H:i:s" }}</td><td {% if e.alert %}class="risk"{% endif %}>{{ e.message }}</td><td><bdi>{{ e.ip }}</bdi></td><td>{% if e.visit %}<a href="?tab=history&visit={{ e.visit_id }}">#{{ e.visit_id }} · {{ e.visit.account }}</a>{% else %}—{% endif %}</td>
+<td>{% if e.alert %}{% if e.acknowledged %}بررسی شده توسط {{ e.acknowledged }}{% elif can_block %}<form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ e.pk }}"><button name="action" value="ack">بررسی شد</button></form>{% else %}در انتظار بررسی{% endif %}{% endif %}</td></tr>{% endfor %}
+{% elif tab == "blocks" %}
+<thead><tr><th>مورد مسدود</th><th>مدیر</th><th>دلیل</th><th>پایان</th><th>عملیات</th></tr></thead>
+<tbody>{% for b in page %}<tr><td>{% if b.target|slice:":4" == "uid:" %}حساب شماره {{ b.target|slice:"4:" }}{% elif b.target|slice:":3" == "ip:" %}<bdi>{{ b.target|slice:"3:" }}</bdi>{% else %}نشست · {{ b.target|slice:"4:12" }}{% endif %}</td><td>{{ b.actor }}</td><td>{{ b.reason }}</td><td>{{ b.until|date:"Y/m/d H:i"|default:"تا رفع دستی" }}</td><td>{% if b.target|slice:":4" == "uid:" and can_account or b.target|slice:":4" != "uid:" and can_block %}<form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ b.pk }}"><button name="action" value="free">رفع مسدودیت</button></form>{% endif %}</td></tr>{% endfor %}
+{% else %}
+<thead><tr><th>شناسه نشست</th><th>حساب / سرویس</th><th>آخرین IP و مرورگر</th><th>شروع / آخرین درخواست</th><th>تعداد درخواست</th><th>وضعیت و عملیات</th></tr></thead>
+<tbody>{% for v in page %}<tr><td><a href="?tab=history&visit={{ v.pk }}">#{{ v.pk }} · {{ v.key|slice:":8" }}</a></td><td>{{ v.account_label }}<small>{{ v.channel }} · حساب {{ v.account|default:"مهمان" }}</small>{% if v.account_banned %}<strong class="risk">حساب مسدود</strong>{% endif %}</td><td><bdi>{{ v.ip }}</bdi>{% if v.ip_banned %}<strong class="risk"> IP مسدود</strong>{% endif %}<small dir="ltr">{{ v.agent }}</small></td><td>{{ v.started|date:"Y/m/d H:i" }}<small>{{ v.seen|date:"Y/m/d H:i:s" }}</small></td><td>{{ v.requests }}</td>
+<td>{% if v.ended %}<small>خروج یا لغو نشست · {{ v.ended|date:"Y/m/d H:i:s" }}</small>{% endif %}
+{% if v.key == own %}نشست شما{% elif v.banned %}<strong class="risk">نشست مسدود</strong>{% elif not v.ended %}آخرین مشاهده {{ v.seen|timesince }} پیش{% endif %}
+<div class="guard-controls">
+{% for control in v.controls %}
+{% if control.disabled %}<span><button type="button" disabled>{% if control.block %}رفع {% endif %}بن {{ control.label }}</button><small>{{ control.disabled }}</small></span>
+{% else %}
+<details name="guard-{{ v.pk }}"><summary>{% if control.block %}رفع {% endif %}بن {{ control.label }}</summary>
+<form method="post">{% csrf_token %}
+{% if control.block %}
+<input type="hidden" name="id" value="{{ control.block }}">
+<p>رفع بن {{ control.label }} {% if control.kind == 'ip' %}<bdi>{{ v.ip }}</bdi>{% elif control.kind == 'account' %}شماره {{ v.account }}{% else %}شماره {{ v.pk }}{% endif %}؟</p>
+<button name="action" value="free">تأیید رفع بن</button>
+{% else %}
+<p>{{ control.help }}</p>
+<input required maxlength="250" name="reason" placeholder="دلیل مسدودسازی" aria-label="دلیل بن {{ control.label }}">
+{% if control.kind == 'account' %}
+<input type="hidden" name="account" value="{{ v.account }}">
+<label><input required name="confirm" value="yes" type="checkbox"> قطع تمام نشست‌ها را تأیید می‌کنم</label>
+{% else %}
+{% if control.kind == 'sid' %}<input name="id" type="hidden" value="{{ v.pk }}">{% else %}<input type="hidden" name="ip" value="{{ v.ip }}">{% endif %}
+<select name="hours" aria-label="مدت">{% for id,title in decision.fields.hours.choices %}<option value="{{ id }}">{{ title }}</option>{% endfor %}</select>
+{% endif %}
+<button class="danger" name="action" value="{{ control.kind }}">تأیید بن {{ control.label }}</button>
+{% endif %}</form></details>
+{% endif %}{% endfor %}</div></td></tr>{% endfor %}
+{% endif %}
+{% if not page %}<tr><td colspan="6">موردی برای نمایش وجود ندارد.</td></tr>{% endif %}</tbody></table></div>
+<footer>{% if page.has_previous %}<a href="?{{ query }}&page={{ page.previous_page_number }}">قبلی</a>{% endif %} صفحه {{ page.number }} از {{ page.paginator.num_pages }} {% if page.has_next %}<a href="?{{ query }}&page={{ page.next_page_number }}">بعدی</a>{% endif %}</footer>
+{% endif %}</section>{% endblock %}
+

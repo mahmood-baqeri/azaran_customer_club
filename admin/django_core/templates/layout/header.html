@@ -3,6 +3,7 @@
   <span id="az-date"></span>
   <button type="button" id="az-mode" aria-pressed="false">حالت تیره</button>
   <div class="az-actions">
+    {% if 'SessionRead' in adminAccess %}<a role="status" data-guard-url="{% url 'session_guard:index' %}?tab=count" href="{% url 'session_guard:index' %}?tab=alerts" {% if not guard_alerts %}hidden{% endif %}>هشدار امنیتی ({{ guard_alerts }})</a>{% endif %}
     {% if adminNotifications.all or adminMsgAlerts.all %}
       <details>
         <summary aria-label="اعلان‌ها و پیام‌ها">

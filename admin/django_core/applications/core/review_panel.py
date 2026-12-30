@@ -1,7 +1,7 @@
 """Shared read-only data and validation for the two manager review screens."""
 from pathlib import Path
 
-from django.core.paginator import Paginator
+from applications.core.panel_queries import counted_page, day_bound
 from django.http import JsonResponse
 from django.db.models import CharField, Count, OuterRef, Q, Subquery, Value
 from django.db.models.functions import Cast, Concat
@@ -44,10 +44,10 @@ def filtered(qs, params, project, *, include_status=True):
                 if not amount.isdecimal() or len(amount) > 18:
                     return qs.none()
                 qs = qs.filter(**{lookup: int(amount)})
-    for name, lookup in (("created_from", "created_at__date__gte"), ("created_to", "created_at__date__lte")):
+    for name, lookup in (("created_from", "gte"), ("created_to", "lte")):
         if params.get(name):
             try:
-                qs = qs.filter(**{lookup: parse_date(params[name])})
+                qs = day_bound(qs, "created_at", parse_date(params[name]), end=lookup == "lte")
             except (ValueError, OverflowError):
                 return qs.none()
     orders = {"asc": "created_at"}
@@ -76,13 +76,17 @@ def listing(request, qs, project):
     else:
         status = ""
     if project:
-        qs = qs.annotate(team_size=Count("colleagues", filter=Q(colleagues__is_active=True)))
+        from django.db.models.functions import Coalesce
+        team = qs.model._meta.get_field("colleagues").related_model.objects.filter(
+            project_id=OuterRef("pk"), is_active=True
+        ).order_by().values("project_id").annotate(n=Count("pk"))
+        qs = qs.annotate(team_size=Coalesce(Subquery(team.values("n")), 0))
     else:
         qs = scored(qs, False)
     sizes = (10, 20, 50, 100, 200)
     size = request.GET.get("count", "")
     count = int(size) if size in {str(n) for n in sizes} else 20
-    page = Paginator(qs, count).get_page(request.GET.get("page"))
+    page = counted_page(qs, count, request.GET.get("page"), counts[status or "total"])
     return dict(is_project=project, page=page, counts=counts, state=status, sizes=sizes,
                 params=request.GET, filtered=any(request.GET.get(k) for k in (
                     "type", "team", "created_from", "created_to", "amount_min", "amount_max", "sort"

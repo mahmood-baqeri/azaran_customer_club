@@ -316,17 +316,20 @@ def chart_factors_monthly(months=6):
 # Reports — per module (لایه‌ی filter مشترک برای list و export)
 # ═══════════════════════════════════════════════════════════
 def _date_filter(qs, request, field="created_at"):
-    df = request.GET.get("date_from")
-    dt = request.GET.get("date_to")
-    if df:
-        qs = qs.filter(**{f"{field}__date__gte": df})
-    if dt:
-        qs = qs.filter(**{f"{field}__date__lte": dt})
+    from applications.user.member_panel import parse_date
+    from applications.core.panel_queries import day_bound
+    for name in ("date_from", "date_to"):
+        if request.GET.get(name):
+            qs = day_bound(qs, field, parse_date(request.GET[name]), end=name == "date_to")
     return qs
 
 
 def report_users(request):
-    qs = User.objects.select_related("relation_score", "relation_profile")
+    qs = User.objects.select_related("relation_score").only(
+        "id", "first_name", "last_name", "mobile", "nature", "is_active",
+        "is_mobile_verified", "date_joined", "relation_score__current_balance",
+        "relation_score__total_earned",
+    )
     qs = _date_filter(qs, request, field="date_joined")
 
     q = (request.GET.get("q") or "").strip()

@@ -1,228 +1,123 @@
-# Path: applications/log/views.py
+from django.core.cache import cache
+from datetime import datetime, time, timedelta
 
-import json
-from urllib.parse import urlencode
-from datetime import timedelta
-
-from django.shortcuts import render, get_object_or_404
-from django.urls import reverse
-from django.db.models import Q
 from django.core.paginator import Paginator
-from django.utils import timezone
+from django.db.models import Count, Q
 from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, render
+from django.utils import timezone
+from django.views.decorators.cache import never_cache
 
 from applications.core.decorators import is_admin_required
 from applications.core.requiredAccess import RequiredAccess
-from applications.log.models import RequestLog
+from applications.user.member_panel import parse_date, jalali
+from .models import RequestLog
 
 
-METHOD_FA = {
-    "GET": "مشاهده",
-    "POST": "ایجاد",
-    "PUT": "ویرایش",
-    "PATCH": "ویرایش",
-    "DELETE": "حذف",
-}
-
-DEVICE_FA = {
-    "Desktop": "دسکتاپ",
-    "Mobile": "موبایل",
-    "Tablet": "تبلت",
-}
-
-STATUS_FA = {
-    range(200, 300): ("موفق", "success"),
-    range(300, 400): ("تغییر مسیر", "info"),
-    range(400, 500): ("خطای کلاینت", "warning"),
-    range(500, 600): ("خطای سرور", "danger"),
-}
-
-COUNT_OPTIONS = [10, 20, 50, 100]
+def midnight(day):
+    return timezone.make_aware(datetime.combine(day, time.min))
 
 
-def _status_meta(code):
-    if code is None:
-        return ("نامشخص", "secondary")
-    for rng, meta in STATUS_FA.items():
-        if code in rng:
-            return meta
-    return ("نامشخص", "secondary")
+def actor(log):
+    if log.user:
+        return log.user.get_full_name().strip() or log.user.mobile or "بدون نام"
+    return "حساب حذف‌شده" if log.is_authenticated else "مهمان"
 
 
-def _build_paginate_url(params: dict) -> str:
-    clean = {k: v for k, v in params.items() if v not in (None, "")}
-    if not clean:
-        return ""
-    return urlencode(clean) + "&"
+def filter_options():
+    # Only metadata is cached. Rows and live counters are never cached.
+    key = "manager:log:filter-options:v1"
+    try:
+        options = cache.get(key)
+    except Exception:
+        options = None
+    if options is None:
+        options = {
+            "methods": list(RequestLog.objects.order_by("method").values_list("method", flat=True).distinct()),
+            "modules": list(RequestLog.objects.exclude(module__isnull=True).exclude(module="")
+                            .order_by("module").values_list("module", flat=True).distinct()),
+        }
+        try:
+            cache.set(key, options, 60)
+        except Exception:
+            pass
+    return options
 
 
+@never_cache
 @is_admin_required
 def index(request):
     RequiredAccess(request, "LogRead")
+    params = request.GET
+    logs = RequestLog.objects.all()
+    term = params.get("q", "").strip()
+    if term:
+        search = Q()
+        for field in ("user__first_name", "user__last_name", "user__mobile", "ip",
+                      "path", "view_name", "module", "action", "os", "device", "browser"):
+            search |= Q(**{field + "__icontains": term})
+        logs = logs.filter(search)
+    for key in ("method", "module"):
+        if params.get(key):
+            logs = logs.filter(**{key: params[key].upper() if key == "method" else params[key]})
+    if params.get("success") in ("0", "1"):
+        logs = logs.filter(success=params["success"] == "1")
+    if params.get("status") in ("2", "3", "4", "5"):
+        low = int(params["status"]) * 100
+        logs = logs.filter(status_code__gte=low, status_code__lt=low + 100)
+    error = ""
+    try:
+        start = parse_date(params["from"]) if params.get("from") else None
+        end = parse_date(params["to"]) if params.get("to") else None
+        if start and end and start > end:
+            error = "تاریخ شروع باید پیش از تاریخ پایان یا برابر آن باشد."
+        if start:
+            logs = logs.filter(created__gte=midnight(start))
+        if end:
+            logs = logs.filter(created__lt=midnight(end + timedelta(days=1)))
+    except (ValueError, OverflowError, TypeError):
+        error = "تاریخ معتبر وارد کنید، مانند ۱۴۰۴/۰۲/۱۵"
+    if error:
+        logs = logs.none()
 
-    data = {}
-    data["pageTitle"] = "لاگ سیستم"
-    data["newUrl"] = ""
-    data["searchUrl"] = reverse("log:index")
-
-    qs = RequestLog.objects.select_related("user").all()
-
-    q = (request.GET.get("q") or "").strip()
-    method = (request.GET.get("method") or "").strip()
-    module = (request.GET.get("module") or "").strip()
-    success = request.GET.get("success")
-    date_from = request.GET.get("from") or ""
-    date_to = request.GET.get("to") or ""
-    sort = request.GET.get("sort") or "desc"
-    count = request.GET.get("count")
-    data["searchCount"] = int(count) if (count and count.isnumeric()) else 10
-    if data["searchCount"] not in COUNT_OPTIONS:
-        data["searchCount"] = 10
-
-    if q:
-        qs = qs.filter(
-            Q(user__first_name__icontains=q)
-            | Q(user__last_name__icontains=q)
-            | Q(user__mobile__icontains=q)
-            | Q(ip__icontains=q)
-            | Q(path__icontains=q)
-            | Q(view_name__icontains=q)
-            | Q(module__icontains=q)
-            | Q(action__icontains=q)
-            | Q(os__icontains=q)
-            | Q(device__icontains=q)
-            | Q(browser__icontains=q)
-            | Q(error_message__icontains=q)
-        )
-
-    if method:
-        qs = qs.filter(method=method.upper())
-
-    if module:
-        qs = qs.filter(module=module)
-
-    if success in ("0", "1"):
-        qs = qs.filter(success=(success == "1"))
-
-    if date_from:
-        qs = qs.filter(created__date__gte=date_from)
-
-    if date_to:
-        qs = qs.filter(created__date__lte=date_to)
-
-    qs = qs.order_by("id") if sort == "asc" else qs.order_by("-id")
-
-    data["paginateUrl"] = _build_paginate_url({
-        "q": q,
-        "method": method,
-        "module": module,
-        "success": success,
-        "from": date_from,
-        "to": date_to,
-        "sort": sort,
-        "count": data["searchCount"],
+    sizes = (10, 20, 50, 100)
+    size = next((n for n in sizes if str(n) == params.get("count")), 10)
+    order = "" if params.get("sort") == "asc" else "-"
+    rows = logs.select_related("user").only(
+        "user__first_name", "user__last_name", "user__mobile", "is_authenticated",
+        "created", "action", "method", "module", "path", "status_code", "success",
+        "duration_ms", "ip", "browser", "device",
+    ).order_by(order + "created", order + "id")
+    today = timezone.localdate()
+    stats = RequestLog.objects.aggregate(
+        total=Count("pk"), today=Count("pk", filter=Q(created__gte=midnight(today))),
+        week=Count("pk", filter=Q(created__gte=midnight(today - timedelta(days=6)))),
+        failed=Count("pk", filter=Q(success=False)),
+        guests=Count("pk", filter=Q(is_authenticated=False)),
+    )
+    paginator = Paginator(rows, size)
+    if not any(params.get(k) for k in ("q", "method", "module", "success", "status", "from", "to")):
+        paginator.count = stats["total"]
+    page = paginator.get_page(params.get("page"))
+    for row in page:
+        row.actor = actor(row)
+        row.safe_path = row.path.partition("?")[0]
+    return render(request, "pages/logs.html", {
+        "page": page, "sizes": sizes, "error": error,
+        "cards": zip(("کل درخواست‌ها", "امروز", "۷ روز اخیر", "ناموفق", "مهمان"), stats.values()),
+        **filter_options(),
     })
 
-    paginator = Paginator(qs, data["searchCount"])
-    page = paginator.get_page(request.GET.get("page"))
-    data["all"] = page  # 👈 رفع باگ: page به data.all وصل شود
 
-    rows = []
-    for log in page:
-        fa_status, status_cls = _status_meta(log.status_code)
-        rows.append({
-            "obj": log,
-            "user": str(log.user) if log.user else "مهمان",
-            "user_id": log.user_id,
-            "is_authenticated": log.is_authenticated,
-            "method": log.method,
-            "methodFa": METHOD_FA.get(log.method, log.method),
-            "path": log.path,
-            "full_path": log.full_path,
-            "view_name": log.view_name or "-",
-            "module": log.module or "-",
-            "action": log.action or "-",
-            "status": log.status_code,
-            "statusFa": fa_status,
-            "statusCls": status_cls,
-            "success": log.success,
-            "error": log.error_message,
-            "ip": log.ip or "-",
-            "os": log.os or "-",
-            "device": DEVICE_FA.get(log.device, log.device) if log.device else "-",
-            "browser": log.browser or "-",
-            "duration": log.duration_ms,
-            "created": log.created,
-            "is_api": log.is_api,
-            "is_ajax": log.is_ajax,
-            "query": log.query_params,
-            "body": log.body_params,
-            "referer": log.referer,
-        })
-
-    data["rows"] = rows
-    data["total"] = qs.count()
-    data["searchText"] = q
-    data["searchSort"] = sort
-    data["searchMethod"] = method
-    data["searchModule"] = module
-    data["searchSuccess"] = success or ""
-    data["searchFrom"] = date_from
-    data["searchTo"] = date_to
-
-    data["methods"] = list(
-        RequestLog.objects.values_list("method", flat=True).distinct().order_by("method")
-    )
-    data["modules"] = list(
-        RequestLog.objects.exclude(module__isnull=True)
-        .exclude(module="")
-        .values_list("module", flat=True)
-        .distinct()
-        .order_by("module")
-    )
-    data["countOptions"] = COUNT_OPTIONS  # 👈 رفع باگ: split در قالب
-
-    today = timezone.now().date()
-    week_ago = today - timedelta(days=7)
-    data["stats"] = {
-        "total": RequestLog.objects.count(),
-        "today": RequestLog.objects.filter(created__date=today).count(),
-        "week": RequestLog.objects.filter(created__date__gte=week_ago).count(),
-        "errors": RequestLog.objects.filter(success=False).count(),
-        "guests": RequestLog.objects.filter(is_authenticated=False).count(),
-    }
-
-    return render(request, "pages/logs.html", {"data": data})
-
-
+@never_cache
 @is_admin_required
 def details(request, id):
     RequiredAccess(request, "LogRead")
-    log = get_object_or_404(RequestLog, pk=id)
-    return JsonResponse({
-        "id": log.id,
-        "user": str(log.user) if log.user else "مهمان",
-        "user_id": log.user_id,
-        "is_authenticated": log.is_authenticated,
-        "method": log.method,
-        "path": log.path,
-        "full_path": log.full_path,
-        "view_name": log.view_name,
-        "module": log.module,
-        "action": log.action,
-        "status_code": log.status_code,
-        "success": log.success,
-        "error_message": log.error_message,
-        "ip": log.ip,
-        "browser": log.browser,
-        "os": log.os,
-        "device": log.device,
-        "is_ajax": log.is_ajax,
-        "is_api": log.is_api,
-        "referer": log.referer,
-        "session_key": log.session_key,
-        "created": log.created.strftime("%Y/%m/%d %H:%M:%S") if log.created else "",
-        "duration_ms": log.duration_ms,
-        "query_params": log.query_params,
-        "body_params": log.body_params,
-    })
+    log = get_object_or_404(RequestLog.objects.select_related("user"), pk=id)
+    fields = ("id", "user_id", "is_authenticated", "method", "view_name", "module",
+              "action", "status_code", "success", "ip", "browser", "os", "device",
+              "is_ajax", "is_api", "duration_ms")
+    data = {field: getattr(log, field) for field in fields}
+    data.update(user=actor(log), path=log.path.partition("?")[0],
+                created=jalali(log.created) + timezone.localtime(log.created).strftime(" %H:%M:%S"))
+    return JsonResponse(data)

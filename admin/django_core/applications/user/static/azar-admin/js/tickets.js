@@ -81,12 +81,23 @@
     const buttons = form.querySelectorAll("button");
     buttons.forEach(btn => btn.disabled = true);
     try {
-      const response = await fetch(form.action,{method:"POST",body,headers:{"X-Requested-With":"XMLHttpRequest"}});
+      const response = await fetch(form.getAttribute("action"),{method:"POST",body,headers:{"X-Requested-With":"XMLHttpRequest"}});
+      if (response.status === 403 || response.redirected) {
+        error.textContent = "نشست یا دسترسی شما معتبر نیست. دوباره وارد پنل شوید.";
+        return;
+      }
+      if (response.status === 413) {
+        error.textContent = "حجم پیوست بیش از حد مجاز است.";
+        return;
+      }
       const doc = new DOMParser().parseFromString(await response.text(),"text/html");
       const editor = doc.querySelector("[data-chat]");
       if (!response.ok || !editor) throw Error();
       const formatter = new Intl.DateTimeFormat("fa-IR",{timeZone:"Asia/Tehran",year:"numeric",month:"2-digit",day:"2-digit"});
-      editor.querySelectorAll("time").forEach(el => el.textContent = formatter.format(new Date(el.dateTime)));
+      editor.querySelectorAll("time[datetime]").forEach(el => {
+        const date = new Date(el.dateTime);
+        if (!isNaN(date)) el.textContent = formatter.format(date);
+      });
       editor.querySelectorAll("[data-num]").forEach(el => el.textContent = el.textContent.replace(/[0-9]/g, n => "۰۱۲۳۴۵۶۷۸۹"[n]));
       form.closest("[data-chat]").replaceWith(editor);
       bottom();

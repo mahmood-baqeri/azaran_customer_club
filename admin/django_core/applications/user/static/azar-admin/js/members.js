@@ -1,7 +1,6 @@
 (() => {
   const root = document.querySelector(".members");
   const remote = root.querySelector("#remote");
-  const confirmDialog = root.querySelector("#confirm-action");
   const calendar = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
     year: "numeric", month: "2-digit", day: "2-digit", timeZone: "Asia/Tehran"
   });
@@ -127,15 +126,13 @@
     const form = event.target;
     if (form.dataset.confirm && !form.dataset.accepted) {
       event.preventDefault();
-      confirmDialog.querySelector("p").textContent = form.dataset.confirm;
-      confirmDialog.returnValue = "";
-      confirmDialog.addEventListener("close", () => {
-        if (confirmDialog.returnValue === "yes") {
-          form.dataset.accepted = "true";
-          form.requestSubmit();
-        }
-      }, {once:true});
-      confirmDialog.showModal();
+      const submitter = event.submitter;
+      window.azConfirm(form.dataset.confirm).then(accepted => {
+        if (!accepted || !form.isConnected) return;
+        form.dataset.accepted = "true";
+        try { form.requestSubmit(submitter || undefined); }
+        finally { delete form.dataset.accepted; }
+      });
       return;
     }
     if (form.matches("[data-review]")) {

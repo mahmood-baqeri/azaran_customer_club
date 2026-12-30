@@ -414,37 +414,23 @@ class VerificationCode(models.Model):
         return not self.is_used and timezone.now() < self.expires_at
 
     def verify(self, code: str) -> bool:
-        """تایید کد وارد شده"""
-        if not self.is_valid:
-            return False
-
-        self.attempts += 1
-
-        if self.code_hash == hash_code(code):
-            self.is_used = True
-            self.save(update_fields=['is_used', 'attempts'])
-            return True
-
-        self.save(update_fields=['attempts'])
-        return False
+        from django.db import transaction
+        from django.utils.crypto import constant_time_compare
+        with transaction.atomic():
+            row = type(self).objects.select_for_update().filter(pk=self.pk).first()
+            if not row or not row.is_valid or row.attempts >= 5:
+                return False
+            ok = constant_time_compare(row.code_hash, hash_code(code))
+            row.attempts += 1
+            row.is_used = ok or row.attempts >= 5
+            row.save(update_fields=["attempts","is_used"])
+            self.attempts, self.is_used = row.attempts, row.is_used
+            return ok
 
     @classmethod
-    def create_code(cls, identifier: str, purpose: str, ttl_seconds: int = 600, code_length: int = 4):
-        # ✅ ۱. حذف کدهای منقضی‌شده در کل سیستم (بیش از 5 دقیقه از ساختشان گذشته)
-        expiration_threshold = timezone.now() - timezone.timedelta(minutes=5)
-        cls.objects.filter(created_at__lt=expiration_threshold).delete()
-
-        # ✅ ۲. حذف کدهای استفاده‌نشده قبلی برای همین شماره و همین هدف
-        # (تا همیشه فقط یک کد فعال برای هر شماره و هدف وجود داشته باشد)
-        cls.objects.filter(
-            identifier=identifier,
-            purpose=purpose,
-            is_used=False
-        ).delete()
-
-        # ✅ ۳. ساخت کد جدید
+    def create_code(cls, identifier: str, purpose: str, ttl_seconds: int = 300, code_length: int = 4):
+        cls.objects.filter(identifier=identifier,purpose=purpose,is_used=False).update(is_used=True)
         code = generate_verification_code(code_length)
-        # code = "1234" if code_length == 4 else "5555555555"
         code_hash = hash_code(code)
 
         verification = cls.objects.create(

@@ -22,28 +22,22 @@ token_auth_scheme = HTTPBearer(auto_error=False)
 ###############################################
 async def create_access_token(data: dict, expires_delta=None):
     expire = datetime.now(timezone.utc) + (expires_delta or timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES))
-    data.update({"exp": expire})
+    data.update({"exp": expire,"type":"access"})
     return jwt.encode(data, SECRET_KEY, algorithm=ALGORITHM)
 
 
-async def create_refresh_token(user):
+def encode_refresh(user,sid,generation,expire):
+    import uuid
+    nonce=uuid.uuid4().hex
+    data = dict(sub=user.username,exp=expire,type='refresh',sid=sid or 'legacy:'+user.username,guard_uid=str(user.pk),g=generation,jti=nonce)
+    return jwt.encode(data,SECRET_KEY,algorithm=ALGORITHM)
+
+
+async def create_refresh_token(user, sid=None, generation=0):
     expire = datetime.now(timezone.utc) + timedelta(minutes=REFRESH_TOKEN_EXPIRE_MINUTES)
-    data = {"sub": user.username, "exp": expire, "type": "refresh"}
-    encoded = jwt.encode(data, SECRET_KEY, algorithm=ALGORITHM)
+    encoded = encode_refresh(user,sid,generation,expire)
     await async_save_refresh_token(user, encoded, expire)
     return encoded
-
-
-def create_reset_token(username: str):
-    expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-    return jwt.encode({"sub": username, "exp": expire}, SECRET_KEY, algorithm=ALGORITHM)
-
-
-def verify_reset_token(token: str):
-    try:
-        return jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM]).get("sub")
-    except JWTError:
-        return None
 
 
 ###############################################
@@ -67,7 +61,7 @@ def get_user_by_username(username: str):
             .prefetch_related(
                 'user_job_certificates',
             )
-            .filter(username=username)
+            .filter(username=username,is_active=True,deleted_at=None)
             .first()
         )
     except OperationalError:
@@ -81,7 +75,7 @@ def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(token_a
     token = credentials.credentials
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        username = payload.get("sub")
+        username = payload.get("sub") if payload.get("type") == "access" else None
         if not username:
             raise HTTPException(status_code=400, detail={"message": "توکن معتبر نیست"})
     except ExpiredSignatureError:
@@ -101,7 +95,7 @@ def get_current_user_optional(credentials: HTTPAuthorizationCredentials = Depend
     token = credentials.credentials
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        username = payload.get("sub")
+        username = payload.get("sub") if payload.get("type") == "access" else None
         if not username:
             return None
     except (ExpiredSignatureError, JWTError):
@@ -115,10 +109,10 @@ def get_current_user_optional(credentials: HTTPAuthorizationCredentials = Depend
 async def get_current_user_ws(token: str):
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        username = payload.get("sub")
+        username = payload.get("sub") if payload.get("type") == "access" else None
         if not username:
             raise HTTPException(status_code=401, detail="توکن نامعتبر است")
-        return await sync_to_async(User.objects.get)(username=username)
+        return await sync_to_async(User.objects.get)(username=username,is_active=True,deleted_at=None)
     except User.DoesNotExist:
         raise HTTPException(status_code=401, detail="کاربر یافت نشد")
     except ExpiredSignatureError:
@@ -132,4 +126,5 @@ async def get_current_user_ws(token: str):
 ###############################################
 @database_sync_to_async
 def async_save_refresh_token(user, token, expire):
-    RefreshToken.objects.create(user=user, token=token, expires_at=expire)
+    from django.utils.crypto import salted_hmac
+    RefreshToken.objects.create(user=user, token=salted_hmac("club.refresh",token,algorithm="sha256").hexdigest(), expires_at=expire)

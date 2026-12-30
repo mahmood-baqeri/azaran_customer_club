@@ -67,12 +67,19 @@ function extractErrorCode(data: unknown): string | undefined {
      return typeof code === "string" ? code : undefined;
 }
 
+function handleRevocation(data: unknown): void {
+     if (extractErrorCode(data) !== "SESSION_REVOKED") return;
+     clearLocalStorage();
+     if (window.location.pathname !== LOGIN_PATH) window.location.replace(LOGIN_PATH);
+}
+
 function toApiError(err: unknown): ApiError {
      if (err instanceof ApiError) return err;
 
      if (axios.isAxiosError(err)) {
           const status = err.response?.status ?? 0;
           const data = err.response?.data;
+          handleRevocation(data);
           const message = extractMessage(
                data,
                err.message || "خطای نامشخص"
@@ -105,6 +112,7 @@ export function refreshAccessToken(): Promise<boolean> {
                });
 
                if (!res.ok) {
+                    if (res.status === 403) handleRevocation(await res.json().catch(() => null));
                     clearLocalStorage();
                     return false;
                }
@@ -305,6 +313,7 @@ export async function apiFetch<T>(
           : await res.text().catch(() => "");
 
      if (!res.ok) {
+          handleRevocation(payload);
           throw new ApiError(
                extractMessage(payload, `خطای سرور (${res.status})`),
                res.status,

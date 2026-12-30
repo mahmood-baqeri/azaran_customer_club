@@ -1,0 +1,25 @@
+<script>
+(()=>{
+ const form=document.querySelector('#catalog'), error=form.querySelector('[role=alert]');
+ form.querySelector('#select-all')?.addEventListener('change',e=>{
+   form.querySelectorAll('[name=ids]').forEach(box=>box.checked=e.target.checked);
+ });
+ form.onsubmit=async e=>{
+   e.preventDefault();
+   const button=e.submitter;
+   if(!button || form.inert)return;
+   const data=new FormData(form);
+   if(button.name==='id')data.set('id',button.value);
+   else if(!data.has('ids')){error.textContent='حداقل یک ردیف انتخاب کنید.';return}
+   if(button.dataset.remove && !(await window.azConfirm('«'+button.dataset.remove+'» حذف شود؟')))return;
+   form.inert=true;
+   try{
+     const res=await fetch(button.hasAttribute('formaction')?button.formAction:form.action,{method:'POST',body:data});
+     const result=await res.json();
+     if(res.ok && result.success)location.reload();
+     else error.textContent=result.error||result.message||'عملیات انجام نشد.';
+   }catch{error.textContent='درخواست انجام نشد. اتصال را بررسی کنید.'}
+   finally{form.inert=false}
+ };
+})();
+</script>

@@ -55,17 +55,29 @@ def notification_index(request):
 def editor(request, item=None, readonly=False):
     updating = request.method=="POST"
     form = Announcement(request.POST if updating else None,request.FILES or None,item=item)
+    publish = updating and request.POST.get("action") == "publish"
+    if publish:
+        RequiredAccess(request,"NotificationUpdate")
+    if publish and form.is_valid() and form.cleaned_data.get("scheduled_at"):
+        form.add_error("scheduled_at","برای انتشار فوری، زمان برنامه‌ریزی را خالی کنید.")
     if updating and form.is_valid():
-        with transaction.atomic():
-            if item:
-                item = get_object_or_404(Notification.objects.select_for_update(),pk=item.pk)
-                if item.status not in EDITABLE or form.cleaned_data["revision"] != item.updated_at.isoformat():
-                    response_msg(request,messages.ERROR,"اعلان تغییر کرده است. آخرین نسخه را بررسی کنید.")
-                    return redirect("notification:notification_index")
-            saved = notification__store(request,form.cleaned_data,item)
-        response_msg(request,messages.SUCCESS,"اعلان آزمایشی فقط در پنل ذخیره شد." if saved.status=="test"
-                     else "اعلان ذخیره شد.")
-        return redirect("notification:notification_index")
+        try:
+            with transaction.atomic():
+                if item:
+                    item = get_object_or_404(Notification.objects.select_for_update(),pk=item.pk)
+                    if item.status not in EDITABLE or form.cleaned_data["revision"] != item.updated_at.isoformat():
+                        response_msg(request,messages.ERROR,"اعلان تغییر کرده است. آخرین نسخه را بررسی کنید.")
+                        return redirect("notification:notification_index")
+                saved = notification__store(request,form.cleaned_data,item)
+                if publish:
+                    notification__send(saved)
+        except ValueError as exc:
+            form.add_error(None, str(exc))
+        else:
+            notice = "اعلان در برنامه منتشر شد." if publish else (
+                "اعلان آزمایشی فقط در پنل ذخیره شد." if saved.status == "test" else "اعلان ذخیره شد.")
+            response_msg(request,messages.SUCCESS,notice)
+            return redirect("notification:notification_index")
     if updating:
         selected = form.cleaned_data.get("target_users",[])
     elif item:

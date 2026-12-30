@@ -7,7 +7,7 @@
   <div class="headline">
     <h1>داشبورد باشگاه</h1>
     <small>آمار سایت {{ data.web.first.label }} تا {{ data.web.last.label }} · بازدیدها و قیف برآوردی</small>
-    <button type="button" id="db-export" class="push">خروجی اکسل</button>
+    <button type="button" id="db-export" data-excel-src="{% static 'myPlugins/xlsx.full.min.js' %}" class="push">خروجی اکسل</button>
     {% if 'UserRead' in adminAccess %}<a class="primary" href="{% url 'app_user:user_index' %}">جست‌وجوی عضو</a>{% endif %}
   </div>
   {% include "pages/dashboard/_traffic.html" with web=data.web %}
@@ -22,4 +22,4 @@
   <div class="bifoot">بازدیدها و قیف بر اساس درخواست‌های موفق برنامه برآورد می‌شوند. بازدیدهای پی‌درپی یک صفحه تا ۳۰ دقیقه یک بار شمرده می‌شوند. عبور از مرحلهٔ همکاران شامل ادامه بدون همکار هم هست. خط تیره یعنی زمان کافی برای محاسبه ثبت نشده است.</div>
 </div>
 {% endblock %}
-{% block js %}<script src="{% static 'azar-admin/js/dashboard.js' %}?v=18.1" defer></script>{% endblock %}
+{% block js %}<script src="{% static 'azar-admin/js/dashboard.js' %}?v=25" defer></script>{% endblock %}

@@ -40,7 +40,7 @@ export interface VerifyResponse {
   message: string;
   data: {
     access_token: string;
-    refresh_token: string;
+
     user?: UserMe;
   };
 }

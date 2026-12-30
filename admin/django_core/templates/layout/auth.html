@@ -1,31 +1,53 @@
 {% load static customTags %}
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fa" dir="rtl">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}ورود{% endblock %} | مدیریت باشگاه آذر</title>
-  <link rel="stylesheet" href="{% static 'azar-admin/css/variables.css' %}">
-  <link rel="stylesheet" href="{% static 'azar-admin/css/base.css' %}">
-  <link rel="stylesheet" href="{% static 'azar-admin/css/auth.css' %}">
-  <script defer src="{% static 'azar-admin/js/auth.js' %}"></script>
-</head>
-<body>
-  <main id="signin">
-    <form id="loginForm" method="post" action="{% block action %}{% endblock %}">
-      {% csrf_token %}
-      <img src="{% static 'azar-admin/images/logo.png' %}" alt="باشگاه مشتریان آذر">
-      <h1>{% block heading %}ورود به پنل مدیریت{% endblock %}</h1>
-      <p>{% block subtitle %}باشگاه مشتریان آذر{% endblock %}</p>
-      {% block fields %}{% endblock %}
-      {% for message in messages %}
-        {% with message.message|parseJson as msg %}
-          <div class="notice {{ message.tags }}" role="alert">{{ msg.text|default:message.message }}</div>
-        {% endwith %}
-      {% endfor %}
-      <button type="submit" class="enter">{% block submit %}ورود به پنل{% endblock %}</button>
-      {% block secondary %}<a id="quick" href="{% url 'app_user:admin_login_with_pass' %}">بازگشت به ورود با رمز عبور</a>{% endblock %}
-    </form>
-  </main>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>
+      {% block title %}
+        ورود
+      {% endblock %}| مدیریت باشگاه آذر
+    </title>
+    <link rel="stylesheet" href="{% static 'azar-admin/css/variables.css' %}" />
+    <link rel="stylesheet" href="{% static 'azar-admin/css/base.css' %}" />
+    <link rel="stylesheet" href="{% static 'azar-admin/css/auth.css' %}" />
+    <script defer src="{% static 'azar-admin/js/auth.js' %}"></script>
+  </head>
+  <body>
+    <main id="signin">
+      <form id="loginForm"
+        method="post"
+        action="{% block action %}
+        {% endblock %}">
+        {% csrf_token %}
+        <img src="{% static 'azar-admin/images/logo.png' %}" alt="باشگاه مشتریان آذر" />
+        <h1>
+          {% block heading %}
+            ورود به پنل مدیریت
+          {% endblock %}
+        </h1>
+        <p>
+          {% block subtitle %}
+            باشگاه مشتریان آذر
+          {% endblock %}
+        </p>
+        {% block fields %}
+        {% endblock %}
+        {% for message in messages %}
+          {% with msg=message.message|parseJson %}
+            <div class="notice {{ message.tags }}" role="alert">{{ msg.text|default:message.message }}</div>
+          {% endwith %}
+        {% endfor %}
+        <button type="submit" class="enter">
+          {% block submit %}
+            ورود به پنل
+          {% endblock %}
+        </button>
+        {% block secondary %}
+          <a id="quick" href="{% url 'app_user:admin_login_with_pass' %}">بازگشت به ورود با رمز عبور</a>
+        {% endblock %}
+      </form>
+    </main>
+  </body>
 </html>

@@ -2,7 +2,8 @@ from collections import Counter, defaultdict
 
 from django.contrib import messages
 from django.core.paginator import Paginator
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, connection, transaction
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -24,6 +25,12 @@ GROUPS = {
 }
 
 
+def role_in_use(pk):
+    if connection.features.supports_json_field_contains:
+        return User.objects.filter(Q(role_ids__contains=[pk]) | Q(role_ids__contains=[str(pk)])).exists()
+    return bool(assignments()[str(pk)])
+
+
 def assignments():
     counts = Counter()
     for ids in User.objects.filter(role_ids__isnull=False).exclude(role_ids=[]).values_list("role_ids", flat=True).iterator():
@@ -42,7 +49,7 @@ def index(request):
     except ValueError:
         size = 10
     page = Paginator(roles, size).get_page(request.GET.get("page"))
-    counts = assignments()
+    counts = assignments() if page else Counter()
     actions = dict(Actions.objects.values_list("pk", "title"))
     for role in page:
         role.users = counts[str(role.pk)]
@@ -109,7 +116,7 @@ def delete(request, id):
     role = get_object_or_404(Role.objects.select_for_update(), pk=id)
     if role.title == "مدیر عامل":
         response_msg(request, messages.ERROR, "نقش مدیر عامل قابل حذف نیست.")
-    elif assignments()[str(id)]:
+    elif role_in_use(id):
         response_msg(request, messages.ERROR, "ابتدا این نقش را از حساب‌های مرتبط بردارید.")
     else:
         role.delete()

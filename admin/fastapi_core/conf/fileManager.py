@@ -18,7 +18,8 @@ import os
 import filetype
 
 
-MEDIA_ROOT = "static_media"
+from django.conf import settings
+MEDIA_ROOT = str(settings.MEDIA_ROOT)
 
 
 def custom_filename(ext: str) -> str:
@@ -43,7 +44,7 @@ def handle_save_file(file: UploadFile, max_width: int = 1200, quality: int = 80)
     safe_name = safe_name[:50] 
 
     # پیشوند یکتا (تاریخ و ساعت) برای جلوگیری از تداخل فایل‌های هم‌نام
-    unique_prefix = datetime.datetime.now().strftime("%Y%m%d%H%M%S")
+    unique_prefix = uuid4().hex[:22]
 
     date_folder = datetime.datetime.now().strftime("%Y-%m-%d")
     path = os.path.join(MEDIA_ROOT, date_folder)

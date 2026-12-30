@@ -1,6 +1,6 @@
 import logging
 from django.contrib import messages
-from django.core.paginator import Paginator
+from applications.core.panel_queries import counted_page
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 def support_index(request):
     RequiredAccess(request,"SupportRead")
     rows, context = listing(request.GET)
-    context["page"] = Paginator(rows,context["size"]).get_page(request.GET.get("page"))
+    context["page"] = counted_page(rows, context["size"], request.GET.get("page"), context["matched"])
     return render(request,"pages/support/all_supports.html",context)
 
 

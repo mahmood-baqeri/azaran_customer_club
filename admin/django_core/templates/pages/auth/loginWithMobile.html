@@ -1,7 +1,7 @@
 {% extends 'layout/auth.html' %}
-{% block title %}دریافت رمز جدید{% endblock %}
+{% block title %}دریافت کد یک‌بارمصرف{% endblock %}
 {% block action %}{% url 'app_user:admin_login_with_mobile' %}{% endblock %}
-{% block heading %}دریافت رمز جدید{% endblock %}
-{% block subtitle %}رمز جدید به شماره موبایل مدیر پیامک می‌شود.{% endblock %}
+{% block heading %}دریافت کد یک‌بارمصرف{% endblock %}
+{% block subtitle %}کد یک‌بارمصرف به شماره موبایل مدیر پیامک می‌شود.{% endblock %}
 {% block fields %}{% include 'pages/auth/_mobile.html' %}{% endblock %}
-{% block submit %}ارسال رمز جدید{% endblock %}
+{% block submit %}ارسال کد یک‌بارمصرف{% endblock %}

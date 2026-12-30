@@ -33,7 +33,7 @@ class FastAPIRequestLogMiddleware(BaseHTTPMiddleware):
             response = await call_next(request)
             status_code = response.status_code
         except Exception as e:
-            error_message = str(e)
+            error_message = type(e).__name__
             status_code = 500
             raise
         finally:
@@ -48,7 +48,9 @@ class FastAPIRequestLogMiddleware(BaseHTTPMiddleware):
 
             # body
             body_params = {}
-            if request.method in ("POST", "PUT", "PATCH"):
+            if any(x in request.url.path for x in ("/auth/","password","changepass","/secure-media/")):
+                query_params = {}
+            elif request.method in ("POST", "PUT", "PATCH"):
                 try:
                     raw = await request.json()
                     if isinstance(raw, dict):
@@ -65,7 +67,7 @@ class FastAPIRequestLogMiddleware(BaseHTTPMiddleware):
                     is_authenticated=False,
                     method=request.method,
                     path=request.url.path,
-                    full_path=str(request.url),
+                    full_path=request.url.path,
                     view_name=None,
                     module="fastapi",
                     query_params=query_params,

@@ -191,7 +191,7 @@ class RequestLogMiddleware(MiddlewareMixin):
 
         path = request.path_info or "/"
         view_name, module = self._resolve_view(request)
-        query_params, body_params = self._extract_params(request)
+        query_params, body_params = ({},{}) if any(x in path for x in ("/login","/verify","password","changepass","/media/","/auth/")) else self._extract_params(request)
         user, is_authenticated = self._resolve_user(request)
 
         ua = request.META.get("HTTP_USER_AGENT", "") or ""
@@ -212,7 +212,8 @@ class RequestLogMiddleware(MiddlewareMixin):
         try:
             session = getattr(request, "session", None)
             if session is not None:
-                session_key = session.session_key
+                from session_guard.engine import fingerprint
+                session_key = fingerprint("django",session.session_key) if session.session_key else None
         except Exception:
             pass
 
@@ -221,7 +222,7 @@ class RequestLogMiddleware(MiddlewareMixin):
             "is_authenticated": is_authenticated,
             "method": (request.method or "GET").upper(),
             "path": path,
-            "full_path": request.get_full_path() or path,
+            "full_path": path,
             "view_name": view_name,
             "module": module,
             "query_params": query_params,
@@ -230,7 +231,7 @@ class RequestLogMiddleware(MiddlewareMixin):
             "is_ajax": request.headers.get("x-requested-with", "").lower() == "xmlhttprequest",
             "is_api": path.startswith("/api/") or "/api/" in path,
             "success": success,
-            "error_message": (str(error) if error is not None else None),
+            "error_message": (type(error).__name__ if error is not None else None),
             "action": action,
             "created": timezone.now(),
             "duration_ms": duration_ms,

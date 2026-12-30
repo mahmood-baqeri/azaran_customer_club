@@ -5,6 +5,7 @@ from urllib.parse import urlsplit
 
 import jdatetime
 from django.core.cache import cache
+from django.db.models import Q
 from django.utils import timezone
 
 from applications.log.models import RequestLog
@@ -34,7 +35,13 @@ def traffic(now, window):
     popular, previous, progress = Counter(), {}, {}
     rows = RequestLog.objects.filter(
         created__range=(start, now), is_api=True, success=True, status_code__range=(200, 299)
-    ).exclude(method="OPTIONS").order_by("created", "pk").values_list(
+    ).exclude(method="OPTIONS")
+    if window > 7:
+        # Older rows contribute only to the project funnel, never daily visits.
+        rows = rows.filter(Q(created__gte=midnight - timedelta(days=6)) |
+                           Q(referer__contains="projects/create") |
+                           Q(method="POST", path__contains="/projects/"))
+    rows = rows.order_by("created", "pk").values_list(
         "created", "user_id", "session_key", "ip", "user_agent", "referer", "path", "method"
     )
     for at, user, session, ip, agent, ref, path, method in rows.iterator(chunk_size=2000):
